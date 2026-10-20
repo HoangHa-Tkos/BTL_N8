@@ -1,9 +1,10 @@
 package com.N8.domain.entity;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-public class Entity {
+public class Entity implements Serializable {
     private final String id;
     private final LocalDateTime createtime;
     private LocalDateTime lastUpdateTime;
@@ -14,8 +15,8 @@ public class Entity {
         this.lastUpdateTime = createtime;
     }
 
-    private String genId(){
-        return UUID.randomUUID().toString();
+    private final String genId(){
+        return getClass().getSimpleName() + "_" + UUID.randomUUID().toString();
     }
 
     public String getId(){
@@ -29,7 +30,7 @@ public class Entity {
     public LocalDateTime getLastUpdateTime(){
         return lastUpdateTime;
     }
-
+    // luôn gọi khi thay đổi các thuộc tính
     public void changeLastUpdateTime(){
         this.lastUpdateTime = LocalDateTime.now();
     }
