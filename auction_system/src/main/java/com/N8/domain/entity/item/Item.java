@@ -4,7 +4,7 @@ import com.N8.domain.entity.Entity;
 
 import java.time.LocalDateTime;
 
-public class Item extends Entity {
+public abstract class Item extends Entity {
     private final String name;
     private LocalDateTime manufactureDate;
     private String description;
