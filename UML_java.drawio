@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="Trang-1" id="ini2vXw6q8-UWnlqgxAP">
-    <mxGraphModel dx="3723" dy="4467" grid="1" gridSize="11" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="3648" dy="4409" grid="1" gridSize="11" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -230,7 +230,7 @@
         <mxCell id="UEulaLGRYQKorlR54_Zz-57" parent="UEulaLGRYQKorlR54_Zz-56" style="text;strokeColor=#9673a6;fillColor=#e1d5e7;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=1;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;movable=1;resizable=1;deletable=1;editable=1;locked=0;connectable=1;" value="" vertex="1">
           <mxGeometry height="22" width="160" y="44" as="geometry" />
         </mxCell>
-        <mxCell id="UEulaLGRYQKorlR54_Zz-58" parent="UEulaLGRYQKorlR54_Zz-56" style="text;strokeColor=#9673a6;fillColor=#e1d5e7;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=1;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;movable=1;resizable=1;deletable=1;editable=1;locked=0;connectable=1;" value="+ createItem(name:String,&lt;div&gt;manufactureDate:LocalDate&lt;/div&gt;&lt;div&gt;, description:String) : Item&lt;/div&gt;&lt;div&gt;// abstract&lt;/div&gt;" vertex="1">
+        <mxCell id="UEulaLGRYQKorlR54_Zz-58" parent="UEulaLGRYQKorlR54_Zz-56" style="text;strokeColor=#9673a6;fillColor=#e1d5e7;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=1;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;movable=1;resizable=1;deletable=1;editable=1;locked=0;connectable=1;" value="+ createItem(name:String,&lt;div&gt;manufactureDate:LocalDate&lt;/div&gt;&lt;div&gt;, description:String) : Item&lt;/div&gt;" vertex="1">
           <mxGeometry height="77" width="160" y="66" as="geometry" />
         </mxCell>
         <mxCell id="UEulaLGRYQKorlR54_Zz-59" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;movable=1;resizable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;" value="ElectronicsFactory" vertex="1">
@@ -241,7 +241,7 @@
         <mxCell id="UEulaLGRYQKorlR54_Zz-60" parent="UEulaLGRYQKorlR54_Zz-59" style="text;strokeColor=#9673a6;fillColor=#e1d5e7;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=1;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;movable=1;resizable=1;deletable=1;editable=1;locked=0;connectable=1;" value="" vertex="1">
           <mxGeometry height="22" width="160" y="44" as="geometry" />
         </mxCell>
-        <mxCell id="UEulaLGRYQKorlR54_Zz-61" parent="UEulaLGRYQKorlR54_Zz-59" style="text;strokeColor=#9673a6;fillColor=#e1d5e7;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=1;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;movable=1;resizable=1;deletable=1;editable=1;locked=0;connectable=1;" value="+ createItem(name:String,&lt;div&gt;manufactureDate:LocalDate&lt;/div&gt;&lt;div&gt;, description:String) : Item&lt;/div&gt;&lt;div&gt;// abstract&lt;/div&gt;" vertex="1">
+        <mxCell id="UEulaLGRYQKorlR54_Zz-61" parent="UEulaLGRYQKorlR54_Zz-59" style="text;strokeColor=#9673a6;fillColor=#e1d5e7;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=1;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;movable=1;resizable=1;deletable=1;editable=1;locked=0;connectable=1;" value="+ createItem(name:String,&lt;div&gt;manufactureDate:LocalDate&lt;/div&gt;&lt;div&gt;, description:String) : Item&lt;/div&gt;" vertex="1">
           <mxGeometry height="77" width="160" y="66" as="geometry" />
         </mxCell>
         <mxCell id="UEulaLGRYQKorlR54_Zz-77" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;movable=1;resizable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;" value="VehicleFactory" vertex="1">
@@ -252,7 +252,7 @@
         <mxCell id="UEulaLGRYQKorlR54_Zz-78" parent="UEulaLGRYQKorlR54_Zz-77" style="text;strokeColor=#9673a6;fillColor=#e1d5e7;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=1;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;movable=1;resizable=1;deletable=1;editable=1;locked=0;connectable=1;" value="" vertex="1">
           <mxGeometry height="22" width="160" y="44" as="geometry" />
         </mxCell>
-        <mxCell id="UEulaLGRYQKorlR54_Zz-79" parent="UEulaLGRYQKorlR54_Zz-77" style="text;strokeColor=#9673a6;fillColor=#e1d5e7;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=1;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;movable=1;resizable=1;deletable=1;editable=1;locked=0;connectable=1;" value="+ createItem(name:String,&lt;div&gt;manufactureDate:LocalDate&lt;/div&gt;&lt;div&gt;, description:String) : Item&lt;/div&gt;&lt;div&gt;// abstract&lt;/div&gt;" vertex="1">
+        <mxCell id="UEulaLGRYQKorlR54_Zz-79" parent="UEulaLGRYQKorlR54_Zz-77" style="text;strokeColor=#9673a6;fillColor=#e1d5e7;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=1;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;movable=1;resizable=1;deletable=1;editable=1;locked=0;connectable=1;" value="+ createItem(name:String,&lt;div&gt;manufactureDate:LocalDate&lt;/div&gt;&lt;div&gt;, description:String) : Item&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="77" width="160" y="66" as="geometry" />
         </mxCell>
         <mxCell id="PYY5DI8GIm9x6IXGRo7G-60" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;movable=1;resizable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;" value="&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;div&gt;Item&lt;/div&gt;" vertex="1">
