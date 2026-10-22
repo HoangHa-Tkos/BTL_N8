@@ -5,13 +5,13 @@ import java.time.temporal.ChronoUnit;
 import java.time.LocalDate;
 
 public abstract class User extends Entity {
-    private final String userName;
-    private final String email;
-    private String password;
-    private String phoneNumber;
-    private String address;
-    private LocalDate birthDate;
-    private boolean isActive = true;
+    private final String userName; // Tên tài khoản
+    private final String email; // Email tài khoản
+    private String password; // Mật khẩu tài khoản (nhiều nhất 15 kí tự)
+    private String phoneNumber; // Số liên lạc tài khoản
+    private String address; // Địa chỉ người tạo tài khoản
+    private LocalDate birthDate; // Ngày sinh
+    private boolean isActive = true; // Tình trạng tài khoản (false sẽ bị ban)
 
     protected User(String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate) {
         if (password.length() >= 15) {
