@@ -34,5 +34,4 @@ public class Entity implements Serializable {
     public void changeLastUpdateTime(){
         this.lastUpdateTime = LocalDateTime.now();
     }
-
 }
