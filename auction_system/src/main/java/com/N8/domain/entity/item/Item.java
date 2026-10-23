@@ -5,12 +5,12 @@ import com.N8.domain.entity.Entity;
 import java.time.LocalDate;
 
 public abstract class Item extends Entity {
-    private final String name;
-    private final LocalDate manufactureDate;
-    private String description;
-    private String imageURL;
-    private final long startingPrice;
-    private long finalPrice;
+    private final String name;                  // Tên sản phẩm
+    private final LocalDate manufactureDate;    // Ngày sản xuất
+    private String description;                 // Chi tiết về sản phẩm
+    private String imageURL;                    // URL ảnh sản phẩm
+    private final long startingPrice;           // Giá khởi điểm
+    private long finalPrice;                    // Giá cuối cùng
 
     protected Item(String name, LocalDate manufactureDate, String description, long startingPrice){
         super();
