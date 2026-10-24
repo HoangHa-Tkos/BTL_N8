@@ -2,6 +2,6 @@ package com.N8.domain.entity.item;
 
 import java.time.LocalDateTime;
 
-public class ItemFactory {
-    public abstract Item createItem(String name, LocalDateTime manufactureDate, String description);
+public abstract class ItemFactory {
+    public abstract Item createItem(String name, LocalDateTime manufactureDate, String description, long startingPrice);
 }
