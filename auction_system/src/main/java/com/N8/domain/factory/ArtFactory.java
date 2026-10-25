@@ -1,21 +1,19 @@
 package com.N8.domain.factory;
 
-import com.N8.domain.entity.item.Art;
 import com.N8.domain.entity.item.Item;
-import java.time.LocalDateTime;
+import com.N8.domain.entity.item.Art;
 
 public class ArtFactory extends ItemFactory {
-    private final String artist;
-    private final String material;
-
-    public ArtFactory(String artist, String material) {
-        this.artist = artist;
-        this.material = material;
-    }
-
     @Override
-    public Item createItem(String name, LocalDateTime manufactureDate,
-                           String description, long startingPrice) {
-        return new Art(name, manufactureDate, description, startingPrice, artist, material);
+    public Art createItem(ItemCreationData data) {
+        if (!(data instanceof ArtCreationData)) {
+            throw new IllegalArgumentException(
+                    "ArtFactory nhận data từ ArtCreationData"
+            );
+        }
+        ArtCreationData artData = (ArtCreationData) data;
+
+        return new Art(artData.getName(), artData.getManufactureDate(), artData.getDescription(), artData.getStartingPrice(), artData.getArtist(), artData.getMaterial()
+        );
     }
 }
