@@ -3,16 +3,17 @@ package com.N8.domain.entity.user;
 import com.N8.domain.contract.Biddable;
 import com.N8.domain.contract.PayableWithAvailableBalance;
 import com.N8.domain.entity.item.Item;
+
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 
 public class Bidder extends User implements PayableWithAvailableBalance, Biddable {
-    
-    private long balance;// Số dư tổng trong tài khoản
-    private long lockBalance;// Số tiền đang bị khóa (tiền cọc đấu giá)
-    private long balaceBidAuto;// Số dư dùng cho tính năng tự động đặt giá (Auto Bid)
-    private boolean isBidAuto = false; // Trạng thái bật/tắt tính năng tự động đặt giá
-    private LinkedHashMap<String, Item> itemBidderHave = new LinkedHashMap<>();// Danh sách sản phẩm người đấu giá đã thắng/sở hữu
+
+    private long balance;
+    private long lockBalance;
+    private long balaceBidAuto;
+    private boolean isBidAuto = false;
+    private LinkedHashMap<String, Item> itemBidderHave = new LinkedHashMap<>();
 
     public Bidder(String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate) {
         super(userName, email, password, phoneNumber, address, birthDate);
@@ -35,44 +36,53 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         }
     }
 
-    @Override // Rút tiền khỏi tài khoản.
+    @Override
     public void withdraw(long amount) {
         if (amount > 0 && getAvailableBalance() >= amount) {
             this.balance -= amount;
         }
     }
-    @Override // Nạp tiền vào tài khoản.
+
+    @Override
     public void deposit(long amount) {
         if (amount > 0) {
             this.balance += amount;
         }
     }
-    @Override // tổng số dư tài khoản.
-    public long getBalance() {  
+
+    @Override
+    public long getBalance() {
         return this.balance;
     }
-    @Override  // số dư khả dụng (số dư trừ đi số tiền bị khóa).
+
+    @Override
     public long getAvailableBalance() {
         return this.balance - this.lockBalance;
     }
-    @Override // Khóa số tiền để tham gia đấu giá.
+
+    @Override
     public void lockFunds(long amount) {
         if (amount > 0 && getAvailableBalance() >= amount) {
             this.lockBalance += amount;
         }
     }
-    @Override // Mở khóa số tiền đã bị khóa 
-    public long unlockFunds() {
-        long temp = this.lockBalance;
-        this.lockBalance = 0;
-        return temp;
+
+    @Override
+    public void unlockFunds(long amount) {
+        if (amount > 0 && this.lockBalance >= amount) {
+            this.lockBalance -= amount;
+        }
     }
-    @Override // Xác nhận thanh toán sau khi đấu giá thành công.
-    public void confirmPayment() {
-        this.balance -= this.lockBalance;
-        this.lockBalance = 0;
+
+    @Override
+    public void confirmPayment(long amount) {
+        if (amount > 0 && this.balance >= amount && this.lockBalance >= amount) {
+            this.balance -= amount;
+            this.lockBalance -= amount;
+        }
     }
-    @Override // Thêm sản phẩm mà người đấu giá đã thắng vào danh sách sở hữu.
+
+    @Override
     public void addBidderItem(Item item) {
         if (item != null) {
             this.itemBidderHave.put(item.getId(), item);
