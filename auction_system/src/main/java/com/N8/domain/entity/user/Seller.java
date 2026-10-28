@@ -1,4 +1,52 @@
 package com.N8.domain.entity.user;
 
-public class Seller {
+import com.N8.domain.contract.Payable;
+import com.N8.domain.entity.item.Item;
+
+import java.time.LocalDate;
+import java.util.LinkedHashMap;
+
+public class Seller extends User implements Payable {
+
+    private long balance;// Số dư tài khoản của người bán  
+    private LinkedHashMap<String, Item> itemSellerHave = new LinkedHashMap<>();// Danh sách các sản phẩm người bán đang sở hữu/đăng bán
+
+    public Seller(String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate) {
+        super(userName, email, password, phoneNumber, address, birthDate);
+        this.balance = 0;
+        this.itemSellerHave = new LinkedHashMap<>();
+    }
+
+    @Override // Rút tiền khỏi tài khoản.
+    public void withdraw(long amount) {
+        if (amount > 0 && this.balance >= amount) {
+            this.balance -= amount;
+        }
+    }
+    @Override // Nạp tiền vào tài khoản.
+    public void deposit(long amount) {
+        if (amount > 0) {
+            this.balance += amount;
+        }
+    }
+    @Override // Tổng số dư tài khoản.
+    public long getBalance() {
+        return this.balance;
+    }
+
+    public void addSellerItem(Item item) {
+        if (item != null) {
+            this.itemSellerHave.put(item.getId(), item);
+        }
+    }
+    
+    public void removeItem(Item item) {
+        if (item != null) {
+            this.itemSellerHave.remove(item.getId());
+        }
+    }
+
+    public LinkedHashMap<String, Item> getItemSellerHave() {
+        return itemSellerHave;
+    }
 }
