@@ -21,24 +21,24 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         this.lockBalance = 0;
         this.balaceBidAuto = 0;
         this.isBidAuto = false;
-        this.itemBidderHave = new LinkedHashMap<>();
     }
 
-    public void enableAutoBid() {
+    public void enableAutoBid() { // Bật chế độ tự động đặt giá
         this.isBidAuto = true;
     }
 
-    public void disableAutoBid() {
+    public void disableAutoBid() { // Tắt chế độ tự động đặt giá
         this.isBidAuto = false;
     }
 
-    public void setbalaceBidAuto(long amount) {
+    public void setbalaceBidAuto(long amount) { // Cập nhật số dư tự động đặt giá
         if (amount < 0) {
             throw new IllegalArgumentException("Số dư tự động đặt giá không được nhỏ hơn 0.");
         }
         this.balaceBidAuto = amount;
     }
-
+    
+    // Rút tiền
     @Override
     public void withdraw(long amount) {
         if (amount <= 0) {
@@ -49,7 +49,8 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         }
         this.balance -= amount;
     }
-
+    
+    // Nạp tiền
     @Override
     public void deposit(long amount) {
         if (amount <= 0) {
@@ -57,17 +58,20 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         }
         this.balance += amount;
     }
-
+    
+    // Lấy số dư
     @Override
     public long getBalance() {
         return this.balance;
     }
-
+    
+    // Lấy số dư khả dụng ( số dư trừ đi số tiền bị khóa )
     @Override
     public long getAvailableBalance() {
         return this.balance - this.lockBalance;
     }
-
+    
+    // Khóa tiền
     @Override
     public void lockFunds(long amount) {
         if (amount <= 0) {
@@ -78,7 +82,8 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         }
         this.lockBalance += amount;
     }
-
+    
+    // Mở khóa tiền
     @Override
     public void unlockFunds(long amount) {
         if (amount <= 0) {
@@ -89,7 +94,8 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         }
         this.lockBalance -= amount;
     }
-
+    
+    // Xác nhận thanh toán
     @Override
     public void confirmPayment(long amount) {
         if (amount <= 0) {
@@ -104,7 +110,8 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         this.balance -= amount;
         this.lockBalance -= amount;
     }
-
+    
+    // Thêm sản phẩm vào danh sách sở hữu của người dùng
     @Override
     public void addBidderItem(Item item) {
         if (item == null) {

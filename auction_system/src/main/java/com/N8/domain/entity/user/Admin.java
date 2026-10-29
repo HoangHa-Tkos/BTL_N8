@@ -9,10 +9,7 @@ public class Admin extends User {
     }
 
     // Kiểm tra người dùng
-    public boolean checkUser(User user) {
-        if (user == null) {
-            return false;
-        }
+    private boolean checkUser(User user) {
         // Trả về false nếu là Admin, ngược lại trả về true
         if (user.getClass().equals(Admin.class)) {
             return false;
