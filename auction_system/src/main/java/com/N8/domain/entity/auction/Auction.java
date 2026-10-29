@@ -3,8 +3,6 @@ package com.N8.domain.entity.auction;
 import com.N8.domain.entity.Entity;
 import  com.N8.domain.entity.item.Item;
 import com.N8.domain.entity.user.Seller;
-import com.N8.domain.entity.user.AuctionStatus;
-
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -13,16 +11,16 @@ import java.util.ArrayList;
 public class Auction extends Entity{
     private final Item item;
     private final Seller seller;
-    private final long startPrice;
     private final long bidIncrement;
     private long currentPrice;
     private final LocalDateTime startTime;
-    private final LocalDateTime endTime;
+    private LocalDateTime endTime;
     private AuctionStatus status;
     private final List<Bid> bids = new ArrayList<>();
     private Bid highestBid;
+    private final static const BONUS_TIME = 30;
 
-    public Auction(Seller seller, Item item, long startPrice, long bidIncrement, LocalDateTime startTime, LocalDateTime endTime){
+    public Auction(Seller seller, Item item, long bidIncrement, LocalDateTime startTime, LocalDateTime endTime){
         super();
         if(seller == null || item == null){
             throw new IllegalArgumentException("Seller và Item không được null");
@@ -43,7 +41,7 @@ public class Auction extends Entity{
         this.item = item;
         this.startPrice = startPrice;
         this.bidIncrement = bidIncrement;
-        this.currentPrice = startPrice;
+        this.currentPrice = item.getStartingPrice();
         this.startTime = startTime;
         this.endTime = endTime;
         this.status = AuctionStatus.OPEN;
@@ -73,20 +71,20 @@ public class Auction extends Entity{
             throw new IllegalArgumentException("Người đấu giá không được tự đặt giá cho sản phẩm của mình");
         }
 
-        long minium;
+        long minimum;
 
         if(highestBid == null){
-            minium = startPrice;
+            minimum = startPrice;
         }
         else{
             if(currentPrice > Long.MAX_VALUE - bidIncrement){
                 throw new IllegalArgumentException("Giá hiện tại đã vượt qua giới hạn có thể tăng");
             }
-            minium = Math.max(startPrice, currentPrice + bidIncrement);
+            minimum = Math.max(startPrice, currentPrice + bidIncrement);
         }
 
-        if(bid.getAmount() < minium){
-            throw new IllegalArgumentException("Giá đặt phải từ " + minium + " trở lên");
+        if(bid.getAmount() < minimum){
+            throw new IllegalArgumentException("Giá đặt phải từ " + minimum + " trở lên");
         }
 
         bids.add(bid);
