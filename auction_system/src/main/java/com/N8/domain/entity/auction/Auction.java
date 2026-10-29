@@ -18,7 +18,7 @@ public class Auction extends Entity{
     private AuctionStatus status;
     private final List<Bid> bids = new ArrayList<>();
     private Bid highestBid;
-    private final static const BONUS_TIME = 30;
+    private static long BONUS_TIME = 30;
 
     public Auction(Seller seller, Item item, long bidIncrement, LocalDateTime startTime, LocalDateTime endTime){
         super();
@@ -29,9 +29,7 @@ public class Auction extends Entity{
             throw new IllegalArgumentException("Giá khởi điểm phải lớn hơn 0");
         }
         if (bidIncrement <= 0){
-            throw new IllegalArgumentException(
-                    "Bước giá phải lớn hơn 0"
-            );
+            throw new IllegalArgumentException("Bước giá phải lớn hơn 0");
         }
         if(startTime == null || endTime == null || !endTime.isAfter(startTime)){
             throw new IllegalArgumentException("Thời gian kết thúc phải sau thời gian bắt đầu");
@@ -56,6 +54,8 @@ public class Auction extends Entity{
         }
 
         LocalDateTime now = LocalDateTime.now();
+        refreshStatus(now);
+
         if(now.isBefore(startTime)){
             throw new IllegalArgumentException("Phiên đấu giá chưa bắt đầu");
         }
@@ -67,7 +67,7 @@ public class Auction extends Entity{
         if(bid.getBidder() == null){
             throw new IllegalArgumentException("Người đấu giá không được null");
         }
-        if(bid.getBidder().equals(this.seller)){
+        if(bid.getBidder().getId().equals(this.seller.getId())){
             throw new IllegalArgumentException("Người đấu giá không được tự đặt giá cho sản phẩm của mình");
         }
 
@@ -90,8 +90,15 @@ public class Auction extends Entity{
         bids.add(bid);
         highestBid = bid;
         currentPrice = bid.getAmount();
+        endTime = endTime.plusSeconds(BONUS_TIME);
 
         changeLastUpdateTime();
+    }
+
+    private void refreshStatus(LocalDateTime now){
+        if(status == AuctionStatus.OPEN && !now.isBefore(endTime)){
+            status = AuctionStatus.FINISHED;
+        }
     }
 
     public synchronized List<Bid> getBids(){
@@ -107,11 +114,8 @@ public class Auction extends Entity{
     }
 
     public synchronized AuctionStatus getStatus() {
-        // Nếu trạng thái đang là OPEN nhưng thời gian thực tế đã quá giờ kết thúc
-        if (this.status == AuctionStatus.OPEN && LocalDateTime.now().isAfter(endTime)) {
-            this.status = AuctionStatus.FINISHED; // Tự động cập nhật ngầm
-        }
-        return this.status;
+        refreshStatus(LocalDateTime.now);
+        return status;
     }
 
     public Item getItem(){

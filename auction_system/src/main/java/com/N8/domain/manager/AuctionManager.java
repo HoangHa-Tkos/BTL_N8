@@ -42,10 +42,6 @@ public class AuctionManager {
     public List<Auction> getAllAuctions(){
         return new ArrayList<>(auctions.values());
     }
-
-
-
-    )
 }
 
 
