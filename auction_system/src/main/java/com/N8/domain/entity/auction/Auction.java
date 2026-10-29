@@ -3,6 +3,7 @@ package com.N8.domain.entity.auction;
 import com.N8.domain.entity.Entity;
 import  com.N8.domain.entity.item.Item;
 import com.N8.domain.entity.user.Seller;
+import com.N8.domain.enums.AuctionStatus;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -18,7 +19,8 @@ public class Auction extends Entity {
     private AuctionStatus status;
     private final List<Bid> bids = new ArrayList<>();
     private Bid highestBid;
-    private static final long BONUS_SECONDS = 30;
+    private static final long LAST_SECONDS = 30;
+    private static final long EXTENSION_SECONDS = 60;
 
     public Auction(Seller seller, Item item, long bidIncrement, LocalDateTime startTime, LocalDateTime endTime) {
         super();
@@ -82,10 +84,20 @@ public class Auction extends Entity {
             throw new IllegalArgumentException("Giá đặt phải từ " + minimum + " trở lên");
         }
 
+        LocalDateTime bidTime = LocalDateTime.now();
+
+        if (!bidTime.isBefore(endTime)) {
+            this.status = AuctionStatus.FINISHED;
+            throw new IllegalArgumentException("Phiên đấu giá đã kết thúc");
+        }
+
         bids.add(bid);
         highestBid = bid;
         currentPrice = bid.getAmount();
-        endTime = endTime.plusSeconds(BONUS_SECONDS);
+
+        if(!now.isBefore(endTime.minusSeconds(LAST_SECONDS))){
+            endTime = endTime.plusSeconds(EXTENSION_SECONDS);
+        }
 
         changeLastUpdateTime();
     }
