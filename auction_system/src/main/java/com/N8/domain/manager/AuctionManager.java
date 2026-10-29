@@ -4,7 +4,7 @@ import com.N8.domain.entity.auction.Auction;
 import com.N8.domain.entity.item.Item;
 import com.N8.domain.entity.user.Seller;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -24,8 +24,8 @@ public class AuctionManager {
         return instance;
     }
 
-    public Auction createAuction(Seller seller, Item item, long startPrice, LocalDate startTime, LocalDate endTime){
-        Auction auction = new Auction(seller, item, startPrice, endTime);
+    public Auction createAuction(Seller seller, Item item, long startPrice, LocalDateTime startTime, LocalDateTime endTime){
+        Auction auction = new Auction(seller, item, startPrice, startTime, endTime);
 
         auctions.put(auction.getId(), auction);
 
@@ -42,10 +42,6 @@ public class AuctionManager {
     public List<Auction> getAllAuctions(){
         return new ArrayList<>(auctions.values());
     }
-
-
-
-    )
 }
 
 
