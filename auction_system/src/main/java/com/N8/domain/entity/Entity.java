@@ -30,7 +30,7 @@ public class Entity implements Serializable {
     public LocalDateTime getLastUpdateTime(){
         return lastUpdateTime;
     }
-    // luôn gọi khi thay đổi các thuộc tính
+
     public void changeLastUpdateTime(){
         this.lastUpdateTime = LocalDateTime.now();
     }

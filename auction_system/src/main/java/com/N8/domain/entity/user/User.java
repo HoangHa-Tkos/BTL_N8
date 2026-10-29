@@ -11,7 +11,8 @@ public abstract class User extends Entity {
     private String phoneNumber;               // Số liên lạc tài khoản
     private String address;                   // Địa chỉ người tạo tài khoản
     private final LocalDate birthDate;        // Ngày sinh
-    private final boolean isActive = true;    // Tình trạng tài khoản (false sẽ bị ban)
+    
+    protected boolean isActive = true;    // Tình trạng tài khoản (false sẽ bị ban)
 
     private static boolean checkCase(String s) {
         if (s == null) return false;
