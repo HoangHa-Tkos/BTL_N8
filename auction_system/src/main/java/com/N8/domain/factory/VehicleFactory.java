@@ -1,18 +1,14 @@
 package com.N8.domain.factory;
 
-import com.N8.domain.entity.item.Art;
-import com.N8.domain.entity.item.Item;
 import com.N8.domain.entity.item.Vehicle;
+
+import java.time.LocalDate;
 
 public class VehicleFactory extends ItemFactory {
     @Override
-    public Vehicle createItem(ItemCreationData data) {
-        if (!(data instanceof VehicleCreationData)) {
-            throw new IllegalArgumentException(
-                    "VehicleFactory nhận data từ VehicleCreationData"
-            );
-        }
-        VehicleCreationData vehicleData = (VehicleCreationData) data;
-
-        return new Vehicle(vehicleData.getName(), vehicleData.getManufactureDate(), vehicleData.getDescription(), vehicleData.getStartingPrice(), vehicleData.getManufacturer(), vehicleData.getModel());)
+    public Item createItem(String name, LocalDate manufactureDate, String description, long startingPrice, String tso1, String tso2) {
+        String manufacturer = tso1;
+        String model = tso2;
+        return new Vehicle(name, manufactureDate, description, startingPrice, manufacturer, model);
+    }
 }
