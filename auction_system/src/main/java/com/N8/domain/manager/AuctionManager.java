@@ -25,7 +25,7 @@ public class AuctionManager {
     }
 
     public Auction createAuction(Seller seller, Item item, long startPrice, LocalDateTime startTime, LocalDateTime endTime){
-        Auction auction = new Auction(seller, item, startPrice, endTime);
+        Auction auction = new Auction(seller, item, startPrice,startTime, endTime);
 
         auctions.put(auction.getId(), auction);
 
