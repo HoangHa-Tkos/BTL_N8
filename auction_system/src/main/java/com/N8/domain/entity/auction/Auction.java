@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
 
-public class Auction extends Entity{
+public class Auction extends Entity {
     private final Item item;
     private final Seller seller;
     private final long bidIncrement;
@@ -18,26 +18,22 @@ public class Auction extends Entity{
     private AuctionStatus status;
     private final List<Bid> bids = new ArrayList<>();
     private Bid highestBid;
-    private static long BONUS_TIME = 30;
+    private static final long BONUS_SECONDS = 30;
 
-    public Auction(Seller seller, Item item, long bidIncrement, LocalDateTime startTime, LocalDateTime endTime){
+    public Auction(Seller seller, Item item, long bidIncrement, LocalDateTime startTime, LocalDateTime endTime) {
         super();
-        if(seller == null || item == null){
+        if (seller == null || item == null) {
             throw new IllegalArgumentException("Seller và Item không được null");
         }
-        if(startPrice <= 0){
-            throw new IllegalArgumentException("Giá khởi điểm phải lớn hơn 0");
-        }
-        if (bidIncrement <= 0){
+        if (bidIncrement <= 0) {
             throw new IllegalArgumentException("Bước giá phải lớn hơn 0");
         }
-        if(startTime == null || endTime == null || !endTime.isAfter(startTime)){
+        if (startTime == null || endTime == null || !endTime.isAfter(startTime)) {
             throw new IllegalArgumentException("Thời gian kết thúc phải sau thời gian bắt đầu");
         }
 
         this.seller = seller;
         this.item = item;
-        this.startPrice = startPrice;
         this.bidIncrement = bidIncrement;
         this.currentPrice = item.getStartingPrice();
         this.startTime = startTime;
@@ -45,96 +41,98 @@ public class Auction extends Entity{
         this.status = AuctionStatus.OPEN;
     }
 
-    public synchronized void addBid(Bid bid){
-        if(bid == null){
+    public synchronized void addBid(Bid bid) {
+        if (bid == null) {
             throw new IllegalArgumentException("Bid không được null");
         }
-        if(this.status != AuctionStatus.OPEN){
+        if (this.status != AuctionStatus.OPEN) {
             throw new IllegalArgumentException("Phiên đấu giá không ở trạng thái nhận giá");
         }
 
         LocalDateTime now = LocalDateTime.now();
         refreshStatus(now);
 
-        if(now.isBefore(startTime)){
+        if (now.isBefore(startTime)) {
             throw new IllegalArgumentException("Phiên đấu giá chưa bắt đầu");
         }
-        if(!now.isBefore(endTime)){
+        if (!now.isBefore(endTime)) {
             this.status = AuctionStatus.FINISHED;
             throw new IllegalArgumentException("Phiên đấu giá đã kết thúc");
         }
 
-        if(bid.getBidder() == null){
+        if (bid.getBidder() == null) {
             throw new IllegalArgumentException("Người đấu giá không được null");
         }
-        if(bid.getBidder().getId().equals(this.seller.getId())){
+        if (bid.getBidder().getId().equals(this.seller.getId())) {
             throw new IllegalArgumentException("Người đấu giá không được tự đặt giá cho sản phẩm của mình");
         }
 
         long minimum;
 
-        if(highestBid == null){
-            minimum = startPrice;
-        }
-        else{
-            if(currentPrice > Long.MAX_VALUE - bidIncrement){
+        if (highestBid == null) {
+            minimum = getStartPrice();
+        } else {
+            if (currentPrice > Long.MAX_VALUE - bidIncrement) {
                 throw new IllegalArgumentException("Giá hiện tại đã vượt qua giới hạn có thể tăng");
             }
-            minimum = Math.max(startPrice, currentPrice + bidIncrement);
+            minimum = Math.max(getStartPrice(), currentPrice + bidIncrement);
         }
 
-        if(bid.getAmount() < minimum){
+        if (bid.getAmount() < minimum) {
             throw new IllegalArgumentException("Giá đặt phải từ " + minimum + " trở lên");
         }
 
         bids.add(bid);
         highestBid = bid;
         currentPrice = bid.getAmount();
-        endTime = endTime.plusSeconds(BONUS_TIME);
+        endTime = endTime.plusSeconds(BONUS_SECONDS);
 
         changeLastUpdateTime();
     }
 
-    private void refreshStatus(LocalDateTime now){
-        if(status == AuctionStatus.OPEN && !now.isBefore(endTime)){
+    private void refreshStatus(LocalDateTime now) {
+        if (status == AuctionStatus.OPEN && !now.isBefore(endTime)) {
             status = AuctionStatus.FINISHED;
         }
     }
 
-    public synchronized List<Bid> getBids(){
+    public synchronized List<Bid> getBids() {
         return new ArrayList<>(bids);
     }
 
-    public synchronized Bid getHighestBid(){
+    public synchronized Bid getHighestBid() {
         return highestBid;
     }
 
-    public synchronized long getCurrentPrice(){
+    public synchronized long getCurrentPrice() {
         return currentPrice;
     }
 
     public synchronized AuctionStatus getStatus() {
-        refreshStatus(LocalDateTime.now);
+        refreshStatus(LocalDateTime.now());
         return status;
     }
 
-    public Item getItem(){
+    public Item getItem() {
         return item;
     }
 
-    public Seller getSeller(){
+    public Seller getSeller() {
         return seller;
     }
 
-    public long getStartPrice(){
-        return startPrice;
+    public long getStartPrice() {
+        return item.getStartingPrice();
     }
 
-    public LocalDateTime getStartTime(){
+    public LocalDateTime getStartTime() {
         return startTime;
     }
 
-    public LocalDateTime getEndTime(){
+    public long getBidIncrement() {
+        return bidIncrement;
+    }
+    public synchronized LocalDateTime getEndTime(){
         return endTime;
     }
 
