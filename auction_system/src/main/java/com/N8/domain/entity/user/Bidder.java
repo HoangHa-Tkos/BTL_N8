@@ -27,27 +27,35 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     public void enableAutoBid() {
         this.isBidAuto = true;
     }
+
     public void disableAutoBid() {
         this.isBidAuto = false;
     }
+
     public void setbalaceBidAuto(long amount) {
-        if (amount >= 0) {
-            this.balaceBidAuto = amount;
+        if (amount < 0) {
+            throw new IllegalArgumentException("Số dư tự động đặt giá không được nhỏ hơn 0.");
         }
+        this.balaceBidAuto = amount;
     }
 
     @Override
     public void withdraw(long amount) {
-        if (amount > 0 && getAvailableBalance() >= amount) {
-            this.balance -= amount;
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Số tiền rút phải lớn hơn 0.");
         }
+        if (getAvailableBalance() < amount) {
+            throw new IllegalStateException("Số dư khả dụng không đủ.");
+        }
+        this.balance -= amount;
     }
 
     @Override
     public void deposit(long amount) {
-        if (amount > 0) {
-            this.balance += amount;
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Số tiền nạp phải lớn hơn 0.");
         }
+        this.balance += amount;
     }
 
     @Override
@@ -62,42 +70,61 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
 
     @Override
     public void lockFunds(long amount) {
-        if (amount > 0 && getAvailableBalance() >= amount) {
-            this.lockBalance += amount;
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Số tiền khóa phải lớn hơn 0.");
         }
+        if (getAvailableBalance() < amount) {
+            throw new IllegalStateException("Số dư khả dụng không đủ để khóa.");
+        }
+        this.lockBalance += amount;
     }
 
     @Override
     public void unlockFunds(long amount) {
-        if (amount > 0 && this.lockBalance >= amount) {
-            this.lockBalance -= amount;
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Số tiền cần mở khóa phải lớn hơn 0.");
         }
+        if (this.lockBalance < amount) {
+            throw new IllegalStateException("Số tiền đang khóa không đủ để thực hiện mở khóa cho phiên này.");
+        }
+        this.lockBalance -= amount;
     }
 
     @Override
     public void confirmPayment(long amount) {
-        if (amount > 0 && this.balance >= amount && this.lockBalance >= amount) {
-            this.balance -= amount;
-            this.lockBalance -= amount;
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Số tiền thanh toán phải lớn hơn 0.");
         }
+        if (this.balance < amount) {
+            throw new IllegalStateException("Số dư khả dụng không đủ để thanh toán.");
+        }
+        if (this.lockBalance < amount) {
+            throw new IllegalStateException("Số tiền bị khóa không khớp hoặc không đủ để xác nhận thanh toán.");
+        }
+        this.balance -= amount;
+        this.lockBalance -= amount;
     }
 
     @Override
     public void addBidderItem(Item item) {
-        if (item != null) {
-            this.itemBidderHave.put(item.getId(), item);
+        if (item == null) {
+            throw new IllegalArgumentException("Sản phẩm thêm vào danh sách sở hữu không được để trống.");
         }
+        this.itemBidderHave.put(item.getId(), item);
     }
 
     public long getLockBalance() {
         return lockBalance;
     }
+
     public long getBalaceBidAuto() {
         return balaceBidAuto;
     }
+
     public boolean isBidAuto() {
         return isBidAuto;
     }
+
     public LinkedHashMap<String, Item> getItemBidderHave() {
         return itemBidderHave;
     }

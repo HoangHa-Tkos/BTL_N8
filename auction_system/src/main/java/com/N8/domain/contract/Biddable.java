@@ -6,7 +6,7 @@ public interface Biddable {
     // dat coc
     void lockFunds(long amount);
 
-    // tra lai tien dat coc (tru dung so tien cua phien do)
+    // tra lai tien dat coc 
     void unlockFunds(long amount);
 
     // xac nhan thanh toan (tru dung so tien cua phien do)
