@@ -3,15 +3,24 @@ package com.N8.domain.contract;
 import com.N8.domain.entity.item.Item;
 
 public interface Biddable {
-    // dat coc
+    // Khóa tiền
     void lockFunds(long amount);
 
-    // tra lai tien dat coc 
+    // Mở khóa tiền
     void unlockFunds(long amount);
 
-    // xac nhan thanh toan (tru dung so tien cua phien do)
-    void confirmPayment(long amount);
+    // Xác nhận thanh toán (trừ đúng số tiền của phiên đó), thanh toán thất bại sẽ hủy giao dịch
+    void confirmPayment(Item item);
 
-    // them item cho Bidder (goi khi da xac nhan thanh toan)
+    // Từ chối thanh toán
+    public void rejectPayment(Item item);
+
+    // Thêm item vào danh sách chờ thanh toán
+    void addPendingPaymentItem(Item item);
+
+    // Xóa item khỏi danh sách chờ thanh toán
+    void removePendingPaymentItem(Item item);
+
+    // Thêm item cho Bidder (gọi khi thanh toán thành công)
     void addBidderItem(Item item);
 }

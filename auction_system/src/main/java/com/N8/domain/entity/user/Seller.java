@@ -8,45 +8,52 @@ import java.util.LinkedHashMap;
 
 public class Seller extends User implements Payable {
 
-    private long balance;// Số dư tài khoản của người bán  
-    private LinkedHashMap<String, Item> itemSellerHave = new LinkedHashMap<>();// Danh sách các sản phẩm người bán đang sở hữu/đăng bán
+    private long balance;
+    private LinkedHashMap<String, Item> itemsSellerHave; // Danh sách các sản phẩm người bán đang sở hữu/đăng bán
 
     public Seller(String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate) {
         super(userName, email, password, phoneNumber, address, birthDate);
         this.balance = 0;
-        this.itemSellerHave = new LinkedHashMap<>();
+        this.itemsSellerHave = new LinkedHashMap<>();
     }
 
-    @Override // Rút tiền khỏi tài khoản.
+    // Rút tiền khỏi tài khoản.
+    @Override
     public void withdraw(long amount) {
         if (amount > 0 && this.balance >= amount) {
             this.balance -= amount;
         }
     }
-    @Override // Nạp tiền vào tài khoản.
+
+    // Nạp tiền vào tài khoản.
+    @Override
     public void deposit(long amount) {
         if (amount > 0) {
             this.balance += amount;
         }
     }
-    @Override // Tổng số dư tài khoản.
+
+    // Tổng số dư tài khoản.
+    @Override
     public long getBalance() {
         return this.balance;
     }
 
+    // Thêm Item
     public void addSellerItem(Item item) {
         if (item != null) {
-            this.itemSellerHave.put(item.getId(), item);
+            this.itemsSellerHave.put(item.getId(), item);
         }
     }
-    
+
+    // Xóa Item
     public void removeItem(Item item) {
         if (item != null) {
-            this.itemSellerHave.remove(item.getId());
+            this.itemsSellerHave.remove(item.getId());
         }
     }
 
     public LinkedHashMap<String, Item> getItemSellerHave() {
-        return itemSellerHave;
+        return itemsSellerHave;
     }
 }
