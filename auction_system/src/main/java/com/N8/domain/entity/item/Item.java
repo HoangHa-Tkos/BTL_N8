@@ -1,4 +1,84 @@
 package com.N8.domain.entity.item;
 
-public class Item {
+import com.N8.domain.entity.Entity;
+import com.N8.domain.entity.user.Seller;
+
+import java.time.LocalDate;
+
+public abstract class Item extends Entity {
+    private final Seller seller;                // Người đăng bán
+    private final String name;                  // Tên sản phẩm
+    private String description;                 // Chi tiết về sản phẩm
+    private String imageURL;                    // URL ảnh sản phẩm ( nếu không có URL xử lý ảnh mặc định)
+    private final long startingPrice;           // Giá khởi điểm
+    private long finalPrice;                    // Giá cuối cùng
+    private final long itemDeposit;             // Tiền cọc khi tham gia đấu giá sản phẩm
+
+    protected Item(Seller seller, String name, String description, long startingPrice, long itemDeposit){
+        super();
+        if(name == null || name.isBlank()){
+            throw new IllegalArgumentException("Tên không được để trống");
+        }
+        if (startingPrice <= 0) {
+            throw new IllegalArgumentException("Giá khởi điểm phải lớn hơn 0");
+        }
+        if (itemDeposit > startingPrice) {
+            throw new IllegalArgumentException("tiền cọc không được lớn hơn giá sản phẩm");
+        }
+
+        this.seller = seller;
+        this.name = name.trim();
+        this.description = description;
+        this.startingPrice = startingPrice;
+        this.finalPrice = startingPrice;
+        this.itemDeposit = itemDeposit;
+    }
+
+    // geter/ setter
+    public Seller getSeller(){
+        return this.seller;
+    }
+    public String getName(){
+        return this.name;
+    }
+    public String getDescription(){
+        return this.description;
+    }
+    public long getStartingPrice(){
+        return this.startingPrice;
+    }
+    public long getFinalPrice(){
+        return this.finalPrice;
+    }
+    public long getItemDeposit(){
+        return this.itemDeposit;
+    }
+    public void setDescription(String description){
+        this.description = description;
+    }
+    public void setImageURL(String imageURL){
+        this.imageURL = imageURL;
+    }
+    public String getImageURL() {
+        return this.imageURL;
+    }
+
+    public void setFinalPrice(long price) {
+        if (price > finalPrice) {
+            this.finalPrice = price;
+        } else {
+            throw new IllegalArgumentException("Giá đặt phải cao hơn giá khởi điểm.");
+        }
+    }
+
+    @Override
+    public String toString(){
+        return "Item{" +
+                    "name='" + name + '\'' +
+                    ", description='" + description + '\'' +
+                    ", imageURL='" + imageURL + '\'' +
+                    ", startingPrice=" + startingPrice +
+                    ", finalPrice=" + finalPrice +
+                    '}';
+    }
 }
