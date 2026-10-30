@@ -30,6 +30,9 @@ public class Auction extends Entity {
         if (seller == null || item == null) {
             throw new IllegalArgumentException("Seller và Item không được null");
         }
+        if (!item.getSeller().getId().equals(seller.getId())){
+            throw new IllegalArgumentException("Item không thuộc quyền sở hữu của Seller");
+        }
         if (bidIncrement <= 0) {
             throw new IllegalArgumentException("Bước giá phải lớn hơn 0");
         }
@@ -111,6 +114,7 @@ public class Auction extends Entity {
         if (highestBid != null) {
             Bidder winner = highestBid.getBidder();
             winner.addPendingPaymentItem(item);
+            item.setFinalPrice(currentPrice);
         }
 
         status = AuctionStatus.FINISHED;

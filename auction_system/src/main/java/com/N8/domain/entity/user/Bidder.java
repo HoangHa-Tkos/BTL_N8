@@ -99,16 +99,16 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         long finalPrice = item.getFinalPrice();
         Seller seller = item.getSeller();
         long itemDeposit = item.getItemDeposit();
-        this.unlockFunds(itemDeposit);
 
         if (finalPrice <= 0) {
             rejectPayment(item);
             throw new IllegalArgumentException("Số tiền thanh toán phải lớn hơn 0.");
         }
-        if (this.getAvailableBalance() < finalPrice) {
+        if (this.getBalanceNeedForPayment(item) < finalPrice) {
             rejectPayment(item);
             throw new IllegalStateException("Số dư khả dụng không đủ để thanh toán.");
         }
+        this.unlockFunds(itemDeposit);
 
         this.balance -= finalPrice;
         this.addBidderItem(item);
@@ -161,11 +161,16 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     public long getBalance() {
         return this.balance;
     }
-
     // Lấy số dư khả dụng ( số dư trừ đi số tiền bị khóa )
     @Override
     public long getAvailableBalance() {
         return this.balance - this.lockBalance;
+    }
+    public long getBalanceNeedForPayment(Item item){
+        if (item == null) {
+            throw new IllegalArgumentException("Item không tồn tại.");
+        }
+        return this.getAvailableBalance() + item.getItemDeposit();
     }
     public long getLockBalance() {
         return lockBalance;
