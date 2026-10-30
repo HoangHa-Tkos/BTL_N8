@@ -10,32 +10,38 @@ import java.util.LinkedHashMap;
 public class Bidder extends User implements PayableWithAvailableBalance, Biddable {
 
     private long balance;
-    private long lockBalance;
-    private long balaceBidAuto;
-    private boolean isBidAuto = false;
-    private LinkedHashMap<String, Item> itemBidderHave = new LinkedHashMap<>();
+    private long lockBalance;               // Tiền cọc
+    private long maxBidLimit;               // Số tiền tối đa có thể trả giá khi đấu giá tự động
+    private boolean isBidAuto = false;      // Bật/tắt tính năng đấu giá tự động
+    private LinkedHashMap<String, Item> itemsPendingPayment;
+    private LinkedHashMap<String, Item> itemsBidderHave;
 
     public Bidder(String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate) {
         super(userName, email, password, phoneNumber, address, birthDate);
         this.balance = 0;
         this.lockBalance = 0;
-        this.balaceBidAuto = 0;
+        this.maxBidLimit = 0;
         this.isBidAuto = false;
+        this.itemsPendingPayment = new LinkedHashMap<>();
+        this.itemsBidderHave = new LinkedHashMap<>();
     }
 
-    public void enableAutoBid() { // Bật chế độ tự động đặt giá
+    // Bật chế độ tự động đặt giá
+    public void enableAutoBid() {
         this.isBidAuto = true;
     }
 
-    public void disableAutoBid() { // Tắt chế độ tự động đặt giá
+    // Tắt chế độ tự động đặt giá
+    public void disableAutoBid() {
         this.isBidAuto = false;
     }
 
-    public void setbalaceBidAuto(long amount) { // Cập nhật số dư tự động đặt giá
+    // Cập nhật số dư tự động đặt giá
+    public void setMaxBidLimit(long amount) {
         if (amount < 0) {
             throw new IllegalArgumentException("Số dư tự động đặt giá không được nhỏ hơn 0.");
         }
-        this.balaceBidAuto = amount;
+        this.maxBidLimit = amount;
     }
     
     // Rút tiền
@@ -58,18 +64,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         }
         this.balance += amount;
     }
-    
-    // Lấy số dư
-    @Override
-    public long getBalance() {
-        return this.balance;
-    }
-    
-    // Lấy số dư khả dụng ( số dư trừ đi số tiền bị khóa )
-    @Override
-    public long getAvailableBalance() {
-        return this.balance - this.lockBalance;
-    }
+
     
     // Khóa tiền
     @Override
@@ -89,27 +84,53 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         if (amount <= 0) {
             throw new IllegalArgumentException("Số tiền cần mở khóa phải lớn hơn 0.");
         }
+        if (this.lockBalance <= 0){
+            throw new IllegalArgumentException("Không có số tiền nào đang bị tạm giữ");
+        }
         if (this.lockBalance < amount) {
             throw new IllegalStateException("Số tiền đang khóa không đủ để thực hiện mở khóa cho phiên này.");
         }
         this.lockBalance -= amount;
     }
-    
-    // Xác nhận thanh toán
+
+    // Xác nhận thanh toán, thanh toán thất bại sẽ hủy giao dịch gọi rejectPayment
     @Override
-    public void confirmPayment(long amount) {
-        if (amount <= 0) {
+    public void confirmPayment(Item item) { // xử lý thêm sửa trạng thái của item
+        long finalPrice = item.getFinalPrice();
+        Seller seller = item.getSeller();
+        long itemDeposit = item.getItemDeposit();
+
+        if (finalPrice <= 0) {
+            rejectPayment(item);
             throw new IllegalArgumentException("Số tiền thanh toán phải lớn hơn 0.");
         }
-        if (this.balance < amount) {
+        if (this.getBalanceNeedForPayment(item) < finalPrice) {
+            rejectPayment(item);
             throw new IllegalStateException("Số dư khả dụng không đủ để thanh toán.");
         }
-        if (this.lockBalance < amount) {
-            throw new IllegalStateException("Số tiền bị khóa không khớp hoặc không đủ để xác nhận thanh toán.");
-        }
-        this.balance -= amount;
-        this.lockBalance -= amount;
+        this.unlockFunds(itemDeposit);
+
+        this.balance -= finalPrice;
+        this.addBidderItem(item);
+        this.removePendingPaymentItem(item);
+
+        seller.removeItem(item);
+        seller.deposit(finalPrice);
     }
+
+    // Từ chối thanh toán
+    @Override
+    public void rejectPayment(Item item){
+        Seller seller = item.getSeller();
+        long itemDeposit = item.getItemDeposit();
+        this.unlockFunds(itemDeposit);
+
+        this.balance -= itemDeposit;
+        this.removePendingPaymentItem(item);
+
+        seller.deposit(itemDeposit);
+    }
+
     
     // Thêm sản phẩm vào danh sách sở hữu của người dùng
     @Override
@@ -117,22 +138,50 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         if (item == null) {
             throw new IllegalArgumentException("Sản phẩm thêm vào danh sách sở hữu không được để trống.");
         }
-        this.itemBidderHave.put(item.getId(), item);
+        this.itemsBidderHave.put(item.getId(), item);
     }
 
+    @Override
+    public void addPendingPaymentItem(Item item) {
+        if (item == null) {
+            throw new IllegalArgumentException("Sản phẩm thêm vào danh sách sở hữu không được để trống.");
+        }
+        this.itemsPendingPayment.put(item.getId(), item);
+    }
+
+    public void removePendingPaymentItem(Item item) {
+        if (item != null) {
+            this.itemsPendingPayment.remove(item.getId());
+        }
+    }
+
+
+    // Lấy số dư
+    @Override
+    public long getBalance() {
+        return this.balance;
+    }
+    // Lấy số dư khả dụng ( số dư trừ đi số tiền bị khóa )
+    @Override
+    public long getAvailableBalance() {
+        return this.balance - this.lockBalance;
+    }
+    public long getBalanceNeedForPayment(Item item){
+        if (item == null) {
+            throw new IllegalArgumentException("Item không tồn tại.");
+        }
+        return this.getAvailableBalance() + item.getItemDeposit();
+    }
     public long getLockBalance() {
         return lockBalance;
     }
-
-    public long getBalaceBidAuto() {
-        return balaceBidAuto;
+    public long getMaxBidLimit() {
+        return maxBidLimit;
     }
-
-    public boolean isBidAuto() {
+    public boolean getIsBidAuto() {
         return isBidAuto;
     }
-
     public LinkedHashMap<String, Item> getItemBidderHave() {
-        return itemBidderHave;
+        return itemsBidderHave;
     }
 }

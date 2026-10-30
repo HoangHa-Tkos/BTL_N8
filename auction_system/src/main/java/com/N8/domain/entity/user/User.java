@@ -7,12 +7,12 @@ import java.time.LocalDate;
 public abstract class User extends Entity {
     private final String userName;            // Tên tài khoản
     private final String email;               // Email tài khoản
-    private final String password;            // Mật khẩu tài khoản (nhiều nhất 15 kí tự, có in hoa, thường)
+    private String password;                  // Mật khẩu tài khoản (nhiều nhất 15 kí tự, có in hoa, thường)
     private String phoneNumber;               // Số liên lạc tài khoản
     private String address;                   // Địa chỉ người tạo tài khoản
-    private final LocalDate birthDate;        // Ngày sinh
+    private LocalDate birthDate;              // Ngày sinh (phải từ 16 tuổi)
     
-    protected boolean isActive = true;    // Tình trạng tài khoản (false sẽ bị ban)
+    protected boolean isActive = true;        // Tình trạng tài khoản (false sẽ bị ban)
 
     private static boolean checkCase(String s) {
         if (s == null) return false;
@@ -56,13 +56,14 @@ public abstract class User extends Entity {
     public LocalDate getBirthDate() {
         return this.birthDate;
     }
+    public boolean getIsActive(){
+        return this.isActive;
+    };
     public void setAddress(String address) {
         this.address = address;
-        changeLastUpdateTime();
     }
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
-        changeLastUpdateTime();
     }
 
 }

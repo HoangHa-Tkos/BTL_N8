@@ -1,65 +1,64 @@
 package com.N8.domain.entity.item;
 
 import com.N8.domain.entity.Entity;
+import com.N8.domain.entity.user.Seller;
 
 import java.time.LocalDate;
 
 public abstract class Item extends Entity {
+    private final Seller seller;                // Người đăng bán
     private final String name;                  // Tên sản phẩm
-    private final LocalDate manufactureDate;    // Ngày sản xuất
     private String description;                 // Chi tiết về sản phẩm
-    private String imageURL;                    // URL ảnh sản phẩm
+    private String imageURL;                    // URL ảnh sản phẩm ( nếu không có URL xử lý ảnh mặc định)
     private final long startingPrice;           // Giá khởi điểm
     private long finalPrice;                    // Giá cuối cùng
+    private final long itemDeposit;             // Tiền cọc khi tham gia đấu giá sản phẩm
 
-    protected Item(String name, LocalDate manufactureDate, String description, long startingPrice){
+    protected Item(Seller seller, String name, String description, long startingPrice, long itemDeposit){
         super();
         if(name == null || name.isBlank()){
             throw new IllegalArgumentException("Tên không được để trống");
         }
-        if (manufactureDate == null || manufactureDate.isAfter(LocalDate.now())) {
-            throw new IllegalArgumentException("Ngày sản xuất không hợp lệ");
-        }
         if (startingPrice <= 0) {
             throw new IllegalArgumentException("Giá khởi điểm phải lớn hơn 0");
         }
+        if (itemDeposit > startingPrice) {
+            throw new IllegalArgumentException("tiền cọc không được lớn hơn giá sản phẩm");
+        }
+
+        this.seller = seller;
         this.name = name.trim();
-        this.manufactureDate = manufactureDate;
         this.description = description;
         this.startingPrice = startingPrice;
         this.finalPrice = startingPrice;
+        this.itemDeposit = itemDeposit;
     }
 
+    // geter/ setter
+    public Seller getSeller(){
+        return this.seller;
+    }
     public String getName(){
         return this.name;
     }
-
     public String getDescription(){
         return this.description;
     }
-
     public long getStartingPrice(){
         return this.startingPrice;
     }
-
     public long getFinalPrice(){
         return this.finalPrice;
     }
-
-    public LocalDate getManufactureDate() {
-        return this.manufactureDate;
+    public long getItemDeposit(){
+        return this.itemDeposit;
     }
-
     public void setDescription(String description){
         this.description = description;
-        changeLastUpdateTime();
     }
-
     public void setImageURL(String imageURL){
         this.imageURL = imageURL;
-        changeLastUpdateTime();
     }
-
     public String getImageURL() {
         return this.imageURL;
     }
@@ -67,7 +66,6 @@ public abstract class Item extends Entity {
     public void setFinalPrice(long price) {
         if (price > finalPrice) {
             this.finalPrice = price;
-            changeLastUpdateTime();
         } else {
             throw new IllegalArgumentException("Giá đặt phải cao hơn giá khởi điểm.");
         }
@@ -77,7 +75,6 @@ public abstract class Item extends Entity {
     public String toString(){
         return "Item{" +
                     "name='" + name + '\'' +
-                    ", manufactureDate=" + manufactureDate +
                     ", description='" + description + '\'' +
                     ", imageURL='" + imageURL + '\'' +
                     ", startingPrice=" + startingPrice +

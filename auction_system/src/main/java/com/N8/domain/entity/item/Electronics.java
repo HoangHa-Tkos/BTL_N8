@@ -1,13 +1,15 @@
 package com.N8.domain.entity.item;
 
+import com.N8.domain.entity.user.Seller;
+
 import java.time.LocalDate;
 
 public class Electronics extends Item {
     private String brand;
     private String model;
 
-    public Electronics(String name, LocalDate manufactureDate, String description, long startingPrice, String brand, String model) {
-        super(name, manufactureDate, description, startingPrice);
+    public Electronics(Seller seller, String name, String description, long startingPrice, long itemDeposit, String brand, String model) {
+        super(seller, name, description, startingPrice, itemDeposit);
         this.brand = brand;
         this.model = model;
     }
@@ -15,7 +17,6 @@ public class Electronics extends Item {
     public String getBrand() {
         return brand;
     }
-
     public String getModel() {
         return model;
     }

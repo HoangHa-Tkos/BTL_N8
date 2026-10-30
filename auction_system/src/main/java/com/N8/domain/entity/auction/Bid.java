@@ -15,6 +15,9 @@ public class Bid extends Entity{
         if(amount <= 0){
             throw new IllegalArgumentException("Số tiền đặt giá phải lớn hơn 0");
         }
+        if (bidder.getAvailableBalance() < amount){
+            throw new IllegalArgumentException("Số dư không đủ");
+        }
 
         this.bidder = bidder;
         this.amount = amount;
@@ -23,7 +26,6 @@ public class Bid extends Entity{
     public Bidder getBidder(){
         return bidder;
     }
-
     public long getAmount(){
         return amount;
     }
