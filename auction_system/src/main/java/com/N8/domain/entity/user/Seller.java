@@ -19,7 +19,7 @@ public class Seller extends User implements Payable {
 
     // Rút tiền khỏi tài khoản.
     @Override
-    public void withdraw(long amount) {
+    public synchronized void withdraw(long amount) {
         if (amount > 0 && this.balance >= amount) {
             this.balance -= amount;
         }
@@ -27,7 +27,7 @@ public class Seller extends User implements Payable {
 
     // Nạp tiền vào tài khoản.
     @Override
-    public void deposit(long amount) {
+    public synchronized void deposit(long amount) {
         if (amount > 0) {
             this.balance += amount;
         }

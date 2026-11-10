@@ -2,6 +2,7 @@ package com.N8.domain.entity.item;
 
 import com.N8.domain.entity.Entity;
 import com.N8.domain.entity.user.Seller;
+import com.N8.domain.enums.ItemStatus;
 
 import java.time.LocalDate;
 
@@ -13,6 +14,7 @@ public abstract class Item extends Entity {
     private final long startingPrice;           // Giá khởi điểm
     private long finalPrice;                    // Giá cuối cùng
     private final long itemDeposit;             // Tiền cọc khi tham gia đấu giá sản phẩm
+    private ItemStatus status;
 
     protected Item(Seller seller, String name, String description, long startingPrice, long itemDeposit){
         super();
@@ -32,6 +34,7 @@ public abstract class Item extends Entity {
         this.startingPrice = startingPrice;
         this.finalPrice = startingPrice;
         this.itemDeposit = itemDeposit;
+        status = ItemStatus.AVAILABLE;
     }
 
     // geter/ setter
@@ -61,6 +64,12 @@ public abstract class Item extends Entity {
     }
     public String getImageURL() {
         return this.imageURL;
+    }
+    public ItemStatus getStatus(){
+        return status;
+    }
+    public void setStatus(ItemStatus newStatus){
+        this.status = newStatus;
     }
 
     public void setFinalPrice(long price) {

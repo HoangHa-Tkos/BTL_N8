@@ -2,7 +2,10 @@ package com.N8.domain.entity.user;
 
 import com.N8.domain.contract.Biddable;
 import com.N8.domain.contract.PayableWithAvailableBalance;
+import com.N8.domain.entity.auction.Auction;
 import com.N8.domain.entity.item.Item;
+import com.N8.domain.enums.AuctionStatus;
+import com.N8.domain.enums.ItemStatus;
 
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -13,8 +16,8 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     private long lockBalance;               // Tiền cọc
     private long maxBidLimit;               // Số tiền tối đa có thể trả giá khi đấu giá tự động
     private boolean isBidAuto = false;      // Bật/tắt tính năng đấu giá tự động
-    private LinkedHashMap<String, Item> itemsPendingPayment;
-    private LinkedHashMap<String, Item> itemsBidderHave;
+    private final LinkedHashMap<String, Auction> itemsPendingPayment;
+    private final LinkedHashMap<String, Item> itemsBidderHave;
 
     public Bidder(String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate) {
         super(userName, email, password, phoneNumber, address, birthDate);
@@ -46,7 +49,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     
     // Rút tiền
     @Override
-    public void withdraw(long amount) {
+    public synchronized void withdraw(long amount) {
         if (amount <= 0) {
             throw new IllegalArgumentException("Số tiền rút phải lớn hơn 0.");
         }
@@ -58,7 +61,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     
     // Nạp tiền
     @Override
-    public void deposit(long amount) {
+    public synchronized void deposit(long amount) {
         if (amount <= 0) {
             throw new IllegalArgumentException("Số tiền nạp phải lớn hơn 0.");
         }
@@ -68,7 +71,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     
     // Khóa tiền
     @Override
-    public void lockFunds(long amount) {
+    public synchronized void lockFunds(long amount) {
         if (amount <= 0) {
             throw new IllegalArgumentException("Số tiền khóa phải lớn hơn 0.");
         }
@@ -80,7 +83,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     
     // Mở khóa tiền
     @Override
-    public void unlockFunds(long amount) {
+    public synchronized void unlockFunds(long amount) {
         if (amount <= 0) {
             throw new IllegalArgumentException("Số tiền cần mở khóa phải lớn hơn 0.");
         }
@@ -95,24 +98,27 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
 
     // Xác nhận thanh toán, thanh toán thất bại sẽ hủy giao dịch gọi rejectPayment
     @Override
-    public void confirmPayment(Item item) { // xử lý thêm sửa trạng thái của item
+    public synchronized void confirmPayment(Auction auction) { // xử lý thêm sửa trạng thái của item
+        Item item = auction.getItem();
         long finalPrice = item.getFinalPrice();
         Seller seller = item.getSeller();
         long itemDeposit = item.getItemDeposit();
 
         if (finalPrice <= 0) {
-            rejectPayment(item);
+            rejectPayment(auction);
             throw new IllegalArgumentException("Số tiền thanh toán phải lớn hơn 0.");
         }
         if (this.getBalanceNeedForPayment(item) < finalPrice) {
-            rejectPayment(item);
+            rejectPayment(auction);
             throw new IllegalStateException("Số dư khả dụng không đủ để thanh toán.");
         }
         this.unlockFunds(itemDeposit);
 
         this.balance -= finalPrice;
         this.addBidderItem(item);
-        this.removePendingPaymentItem(item);
+        item.setStatus(ItemStatus.SOLD);
+        auction.setAucionStatus(AuctionStatus.PAID);
+        this.removePendingPaymentItem(auction);
 
         seller.removeItem(item);
         seller.deposit(finalPrice);
@@ -120,13 +126,16 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
 
     // Từ chối thanh toán
     @Override
-    public void rejectPayment(Item item){
+    public synchronized void rejectPayment(Auction auction){
+        Item item = auction.getItem();
         Seller seller = item.getSeller();
         long itemDeposit = item.getItemDeposit();
         this.unlockFunds(itemDeposit);
 
         this.balance -= itemDeposit;
-        this.removePendingPaymentItem(item);
+        item.setStatus(ItemStatus.AVAILABLE);
+        auction.setAucionStatus(AuctionStatus.CANCELED);
+        this.removePendingPaymentItem(auction);
 
         seller.deposit(itemDeposit);
     }
@@ -142,16 +151,16 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     }
 
     @Override
-    public void addPendingPaymentItem(Item item) {
-        if (item == null) {
-            throw new IllegalArgumentException("Sản phẩm thêm vào danh sách sở hữu không được để trống.");
+    public void addPendingPaymentItem(Auction auction) {
+        if (auction == null) {
+            throw new IllegalArgumentException("Aucion thêm vào danh sách sở hữu không được để trống.");
         }
-        this.itemsPendingPayment.put(item.getId(), item);
+        this.itemsPendingPayment.put(auction.getId(), auction);
     }
 
-    public void removePendingPaymentItem(Item item) {
-        if (item != null) {
-            this.itemsPendingPayment.remove(item.getId());
+    public void removePendingPaymentItem(Auction auction) {
+        if (auction != null) {
+            this.itemsPendingPayment.remove(auction.getId());
         }
     }
 
@@ -172,6 +181,9 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         }
         return this.getAvailableBalance() + item.getItemDeposit();
     }
+
+
+
     public long getLockBalance() {
         return lockBalance;
     }
