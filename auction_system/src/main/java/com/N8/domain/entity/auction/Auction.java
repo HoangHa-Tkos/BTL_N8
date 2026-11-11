@@ -5,6 +5,8 @@ import  com.N8.domain.entity.item.Item;
 import com.N8.domain.entity.user.Bidder;
 import com.N8.domain.entity.user.Seller;
 import com.N8.domain.enums.AuctionStatus;
+import com.N8.domain.enums.ItemStatus;
+import com.N8.domain.obsever.AuctionObserver;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,9 +23,10 @@ public class Auction extends Entity {
     private AuctionStatus status;
     private final List<Bid> bids = new ArrayList<>();
     private Bid highestBid;                    // Người đang trả giá cao nhất
+    private final List<AuctionObserver> observers = new ArrayList<>();
 
-    private static final long LAST_SECONDS = 30;
-    private static final long EXTENSION_SECONDS = 60;
+    private static final long LAST_SECONDS = 60;
+    private static final long EXTENSION_SECONDS = 300;
 
     public Auction(Seller seller, Item item, long bidIncrement, LocalDateTime startTime, LocalDateTime endTime) {
         super();
@@ -39,6 +42,8 @@ public class Auction extends Entity {
         if (startTime == null || endTime == null || !endTime.isAfter(startTime)) {
             throw new IllegalArgumentException("Thời gian kết thúc phải sau thời gian bắt đầu");
         }
+        // thời gian bắt đầu phải sau thời gian hiện tại
+        // kiểm tra item PHẢI đang ở AVAILABLE
 
         this.seller = seller;
         this.item = item;
@@ -47,18 +52,19 @@ public class Auction extends Entity {
         this.startTime = startTime;
         this.endTime = endTime;
         this.status = AuctionStatus.OPEN;
+        this.item.setStatus(ItemStatus.IN_AUCTION);
+
     }
 
     private void validateBid(Bid bid, LocalDateTime now) {
+        refreshStatus(now);
+
         if (bid == null) {
             throw new IllegalArgumentException("Bid không được null");
         }
-        if (status != AuctionStatus.OPEN) {
+        if (status != AuctionStatus.RUNNING) {
             throw new IllegalArgumentException("Phiên đấu giá không ở trạng thái nhận giá");
         }
-
-        refreshStatus(now);
-
         if (now.isBefore(startTime)) {
             throw new IllegalArgumentException("Phiên đấu giá chưa bắt đầu");
         }
@@ -69,6 +75,7 @@ public class Auction extends Entity {
         if (bid.getBidder().getId().equals(this.seller.getId())) {
             throw new IllegalArgumentException("Người đấu giá không được tự đặt giá cho sản phẩm của mình");
         }
+        // HigherBid phải khác người đặt bid mới
 
         // Xác định giá đặt tối thiểu
         if (currentPrice > Long.MAX_VALUE - bidIncrement) {
@@ -95,29 +102,65 @@ public class Auction extends Entity {
 
         // Cập nhật thông tin đấu giá
         bids.add(bid);
+        highestBid.getBidder().unlockFunds(item.getItemDeposit());
         highestBid = bid;
+        highestBid.getBidder().lockFunds(item.getItemDeposit());
         currentPrice = bid.getAmount();
 
-        // Gia hạn nếu có người đặt giá trong 30 giây cuối
+        // Gia hạn nếu có người đặt giá trong 60 giây cuối
         if (!now.isBefore(endTime.minusSeconds(LAST_SECONDS))) {
             endTime = endTime.plusSeconds(EXTENSION_SECONDS);
         }
+
+        notifyObservers(bid);
     }
 
     private void refreshStatus(LocalDateTime now) {
-        if (status == AuctionStatus.OPEN && !now.isBefore(endTime)) {
+        if (status == AuctionStatus.RUNNING && !now.isBefore(endTime)) {
             finishAuction();
         }
     }
 
     private void finishAuction() {
+        if (status != AuctionStatus.RUNNING){
+            return;
+        }
         if (highestBid != null) {
             Bidder winner = highestBid.getBidder();
-            winner.addPendingPaymentItem(item);
+            winner.addPendingPaymentItem(this);
+
             item.setFinalPrice(currentPrice);
+            item.setStatus(ItemStatus.PENDING_PAYMENT);
+
+            status = AuctionStatus.FINISHED;
+        }else {
+            this.setAucionStatus(AuctionStatus.CANCELED);
+        }
+    }
+
+    // Noti khi có Bid mới
+    private void notifyObservers(Bid bid) {
+        // Tạo bản sao để tránh hủy ngay khi đang thông báo
+        List<AuctionObserver> observerSnapshot = new ArrayList<>(observers);
+        for (AuctionObserver observer : observerSnapshot) {
+            observer.onBidPlaced(this);
+        }
+    }
+
+    // Đăng ký theo dõi phiên đấu giá, người dùng đang kí thực tế qua AuctionManager
+    public synchronized void addObserver(AuctionObserver observer) {
+        if (observer == null) {
+            throw new IllegalArgumentException("Observer không được null");
         }
 
-        status = AuctionStatus.FINISHED;
+        if (!observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    // Hủy đăng ký theo dõi
+    public synchronized void removeObserver(AuctionObserver observer) {
+        observers.remove(observer);
     }
 
     public synchronized List<Bid> getBids() {
@@ -142,6 +185,12 @@ public class Auction extends Entity {
     }
     public Seller getSeller() {
         return seller;
+    }
+    public AuctionStatus getAucionStatus(){
+        return this.status;
+    }
+    public void setAucionStatus(AuctionStatus status){
+        this.status = status;
     }
 
     public LocalDateTime getStartTime() {

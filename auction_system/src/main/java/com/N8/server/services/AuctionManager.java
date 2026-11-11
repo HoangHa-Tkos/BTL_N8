@@ -1,4 +1,4 @@
-package com.N8.domain.manager;
+package com.N8.server.services;
 
 import com.N8.domain.entity.auction.Auction;
 import com.N8.domain.entity.item.Item;
