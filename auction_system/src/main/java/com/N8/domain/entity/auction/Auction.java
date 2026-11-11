@@ -140,12 +140,14 @@ public class Auction extends Entity {
 
     // Noti khi có Bid mới
     private void notifyObservers(Bid bid) {
-        for (AuctionObserver observer : observers) {
-            observer.onBidPlaced(this, bid);
+        // Tạo bản sao để tránh hủy ngay khi đang thông báo
+        List<AuctionObserver> observerSnapshot = new ArrayList<>(observers);
+        for (AuctionObserver observer : observerSnapshot) {
+            observer.onBidPlaced(this);
         }
     }
 
-    // Đăng ký theo dõi phiên đấu giá
+    // Đăng ký theo dõi phiên đấu giá, người dùng đang kí thực tế qua AuctionManager
     public synchronized void addObserver(AuctionObserver observer) {
         if (observer == null) {
             throw new IllegalArgumentException("Observer không được null");

@@ -1,0 +1,1 @@
+Màu sắc, font chữ, kích thước, trang trí

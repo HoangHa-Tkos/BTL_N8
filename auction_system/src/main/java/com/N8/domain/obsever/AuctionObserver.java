@@ -5,6 +5,6 @@ import com.N8.domain.entity.auction.Bid;
 
 public interface AuctionObserver {
 
-    void onBidPlaced(Auction auction, Bid bid);
+    void onBidPlaced(Auction auction);
 
 }
