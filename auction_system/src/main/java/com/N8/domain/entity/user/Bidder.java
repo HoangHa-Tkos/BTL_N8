@@ -7,8 +7,9 @@ import com.N8.domain.entity.item.Item;
 import com.N8.domain.enums.AuctionStatus;
 import com.N8.domain.enums.ItemStatus;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
+import java.time.LocalDate;
 
 public class Bidder extends User implements PayableWithAvailableBalance, Biddable {
 
@@ -27,6 +28,59 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         this.isBidAuto = false;
         this.itemsPendingPayment = new LinkedHashMap<>();
         this.itemsBidderHave = new LinkedHashMap<>();
+    }
+
+    // Constructor dành cho Bidder được khôi phục từ database.
+    public Bidder(
+            String id,
+            LocalDateTime createtime,
+            String userName,
+            String email,
+            String passwordHash,
+            String phoneNumber,
+            String address,
+            LocalDate birthDate,
+            boolean isActive,
+            long balance,
+            long lockBalance,
+            long maxBidLimit,
+            boolean isBidAuto
+    ) {
+        super(id, createtime, userName, email, passwordHash, phoneNumber, address, birthDate, isActive);
+        if (balance < 0 || lockBalance < 0 || lockBalance > balance) {
+            throw new IllegalArgumentException("Thông tin số dư không hợp lệ.");
+        }
+
+        if (maxBidLimit < 0) {
+            throw new IllegalArgumentException("Giới hạn đấu giá không hợp lệ.");
+        }
+
+        this.balance = balance;
+        this.lockBalance = lockBalance;
+        this.maxBidLimit = maxBidLimit;
+        this.isBidAuto = isBidAuto;
+
+        // Các danh sách sẽ được khôi phục sau khi các đối tượng liên quan đã được tạo.
+        this.itemsPendingPayment = new LinkedHashMap<>();
+        this.itemsBidderHave = new LinkedHashMap<>();
+    }
+
+    // Thêm sản phẩm đã được khôi phục vào danh sách sở hữu.
+    public void restoreBidderItem(Item item) {
+        if (item == null) {
+            throw new IllegalArgumentException("Item không được null.");
+        }
+
+        itemsBidderHave.put(item.getId(), item);
+    }
+
+    // Thêm phiên đấu giá đã được khôi phục vào danh sách chờ thanh toán.
+    public void restorePendingPaymentItem(Auction auction) {
+        if (auction == null) {
+            throw new IllegalArgumentException("Auction không được null.");
+        }
+
+        itemsPendingPayment.put(auction.getId(), auction);
     }
 
     // Bật chế độ tự động đặt giá
@@ -194,6 +248,11 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         return isBidAuto;
     }
     public LinkedHashMap<String, Item> getItemBidderHave() {
-        return itemsBidderHave;
+        return new LinkedHashMap<>(itemsBidderHave);
     }
+    public LinkedHashMap<String, Auction> getItemsPendingPayment() {
+        return new LinkedHashMap<>(itemsPendingPayment);
+    }
+
 }
+

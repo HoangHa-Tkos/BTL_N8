@@ -1,0 +1,249 @@
+
+package com.N8.server.repositories;
+
+import com.N8.domain.entity.user.Admin;
+import com.N8.domain.entity.user.User;
+import com.N8.server.database.DatabaseConnection;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class UserRepository {
+    // Kiểm tra email đã được sử dụng hay chưa
+    public boolean existsByEmail(String email) throws SQLException {
+        String sql = """
+                SELECT 1
+                FROM users
+                WHERE email = ?
+                LIMIT 1
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, email);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
+            }
+        }
+    }
+
+    // Kiểm tra username đã được sử dụng hay chưa
+    public boolean existsByUsername(String username) throws SQLException {
+        String sql = """
+                SELECT 1
+                FROM users
+                WHERE username = ?
+                LIMIT 1
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, username);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
+            }
+        }
+    }
+
+    // Lấy ID tài khoản thông qua email
+    public String findIdByEmail(String email) throws SQLException {
+        String sql = """
+                SELECT id
+                FROM users
+                WHERE email = ?
+                LIMIT 1
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, email);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getString("id");
+                }
+                return null;
+            }
+        }
+    }
+
+    // Lấy mật khẩu đã băm để phục vụ xác thực đăng nhập
+    public String findPasswordHashByEmail(String email) throws SQLException {
+        String sql = """
+                SELECT password_hash
+                FROM users
+                WHERE email = ?
+                LIMIT 1
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, email);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getString("password_hash");
+                }
+                return null;
+            }
+        }
+    }
+
+    // Lấy vai trò của tài khoản thông qua email
+    public String findRoleByEmail(String email) throws SQLException {
+        String sql = """
+                SELECT role
+                FROM users
+                WHERE email = ?
+                LIMIT 1
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, email);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getString("role");
+                }
+                return null;
+            }
+        }
+    }
+
+    // Thêm thông tin chung của User vào bảng users.
+    // Dùng chung Connection để có thể nằm trong transaction với bảng bidders hoặc sellers.
+    void insertCommonUser(Connection connection, User user, String passwordHash, String role) throws SQLException {
+        // Kiểm tra các đối tượng bắt buộc phải có.
+        if (connection == null || user == null) {
+            throw new IllegalArgumentException("Connection hoặc User không hợp lệ.");
+        }
+
+        // Kiểm tra mật khẩu đã được băm.
+        if (passwordHash == null || passwordHash.isBlank()) {
+            throw new IllegalArgumentException("Password hash không hợp lệ.");
+        }
+
+        // Kiểm tra các thông tin thời gian bắt buộc.
+        if (user.getBirthDate() == null || user.getCreatetime() == null) {
+            throw new IllegalArgumentException("Ngày sinh hoặc thời gian tạo không hợp lệ.");
+        }
+
+        // Kiểm tra role theo cách null-safe.
+        // Viết hằng số ở bên trái để tránh NullPointerException khi role == null.
+        if (!"BIDDER".equals(role) && !"SELLER".equals(role) && !"ADMIN".equals(role)) {
+            throw new IllegalArgumentException("Vai trò người dùng không hợp lệ.");
+        }
+
+        // Câu lệnh thêm thông tin chung của người dùng.
+        String sql = """
+            INSERT INTO users (
+                id,
+                username,
+                email,
+                password_hash,
+                phone_number,
+                address,
+                birth_date,
+                is_active,
+                role,
+                create_time
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+
+        // Sử dụng PreparedStatement để truyền tham số an toàn.
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, user.getId());
+            statement.setString(2, user.getUserName());
+            statement.setString(3, user.getEmail());
+            statement.setString(4, passwordHash);
+            statement.setString(5, user.getPhoneNumber());
+            statement.setString(6, user.getAddress());
+            statement.setString(7, user.getBirthDate().toString());
+            statement.setInt(8, user.getIsActive() ? 1 : 0);
+            statement.setString(9, role);
+            statement.setString(10, user.getCreatetime().toString());
+
+            // Thực hiện thêm dữ liệu.
+            statement.executeUpdate();
+        }
+    }
+
+    // Lưu tài khoản Admin vì Admin không có bảng thông tin riêng
+    public void saveAdmin(Admin admin, String passwordHash) throws SQLException {
+        if (admin == null) {
+            throw new IllegalArgumentException("Admin không được null.");
+        }
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            boolean oldAutoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+
+            try {
+                insertCommonUser(connection, admin, passwordHash, "ADMIN");
+                connection.commit();
+            } catch (SQLException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            } finally {
+                connection.setAutoCommit(oldAutoCommit);
+            }
+        }
+    }
+
+    // Cập nhật trạng thái hoạt động của tài khoản
+    public boolean updateActive(String userId, boolean isActive) throws SQLException {
+        String sql = """
+                UPDATE users
+                SET is_active = ?
+                WHERE id = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, isActive ? 1 : 0);
+            statement.setString(2, userId);
+
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public List<String> findIdsByRole(String role) throws SQLException {
+        List<String> ids = new ArrayList<>();
+
+        String sql = """
+            SELECT id
+            FROM users
+            WHERE role = ?
+            ORDER BY id
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, role);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    ids.add(resultSet.getString("id"));
+                }
+            }
+        }
+
+        return ids;
+    }
+}
