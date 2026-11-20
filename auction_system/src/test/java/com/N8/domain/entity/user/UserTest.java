@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class UserTest {
 
-    // Tạo một lớp con cụ thể (concrete subclass) để test vì User là abstract class
+    // Lớp con cụ thể để test lớp trừu tượng User
     private static class TestUser extends User {
         public TestUser(String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate) {
             super(userName, email, password, phoneNumber, address, birthDate);
@@ -20,54 +20,116 @@ class UserTest {
 
     @BeforeEach
     void setUp() {
-        // Ngày sinh thỏa mãn điều kiện tuổi (ví dụ: sinh năm 2000, chắc chắn trên 16/18 tuổi)
-        validBirthDate = LocalDate.of(2008, 1, 1);
+        // Đủ >= 16 tuổi so với ngày hiện tại
+        validBirthDate = LocalDate.now().minusYears(20);
     }
 
-    @Test // Khởi tạo người dùng hợp lệ
-    void testUserConstructorAndGetters_Success() {
-        // Mật khẩu giả định thỏa mãn: dài hơn 5 ký tự, có chữ hoa, chữ thường (ví dụ: "Abc123")
-        User user = new TestUser("hoangha", "hoangha@gmail.com", "Abc123", "0912345678", "Hanoi", validBirthDate);
+    // Khởi tạo User hợp lệ -> kiểm tra đầy đủ getter và trạng thái mặc định isActive = true
+    @Test
+    void testCreateUser_Success() {
+        User user = new TestUser(
+                "user_n8",
+                "user.n8@mail.com",
+                "PassWord123",
+                "0912345678",
+                "Ha Noi",
+                validBirthDate
+        );
 
-        assertEquals("hoangha", user.getUserName());
-        assertEquals("hoangha@gmail.com", user.getEmail());
-        assertEquals("Abc123", user.getPassword());
+        assertEquals("user_n8", user.getUserName());
+        assertEquals("user.n8@mail.com", user.getEmail());
+        assertEquals("PassWord123", user.getPassword());
         assertEquals("0912345678", user.getPhoneNumber());
-        assertEquals("Hanoi", user.getAddress());
+        assertEquals("Ha Noi", user.getAddress());
         assertEquals(validBirthDate, user.getBirthDate());
-        assertTrue(user.getIsActive(), "Trạng thái mặc định isActive phải là true");
+        assertTrue(user.getIsActive());
+        assertNotNull(user.getId());
     }
 
-    @Test // Ràng buộc mật khẩu không hợp lệ
-    void testPasswordLengthException() {
-        // Mật khẩu quá ngắn (<= 5 ký tự) phải quăng IllegalArgumentException
-        Exception exception = assertThrows(IllegalArgumentException.class, () -> {
-            new TestUser("hoangha", "hoangha@gmail.com", "Ab1", "0912345678", "Hanoi", validBirthDate);
-        });
-        assertTrue(exception.getMessage().contains("Mật khẩu không hợp lệ"));
+    // Mật khẩu null -> IllegalArgumentException("Mật khẩu không hợp lệ hoặc nhiều hơn 15 kí tự.")
+    @Test
+    void testCreateUser_NullPassword_ThrowsException() {
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> new TestUser("user_n8", "user.n8@mail.com", null, "0912345678", "Ha Noi", validBirthDate)
+        );
+        assertEquals("Mật khẩu không hợp lệ hoặc nhiều hơn 15 kí tự.", ex.getMessage());
     }
 
-    @Test // Ràng buộc độ tuổi
-    void testUnderageException() {
-        // Ngày sinh quá gần (ví dụ: năm ngoái) dẫn đến chưa đủ tuổi -> quăng exception
-        LocalDate underageDate = LocalDate.now().minusYears(5); 
-
-        Exception exception = assertThrows(IllegalArgumentException.class, () -> {
-            new TestUser("hoangha", "hoangha@gmail.com", "Abc123", "0912345678", "Hanoi", underageDate);
-        });
-        assertTrue(exception.getMessage().contains("Tuổi"));
+    // Mật khẩu dài hơn 15 ký tự (ví dụ 16 ký tự) -> IllegalArgumentException
+    @Test
+    void testCreateUser_PasswordTooLong_ThrowsException() {
+        String longPass = "Abcdefghijklm123"; // 16 ký tự
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> new TestUser("user_n8", "user.n8@mail.com", longPass, "0912345678", "Ha Noi", validBirthDate)
+        );
+        assertEquals("Mật khẩu không hợp lệ hoặc nhiều hơn 15 kí tự.", ex.getMessage());
     }
 
-    @Test // Kiểm tra các setter và getter
-    void testSettersAndGetters() {
-        User user = new TestUser("hoangha", "hoangha@gmail.com", "Abc123", "0912345678", "Hanoi", validBirthDate);
+    // Mật khẩu biên hợp lệ đúng 15 ký tự, có cả chữ hoa và chữ thường -> thành công
+    @Test
+    void testCreateUser_MaxLength15Password_Success() {
+        String maxPass = "Abcdefghijklm12"; // 15 ký tự, có A và b
+        User user = new TestUser("user_n8", "user.n8@mail.com", maxPass, "0912345678", "Ha Noi", validBirthDate);
+        assertEquals(maxPass, user.getPassword());
+    }
 
-        // Thay đổi địa chỉ
-        user.setAddress("Ho Chi Minh");
-        assertEquals("Ho Chi Minh", user.getAddress());
+    // Mật khẩu thiếu chữ in hoa hoặc thiếu chữ in thường -> quăng IllegalArgumentException
+    @Test
+    void testCreateUser_PasswordMissingUpperOrLowerCase_ThrowsException() {
+        // Chỉ có chữ thường
+        IllegalArgumentException onlyLowerEx = assertThrows(
+                IllegalArgumentException.class,
+                () -> new TestUser("user_n8", "user.n8@mail.com", "password123", "0912345678", "Ha Noi", validBirthDate)
+        );
+        assertEquals("Mật khẩu phải chứa cả chữ cái in hoa và in thường.", onlyLowerEx.getMessage());
 
-        // Thay đổi số điện thoại
-        user.setPhoneNumber("0988888888");
-        assertEquals("0988888888", user.getPhoneNumber());
+        // Chỉ có chữ in hoa
+        IllegalArgumentException onlyUpperEx = assertThrows(
+                IllegalArgumentException.class,
+                () -> new TestUser("user_n8", "user.n8@mail.com", "PASSWORD123", "0912345678", "Ha Noi", validBirthDate)
+        );
+        assertEquals("Mật khẩu phải chứa cả chữ cái in hoa và in thường.", onlyUpperEx.getMessage());
+    }
+
+    // Tuổi nhỏ hơn 16 (ví dụ 15 tuổi) -> IllegalArgumentException("Phải trên 16 tuổi mới được đăng ký.")
+    @Test
+    void testCreateUser_Under16YearsOld_ThrowsException() {
+        LocalDate under16 = LocalDate.now().minusYears(15);
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> new TestUser("user_n8", "user.n8@mail.com", "PassWord123", "0912345678", "Ha Noi", under16)
+        );
+        assertEquals("Phải trên 16 tuổi mới được đăng ký.", ex.getMessage());
+    }
+
+    // Đúng 16 tuổi -> thỏa mãn điều kiện >= 16 tuổi, khởi tạo thành công
+    @Test
+    void testCreateUser_Exact16YearsOld_Success() {
+        LocalDate exact16 = LocalDate.now().minusYears(16);
+        User user = new TestUser("user_n8", "user.n8@mail.com", "PassWord123", "0912345678", "Ha Noi", exact16);
+        assertEquals(exact16, user.getBirthDate());
+    }
+
+    // birthDate là null -> hiện tại chưa có null-check nên quăng NullPointerException
+    @Test
+    void testCreateUser_NullBirthDate_ThrowsNullPointerException() {
+        assertThrows(
+                NullPointerException.class,
+                () -> new TestUser("user_n8", "user.n8@mail.com", "PassWord123", "0912345678", "Ha Noi", null)
+        );
+    }
+
+    // Cập nhật địa chỉ (setAddress) và số điện thoại (setPhoneNumber)
+    @Test
+    void testSetAddressAndPhoneNumber() {
+        User user = new TestUser("user_n8", "user.n8@mail.com", "PassWord123", "0912345678", "Ha Noi", validBirthDate);
+
+        user.setAddress("Cau Giay, Ha Noi");
+        user.setPhoneNumber("0987654321");
+
+        assertEquals("Cau Giay, Ha Noi", user.getAddress());
+        assertEquals("0987654321", user.getPhoneNumber());
     }
 }
