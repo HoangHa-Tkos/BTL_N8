@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane prefHeight="700.0" prefWidth="1100.0" styleClass="root-dark" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+   <children>
+      <VBox alignment="TOP_CENTER" maxHeight="470.0" maxWidth="380.0" spacing="16.0" styleClass="glass-card">
+         <padding>
+            <Insets bottom="32.0" left="32.0" right="32.0" top="32.0" />
+         </padding>
+         <children>
+            <VBox alignment="CENTER" spacing="2.0">
+               <children>
+                  <Label styleClass="brand-title" text="8BID" />
+                  <Label styleClass="brand-subtitle" text="PRESTIGE" />
+               </children>
+            </VBox>
+            <HBox alignment="CENTER" spacing="6.0" styleClass="tab-container">
+               <children>
+                  <Button fx:id="loginTabBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#switchToLogin" styleClass="tab-btn-active" text="Đăng nhập" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="registerTabBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#switchToRegister" styleClass="tab-btn-inactive" text="Đăng ký" HBox.hgrow="ALWAYS" />
+               </children>
+            </HBox>
+            <TextField fx:id="usernameField" promptText="Tên đăng nhập" styleClass="dark-input" />
+            <PasswordField fx:id="passwordField" promptText="Mật khẩu" styleClass="dark-input" />
+            <HBox alignment="CENTER_LEFT">
+               <children>
+                  <CheckBox fx:id="rememberCheck" mnemonicParsing="false" style="-fx-text-fill: #B0B5C0;" text="Ghi nhớ đăng nhập" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Label styleClass="gold-link" text="Quên mật khẩu?" />
+               </children>
+            </HBox>
+            <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleLogin" styleClass="gold-button" text="ĐĂNG NHẬP" />
+            <Label fx:id="errorLabel" style="-fx-text-fill: #FF6B6B; -fx-font-size: 12px;" text="" />
+         </children>
+      </VBox>
+   </children>
+</StackPane>

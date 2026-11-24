@@ -1,1 +1,1 @@
-tạo auction, user repositories để thao tác với dabase
+tạo auction, user repositories để thao tác với database

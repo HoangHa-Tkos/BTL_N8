@@ -1,0 +1,151 @@
+// 
+.root-dark {
+    -fx-background-color: radial-gradient(center 50% 45%, radius 65%, #3a3125 0%, #16171b 55%, #0e0f12 100%);
+    -fx-font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.glass-card {
+    -fx-background-color: rgba(36, 38, 44, 0.78);
+    -fx-background-radius: 18;
+    -fx-border-color: rgba(230, 190, 125, 0.55);
+    -fx-border-width: 1.2;
+    -fx-border-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(226, 184, 114, 0.22), 35, 0.15, 0, 0);
+}
+
+.brand-title {
+    -fx-text-fill: #E8C382;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.brand-subtitle {
+    -fx-text-fill: #B89B6A;
+    -fx-font-size: 11px;
+}
+
+.tab-container {
+    -fx-background-color: rgba(20, 21, 25, 0.75);
+    -fx-background-radius: 20;
+    -fx-padding: 4;
+}
+
+.tab-btn-active {
+    -fx-background-color: rgba(232, 195, 130, 0.22);
+    -fx-text-fill: #F3D193;
+    -fx-background-radius: 16;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.tab-btn-inactive {
+    -fx-background-color: transparent;
+    -fx-text-fill: #9BA0AA;
+    -fx-background-radius: 16;
+    -fx-cursor: hand;
+}
+
+.dark-input {
+    -fx-background-color: rgba(48, 50, 58, 0.7);
+    -fx-text-fill: #FFFFFF;
+    -fx-prompt-text-fill: #8E939E;
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(230, 190, 125, 0.4);
+    -fx-border-radius: 10;
+    -fx-padding: 10 14 10 14;
+    -fx-font-size: 13px;
+}
+
+.dark-input:focused {
+    -fx-border-color: #F3D193;
+    -fx-background-color: rgba(58, 60, 70, 0.85);
+}
+
+.gold-button {
+    -fx-background-color: linear-gradient(to right, #F2D091, #D49E4E);
+    -fx-text-fill: #141518;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 10;
+    -fx-padding: 11 20 11 20;
+    -fx-cursor: hand;
+}
+
+.gold-button:hover {
+    -fx-background-color: linear-gradient(to right, #F9DC9F, #E0AB5B);
+}
+
+.gold-link {
+    -fx-text-fill: #D8B273;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+/Sidebar header/
+.sidebar {
+    -fx-background-color: rgba(22, 23, 28, 0.92);
+    -fx-border-color: rgba(230, 190, 125, 0.2);
+    -fx-border-width: 0 1 0 0;
+}
+
+.nav-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #9BA0AA;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 11 16 11 16;
+    -fx-background-radius: 10;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+
+.nav-btn:hover {
+    -fx-background-color: rgba(232, 195, 130, 0.1);
+    -fx-text-fill: #F3D193;
+}
+
+.nav-btn-active {
+    -fx-background-color: linear-gradient(to right, rgba(232, 195, 130, 0.25), rgba(232, 195, 130, 0.05));
+    -fx-text-fill: #F3D193;
+    -fx-font-weight: bold;
+    -fx-border-color: #E8C382;
+    -fx-border-width: 0 0 0 3;
+    -fx-background-radius: 0 10 10 0;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 11 16 11 16;
+}
+
+.topbar {
+    -fx-background-color: rgba(22, 23, 28, 0.85);
+    -fx-border-color: rgba(230, 190, 125, 0.2);
+    -fx-border-width: 0 0 1 0;
+}
+
+.featured-banner {
+    -fx-background-color: linear-gradient(to right, rgba(48, 42, 33, 0.9), rgba(28, 30, 36, 0.85));
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(230, 190, 125, 0.45);
+    -fx-border-radius: 16;
+}
+
+.product-card {
+    -fx-background-color: rgba(34, 36, 42, 0.85);
+    -fx-background-radius: 14;
+    -fx-border-color: rgba(230, 190, 125, 0.35);
+    -fx-border-radius: 14;
+    -fx-padding: 14;
+}
+
+.product-card:hover {
+    -fx-border-color: #F3D193;
+    -fx-effect: dropshadow(gaussian, rgba(232, 195, 130, 0.25), 18, 0.1, 0, 0);
+}
+
+.price-text {
+    -fx-text-fill: #F3D193;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.scroll-pane-dark, .scroll-pane-dark > .viewport {
+    -fx-background-color: transparent;
+}
