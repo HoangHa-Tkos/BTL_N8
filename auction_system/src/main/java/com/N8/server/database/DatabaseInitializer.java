@@ -23,7 +23,7 @@ public class DatabaseInitializer {
                     id TEXT PRIMARY KEY,
                     username TEXT NOT NULL COLLATE NOCASE UNIQUE,
                     email TEXT NOT NULL COLLATE NOCASE UNIQUE,
-                    password_hash TEXT NOT NULL,
+                    password TEXT NOT NULL,
                     phone_number TEXT,
                     address TEXT,
                     birth_date TEXT NOT NULL,

@@ -23,7 +23,7 @@ public class SellerRepository {
     }
 
     // Lưu Seller vào bảng users và sellers trong cùng một transaction
-    public void save(Seller seller, String passwordHash) throws SQLException {
+    public void save(Seller seller, String password) throws SQLException {
         if (seller == null) {
             throw new IllegalArgumentException("Seller không được null.");
         }
@@ -33,7 +33,7 @@ public class SellerRepository {
             connection.setAutoCommit(false);
 
             try {
-                userRepository.insertCommonUser(connection, seller, passwordHash, "SELLER");
+                userRepository.insertCommonUser(connection, seller, password, "SELLER");
 
                 String sql = """
                         INSERT INTO sellers (user_id, balance)
@@ -78,7 +78,7 @@ public class SellerRepository {
                     u.create_time,
                     u.username,
                     u.email,
-                    u.password_hash,
+                    u.password,
                     u.phone_number,
                     u.address,
                     u.birth_date,
@@ -100,7 +100,7 @@ public class SellerRepository {
                     return null;
                 }
 
-                Seller seller = new Seller(resultSet.getString("id"), LocalDateTime.parse(resultSet.getString("create_time")), resultSet.getString("username"), resultSet.getString("email"), resultSet.getString("password_hash"), resultSet.getString("phone_number"), resultSet.getString("address"), LocalDate.parse(resultSet.getString("birth_date")), resultSet.getInt("is_active") == 1, resultSet.getLong("balance"));
+                Seller seller = new Seller(resultSet.getString("id"), LocalDateTime.parse(resultSet.getString("create_time")), resultSet.getString("username"), resultSet.getString("email"), resultSet.getString("password"), resultSet.getString("phone_number"), resultSet.getString("address"), LocalDate.parse(resultSet.getString("birth_date")), resultSet.getInt("is_active") == 1, resultSet.getLong("balance"));
 
                 // Lưu và trả về đối tượng Seller duy nhất
                 return identityMap.cacheSeller(seller);

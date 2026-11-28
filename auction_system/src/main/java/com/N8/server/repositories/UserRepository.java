@@ -77,9 +77,9 @@ public class UserRepository {
     }
 
     // Lấy mật khẩu đã băm để phục vụ xác thực đăng nhập
-    public String findPasswordHashByEmail(String email) throws SQLException {
+    public String findpasswordByEmail(String email) throws SQLException {
         String sql = """
-                SELECT password_hash
+                SELECT password
                 FROM users
                 WHERE email = ?
                 LIMIT 1
@@ -124,14 +124,14 @@ public class UserRepository {
 
     // Thêm thông tin chung của User vào bảng users.
     // Dùng chung Connection để có thể nằm trong transaction với bảng bidders hoặc sellers.
-    void insertCommonUser(Connection connection, User user, String passwordHash, String role) throws SQLException {
+    void insertCommonUser(Connection connection, User user, String password, String role) throws SQLException {
         // Kiểm tra các đối tượng bắt buộc phải có.
         if (connection == null || user == null) {
             throw new IllegalArgumentException("Connection hoặc User không hợp lệ.");
         }
 
         // Kiểm tra mật khẩu đã được băm.
-        if (passwordHash == null || passwordHash.isBlank()) {
+        if (password == null || password.isBlank()) {
             throw new IllegalArgumentException("Password hash không hợp lệ.");
         }
 
@@ -152,7 +152,7 @@ public class UserRepository {
                 id,
                 username,
                 email,
-                password_hash,
+                password,
                 phone_number,
                 address,
                 birth_date,
@@ -169,7 +169,7 @@ public class UserRepository {
             statement.setString(1, user.getId());
             statement.setString(2, user.getUserName());
             statement.setString(3, user.getEmail());
-            statement.setString(4, passwordHash);
+            statement.setString(4, password);
             statement.setString(5, user.getPhoneNumber());
             statement.setString(6, user.getAddress());
             statement.setString(7, user.getBirthDate().toString());
@@ -183,7 +183,7 @@ public class UserRepository {
     }
 
     // Lưu tài khoản Admin vì Admin không có bảng thông tin riêng
-    public void saveAdmin(Admin admin, String passwordHash) throws SQLException {
+    public void saveAdmin(Admin admin, String password) throws SQLException {
         if (admin == null) {
             throw new IllegalArgumentException("Admin không được null.");
         }
@@ -193,7 +193,7 @@ public class UserRepository {
             connection.setAutoCommit(false);
 
             try {
-                insertCommonUser(connection, admin, passwordHash, "ADMIN");
+                insertCommonUser(connection, admin, password, "ADMIN");
                 connection.commit();
             } catch (SQLException | RuntimeException e) {
                 connection.rollback();

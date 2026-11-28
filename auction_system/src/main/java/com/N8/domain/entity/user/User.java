@@ -8,7 +8,7 @@ import java.time.LocalDate;
 public abstract class User extends Entity {
     private final String userName;            // Tên tài khoản
     private final String email;               // Email tài khoản
-    private final String passwordHash;        // Mật khẩu tài khoản (nhiều nhất 15 kí tự, có in hoa, thường)
+    private final String password;        // Mật khẩu tài khoản (nhiều nhất 15 kí tự, có in hoa, thường)
     private String phoneNumber;               // Số liên lạc tài khoản
     private String address;                   // Địa chỉ người tạo tài khoản
     private LocalDate birthDate;              // Ngày sinh (phải từ 16 tuổi)
@@ -33,14 +33,14 @@ public abstract class User extends Entity {
         }
         this.userName = userName;
         this.email = email;
-        this.passwordHash = password;
+        this.password = password;
         this.phoneNumber = phoneNumber;
         this.address = address;
         this.birthDate = birthDate;
     }
 
     // Constructor dùng khi khôi phục tài khoản từ database.
-    protected User(String id, LocalDateTime createtime, String userName, String email, String passwordHash, String phoneNumber, String address, LocalDate birthDate, boolean isActive) {
+    protected User(String id, LocalDateTime createtime, String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate, boolean isActive) {
         super(id, createtime);
 
         if (userName == null || userName.isBlank()) {
@@ -51,7 +51,7 @@ public abstract class User extends Entity {
             throw new IllegalArgumentException("Email không hợp lệ.");
         }
 
-        if (passwordHash == null || passwordHash.isBlank()) {
+        if (password == null || password.isBlank()) {
             throw new IllegalArgumentException("Password hash không hợp lệ.");
         }
 
@@ -61,7 +61,7 @@ public abstract class User extends Entity {
 
         this.userName = userName;
         this.email = email;
-        this.passwordHash = passwordHash;
+        this.password = password;
         this.phoneNumber = phoneNumber;
         this.address = address;
         this.birthDate = birthDate;
@@ -74,8 +74,8 @@ public abstract class User extends Entity {
     public String getEmail() {
         return this.email;
     }
-    public String getPasswordHash() {
-        return this.passwordHash;
+    public String getpassword() {
+        return this.password;
     }
     public String getPhoneNumber() {
         return this.phoneNumber;

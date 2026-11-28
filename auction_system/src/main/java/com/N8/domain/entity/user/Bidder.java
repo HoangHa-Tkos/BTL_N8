@@ -36,7 +36,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
             LocalDateTime createtime,
             String userName,
             String email,
-            String passwordHash,
+            String password,
             String phoneNumber,
             String address,
             LocalDate birthDate,
@@ -46,7 +46,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
             long maxBidLimit,
             boolean isBidAuto
     ) {
-        super(id, createtime, userName, email, passwordHash, phoneNumber, address, birthDate, isActive);
+        super(id, createtime, userName, email, password, phoneNumber, address, birthDate, isActive);
         if (balance < 0 || lockBalance < 0 || lockBalance > balance) {
             throw new IllegalArgumentException("Thông tin số dư không hợp lệ.");
         }

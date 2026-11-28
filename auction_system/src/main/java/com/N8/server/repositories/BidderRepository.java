@@ -27,7 +27,7 @@ public class BidderRepository {
     }
 
     // Lưu Bidder vào cả bảng users và bidders trong cùng một transaction
-    public void save(Bidder bidder, String passwordHash) throws SQLException {
+    public void save(Bidder bidder, String password) throws SQLException {
         if (bidder == null) {
             throw new IllegalArgumentException("Bidder không được null.");
         }
@@ -38,7 +38,7 @@ public class BidderRepository {
 
             try {
                 // Lưu thông tin chung của tài khoản
-                userRepository.insertCommonUser(connection, bidder, passwordHash, "BIDDER");
+                userRepository.insertCommonUser(connection, bidder, password, "BIDDER");
 
                 // Lưu thông tin riêng của Bidder
                 String sql = """
@@ -97,7 +97,7 @@ public class BidderRepository {
                     u.create_time,
                     u.username,
                     u.email,
-                    u.password_hash,
+                    u.password,
                     u.phone_number,
                     u.address,
                     u.birth_date,
@@ -130,7 +130,7 @@ public class BidderRepository {
 
                 String username = resultSet.getString("username");
                 String email = resultSet.getString("email");
-                String passwordHash = resultSet.getString("password_hash");
+                String password = resultSet.getString("password");
                 String phoneNumber = resultSet.getString("phone_number");
                 String address = resultSet.getString("address");
 
@@ -145,7 +145,7 @@ public class BidderRepository {
                 boolean isBidAuto = resultSet.getInt("is_bid_auto") == 1;
 
                 // Khôi phục Bidder bằng restore constructor đã có
-                Bidder bidder = new Bidder(id, createTime, username, email, passwordHash, phoneNumber, address, birthDate, isActive, balance, lockBalance, maxBidLimit, isBidAuto);
+                Bidder bidder = new Bidder(id, createTime, username, email, password, phoneNumber, address, birthDate, isActive, balance, lockBalance, maxBidLimit, isBidAuto);
 
                 // Đưa Bidder vào Identity Map và nhận lại đối tượng duy nhất
                 return identityMap.cacheBidder(bidder);

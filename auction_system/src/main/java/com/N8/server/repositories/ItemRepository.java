@@ -8,6 +8,10 @@ import com.N8.domain.entity.item.Vehicle;
 import com.N8.domain.entity.user.Seller;
 import com.N8.domain.enums.ItemStatus;
 import com.N8.server.database.DatabaseConnection;
+import com.N8.domain.factory.ItemFactory;
+import com.N8.domain.factory.ArtFactory;
+import com.N8.domain.factory.ElectronicsFactory;
+import com.N8.domain.factory.VehicleFactory;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -153,6 +157,9 @@ public class ItemRepository {
 
     // Tìm sản phẩm theo ID và khôi phục đúng lớp con
     public Item findById(String itemId) throws SQLException {
+        if (itemId == null || itemId.isBlank()) {
+            throw new IllegalArgumentException("Item ID không hợp lệ.");
+        }
 
         // Kiểm tra Item đã được tải vào bộ nhớ hay chưa
         Item cachedItem = identityMap.getItem(itemId);
@@ -224,28 +231,37 @@ public class ItemRepository {
                 long itemDeposit = resultSet.getLong("item_deposit");
 
                 ItemStatus status = ItemStatus.valueOf(resultSet.getString("status"));
-
                 String itemType = resultSet.getString("item_type");
 
-                // Khôi phục đúng lớp con dựa trên loại sản phẩm
-                Item item;
+                // Khôi phục đúng lớp con thông qua Factory
+                ItemFactory factory;
+                String arg1;
+                String arg2;
 
                 switch (itemType) {
                     case "ART":
-                        item = new Art(id, createTime, seller, name, description, imageURL, startingPrice, finalPrice, itemDeposit, status, resultSet.getString("artist"), resultSet.getString("material"));
+                        factory = new ArtFactory();
+                        arg1 = resultSet.getString("artist");
+                        arg2 = resultSet.getString("material");
                         break;
 
                     case "ELECTRONICS":
-                        item = new Electronics(id, createTime, seller, name, description, imageURL, startingPrice, finalPrice, itemDeposit, status, resultSet.getString("brand"), resultSet.getString("electronics_model"));
+                        factory = new ElectronicsFactory();
+                        arg1 = resultSet.getString("brand");
+                        arg2 = resultSet.getString("electronics_model");
                         break;
 
                     case "VEHICLE":
-                        item = new Vehicle(id, createTime, seller, name, description, imageURL, startingPrice, finalPrice, itemDeposit, status, resultSet.getString("manufacturer"), resultSet.getString("vehicle_model"));
+                        factory = new VehicleFactory();
+                        arg1 = resultSet.getString("manufacturer");
+                        arg2 = resultSet.getString("vehicle_model");
                         break;
 
                     default:
                         throw new SQLException("Loại sản phẩm không hợp lệ: " + itemType);
                 }
+
+                Item item = factory.restoreItem(id, createTime, seller, name, description, imageURL, startingPrice, finalPrice, itemDeposit, status, arg1, arg2);
 
                 // Đưa Item vào Identity Map và nhận lại đối tượng duy nhất
                 return identityMap.cacheItem(item);
