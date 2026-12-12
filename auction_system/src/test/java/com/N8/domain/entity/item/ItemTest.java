@@ -5,6 +5,8 @@ import com.N8.domain.enums.ItemStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class ItemTest {
@@ -12,100 +14,141 @@ class ItemTest {
     private Seller seller;
     private Item item;
 
-    // Tạo một lớp con cụ thể tạm thời để test lớp trừu tượng Item
+    // Lớp con tối giản để test lớp trừu tượng Item
     private static class ConcreteItem extends Item {
-        public ConcreteItem(Seller seller, String name, String description, long startingPrice, long itemDeposit) {
+        ConcreteItem(Seller seller, String name, String description, long startingPrice, long itemDeposit) {
             super(seller, name, description, startingPrice, itemDeposit);
         }
     }
 
+    // Chuẩn bị trước mỗi test: 1 seller thật, 1 item giá 1000, cọc 200
     @BeforeEach
     void setUp() {
-        seller = null;
-        // Khởi tạo một item hợp lệ trước mỗi test case
+        seller = new Seller("seller_test", "seller@mail.com", "Abc123", "0987654321", "Hanoi",
+                LocalDate.of(1995, 5, 10));
         item = new ConcreteItem(seller, "Test Item", "Description for test", 1000, 200);
     }
 
-    @Test //
-    void testItemInitialization_Success() {
-        // Kiểm tra các thuộc tính cơ bản của Item sau khi khởi tạo
-        assertEquals(seller, item.getSeller());
+    // Kiểm tra tạo Item bị từ chối đúng loại lỗi và đúng message
+    private void assertRejected(String message, String name, long startingPrice, long deposit) {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> new ConcreteItem(seller, name, "Desc", startingPrice, deposit));
+        assertEquals(message, ex.getMessage());
+    }
+
+    // Khởi tạo 
+
+    // Test tạo Item hợp lệ: lưu đúng dữ liệu, trạng thái AVAILABLE, giá cuối = giá khởi điểm
+    @Test
+    void create_validData_storesFieldsAndDefaults() {
+        assertSame(seller, item.getSeller());
         assertEquals("Test Item", item.getName());
         assertEquals("Description for test", item.getDescription());
         assertEquals(1000, item.getStartingPrice());
-        assertEquals(1000, item.getFinalPrice(), "Giá cuối cùng ban đầu phải bằng giá khởi điểm");
+        assertEquals(1000, item.getFinalPrice());
         assertEquals(200, item.getItemDeposit());
-        // Kiểm tra trạng thái mặc định
-        assertEquals(ItemStatus.AVAILABLE, item.getStatus(), "Trạng thái mặc định phải là AVAILABLE");
+        assertEquals(ItemStatus.AVAILABLE, item.getStatus());
+        assertNull(item.getImageURL());
     }
 
-    @Test // Ràng buộc tên sản phẩm
-    void testConstructor_ThrowsExceptionWhenNameIsNullOrEmpty() {
-        // Tên null
-        Exception ex1 = assertThrows(IllegalArgumentException.class, () -> {
-            new ConcreteItem(seller, null, "Desc", 1000, 200);
-        });
-        assertEquals("Tên không được để trống", ex1.getMessage());
-
-        // Tên rỗng hoặc khoảng trắng
-        Exception ex2 = assertThrows(IllegalArgumentException.class, () -> {
-            new ConcreteItem(seller, "   ", "Desc", 1000, 200);
-        });
-        assertEquals("Tên không được để trống", ex2.getMessage());
-    }
-
-    @Test // Ràng buộc giá khởi điểm 
-    void testConstructor_ThrowsExceptionWhenStartingPriceInvalid() {
-        // Giá khởi điểm <= 0
-        Exception ex = assertThrows(IllegalArgumentException.class, () -> {
-            new ConcreteItem(seller, "Item", "Desc", 0, 100);
-        });
-        assertEquals("Giá khởi điểm phải lớn hơn 0", ex.getMessage());
-    }
-
-    @Test // Ràng buộc tiền cọc
-    void testConstructor_ThrowsExceptionWhenDepositGreaterThanPrice() {
-        // Tiền cọc lớn hơn giá khởi điểm
-        Exception ex = assertThrows(IllegalArgumentException.class, () -> {
-            new ConcreteItem(seller, "Item", "Desc", 1000, 1200);
-        });
-        assertEquals("Tiền cọc không được lớn hơn giá sản phẩm", ex.getMessage());
-    }
-
-    @Test // Cập nhật giá cuối cùng
-    void testSetFinalPrice_Success() {
-        // Đặt giá cao hơn giá hiện tại
-        item.setFinalPrice(1500);
-        assertEquals(1500, item.getFinalPrice());
-    }
-
+    // Test khoảng trắng đầu và cuối tên được cắt bỏ
     @Test
-    void testSetFinalPrice_ThrowsExceptionWhenPriceLowerOrEqual() {
-        // Đặt giá thấp hơn hoặc bằng giá hiện tại phải báo lỗi
-        Exception ex = assertThrows(IllegalArgumentException.class, () -> {
-            item.setFinalPrice(800L);
-        });
+    void create_nameWithSpaces_isTrimmed() {
+        Item trimmed = new ConcreteItem(seller, "  Laptop  ", "Desc", 1000, 200);
+
+        assertEquals("Laptop", trimmed.getName());
+    }
+
+    // Test tên null, rỗng, toàn khoảng trắng -> báo lỗi
+    @Test
+    void create_blankName_throws() {
+        String message = "Tên không được để trống";
+
+        assertRejected(message, null, 1000, 200);
+        assertRejected(message, "", 1000, 200);
+        assertRejected(message, "   ", 1000, 200);
+    }
+
+    // Test giá khởi điểm bằng 0 và âm -> báo lỗi
+    @Test
+    void create_nonPositiveStartingPrice_throws() {
+        String message = "Giá khởi điểm phải lớn hơn 0";
+
+        assertRejected(message, "Item", 0, 0);
+        assertRejected(message, "Item", -1, 0);
+    }
+
+    // Test biên: giá khởi điểm nhỏ nhất là 1, tiền cọc bằng đúng giá -> hợp lệ
+    @Test
+    void create_depositEqualsStartingPrice_succeeds() {
+        Item minItem = new ConcreteItem(seller, "Item", "Desc", 1, 1);
+
+        assertEquals(1, minItem.getStartingPrice());
+        assertEquals(1, minItem.getItemDeposit());
+    }
+
+    // Test biên: tiền cọc hơn giá khởi điểm 1 đồng -> báo lỗi
+    @Test
+    void create_depositAboveStartingPrice_throws() {
+        assertRejected("tiền cọc không được lớn hơn giá sản phẩm", "Item", 1000, 1001);
+    }
+
+    // Test tiền cọc âm -> báo lỗi
+    // Cần sửa nguồn: Item đang chấp nhận tiền cọc âm
+    @Test
+    void create_negativeDeposit_throws() {
+        assertRejected("Tiền cọc không được âm", "Item", 1000, -1);
+    }
+
+    // Giá cuối cùng 
+
+    // Test đặt giá cuối cao hơn giá hiện tại -> được cập nhật
+    @Test
+    void setFinalPrice_higher_updates() {
+        item.setFinalPrice(1001);
+
+        assertEquals(1001, item.getFinalPrice());
+    }
+
+    // Test biên: giá cuối bằng giá hiện tại (thắng đúng giá khởi điểm) -> được chấp nhận
+    // Cần sửa nguồn: Item.setFinalPrice đang từ chối giá bằng
+    @Test
+    void setFinalPrice_equalCurrent_isAccepted() {
+        assertDoesNotThrow(() -> item.setFinalPrice(1000));
+
+        assertEquals(1000, item.getFinalPrice());
+    }
+
+    // Test đặt giá cuối thấp hơn giá hiện tại -> báo lỗi, giá giữ nguyên
+    @Test
+    void setFinalPrice_lower_throwsAndKeepsPrice() {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> item.setFinalPrice(999));
+
         assertEquals("Giá đặt phải cao hơn giá khởi điểm.", ex.getMessage());
+        assertEquals(1000, item.getFinalPrice());
     }
 
+    // Test cập nhật mô tả, ảnh và trạng thái
     @Test
-    void testSettersAndGetters() {
+    void setters_updateValues() {
         item.setDescription("Updated description");
-        assertEquals("Updated description", item.getDescription());
-
         item.setImageURL("http://example.com/image.png");
-        assertEquals("http://example.com/image.png", item.getImageURL());
-
         item.setStatus(ItemStatus.SOLD);
+
+        assertEquals("Updated description", item.getDescription());
+        assertEquals("http://example.com/image.png", item.getImageURL());
         assertEquals(ItemStatus.SOLD, item.getStatus());
     }
 
+    // Test toString chứa đúng tên trường và giá trị
     @Test
-    void testToString() {
+    void toString_containsItemInfo() {
         String result = item.toString();
-        assertNotNull(result);
-        assertTrue(result.contains("Test Item"));
-        assertTrue(result.contains("Description for test"));
-        assertTrue(result.contains("1000"));
+
+        assertTrue(result.contains("name='Test Item'"));
+        assertTrue(result.contains("description='Description for test'"));
+        assertTrue(result.contains("startingPrice=1000"));
+        assertTrue(result.contains("finalPrice=1000"));
     }
 }

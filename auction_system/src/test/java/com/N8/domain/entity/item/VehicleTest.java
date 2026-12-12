@@ -1,8 +1,11 @@
 package com.N8.domain.entity.item;
 
 import com.N8.domain.entity.user.Seller;
+import com.N8.domain.enums.ItemStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -11,56 +14,67 @@ class VehicleTest {
     private Seller seller;
     private Vehicle vehicle;
 
+    // Chuẩn bị trước mỗi test: 1 seller thật và 1 xe do seller đó đăng bán
     @BeforeEach
     void setUp() {
-        // Khởi tạo Seller phục vụ cho việc test liên kết sản phẩm
-        seller = null;
-        
-        // Khởi tạo đối tượng Vehicle với constructor: 
-        // (seller, name, description, startingPrice, itemDeposit, manufacturer, model)
-        vehicle = new Vehicle(
-            seller, 
-            "Sport Car", 
-            "High speed racing car", 
-            500000000, 
-            50000000, 
-            "Porsche", 
-            "Panamera"
-        );
+        seller = new Seller("seller_test", "seller@mail.com", "Abc123", "0987654321", "Hanoi",
+                LocalDate.of(1995, 5, 10));
+        vehicle = new Vehicle(seller, "Sport Car", "High speed racing car",
+                500_000_000, 50_000_000, "Porsche", "Panamera");
     }
 
+    // Test thuộc tính riêng của Vehicle: hãng sản xuất và dòng xe
     @Test
-    void testVehicleInitializationAndGetters(){ 
-        // Kiểm tra các thuộc tính riêng của Vehicle
-        assertEquals("Porsche", vehicle.getManufacturer(), "Hãng sản xuất phải khớp với dữ liệu truyền vào");
-        assertEquals("Panamera", vehicle.getModel(), "Dòng xe phải khớp với dữ liệu truyền vào");
-
-        // Kiểm tra các thuộc tính kế thừa từ lớp cha Item
-        assertEquals("Sport Car", vehicle.getName(), "Tên sản phẩm phải chính xác");
-        assertEquals("High speed racing car", vehicle.getDescription(), "Mô tả phải chính xác");
-        assertEquals(500000000, vehicle.getStartingPrice(), "Giá khởi điểm phải chính xác");
-        assertEquals(50000000, vehicle.getItemDeposit(), "Tiền đặt cọc phải chính xác");
-        assertEquals(seller, vehicle.getSeller(), "Seller phải khớp");
+    void create_storesManufacturerAndModel() {
+        assertEquals("Porsche", vehicle.getManufacturer());
+        assertEquals("Panamera", vehicle.getModel());
     }
 
+    // Test thuộc tính kế thừa từ Item được truyền đúng qua constructor
     @Test
-    void testSellerIntegrationWithVehicle() {
-        // Thêm sản phẩm Vehicle vào danh sách quản lý của Seller (kiểm tra tính tương thích với LinkedHashMap itemsSellerHave)
-
-        // Kiểm tra xem seller đã lưu trữ sản phẩm này chưa
-        assertEquals(1, seller.getItemSellerHave().size(), "Danh sách sản phẩm của Seller phải có 1 phần tử");
-        assertTrue(seller.getItemSellerHave().containsKey(vehicle.getId()), "Map của Seller phải chứa ID của sản phẩm Vehicle này");
-        assertEquals(vehicle, seller.getItemSellerHave().get(vehicle.getId()), "Sản phẩm lấy ra từ Seller phải khớp với đối tượng Vehicle đã tạo");
+    void create_storesInheritedFields() {
+        assertSame(seller, vehicle.getSeller());
+        assertEquals("Sport Car", vehicle.getName());
+        assertEquals("High speed racing car", vehicle.getDescription());
+        assertEquals(500_000_000, vehicle.getStartingPrice());
+        assertEquals(50_000_000, vehicle.getItemDeposit());
     }
 
+    // Test trạng thái mặc định: AVAILABLE, giá cuối = giá khởi điểm, chưa có ảnh
     @Test
-    void testToString() {
+    void create_hasDefaultState() {
+        assertEquals(ItemStatus.AVAILABLE, vehicle.getStatus());
+        assertEquals(500_000_000, vehicle.getFinalPrice());
+        assertNull(vehicle.getImageURL());
+    }
+
+    // Test seller thêm xe vào danh sách: lưu đúng theo ID
+    @Test
+    void addSellerItem_storesVehicleById() {
+        seller.addSellerItem(vehicle);
+
+        assertEquals(1, seller.getItemSellerHave().size());
+        assertSame(vehicle, seller.getItemSellerHave().get(vehicle.getId()));
+    }
+
+    // Test seller xóa xe khỏi danh sách
+    @Test
+    void removeItem_removesVehicle() {
+        seller.addSellerItem(vehicle);
+
+        seller.removeItem(vehicle);
+
+        assertTrue(seller.getItemSellerHave().isEmpty());
+    }
+
+    // Test toString chứa thông tin của Vehicle và của lớp cha Item
+    @Test
+    void toString_containsVehicleAndItemInfo() {
         String result = vehicle.toString();
-        
-        // Kiểm tra định dạng chuỗi toString()
-        assertNotNull(result, "Chuỗi toString không được null");
-        assertTrue(result.contains("Porsche"), "toString phải chứa hãng sản xuất (manufacturer)");
-        assertTrue(result.contains("Panamera"), "toString phải chứa dòng xe (model)");
-        assertTrue(result.contains("Sport Car"), "toString phải chứa thông tin kế thừa từ Item");
+
+        assertTrue(result.startsWith("Vehicle{"));
+        assertTrue(result.contains("manufacturer='Porsche'"));
+        assertTrue(result.contains("model='Panamera'"));
+        assertTrue(result.contains("name='Sport Car'"));
     }
 }

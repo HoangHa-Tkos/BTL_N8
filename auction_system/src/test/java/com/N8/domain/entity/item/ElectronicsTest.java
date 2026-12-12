@@ -1,8 +1,11 @@
 package com.N8.domain.entity.item;
 
 import com.N8.domain.entity.user.Seller;
+import com.N8.domain.enums.ItemStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -11,57 +14,67 @@ class ElectronicsTest {
     private Seller seller;
     private Electronics electronics;
 
+    // Chuẩn bị trước mỗi test: 1 seller thật và 1 đồ điện tử do seller đó đăng bán
     @BeforeEach
     void setUp() {
-        // Khởi tạo Seller phục vụ cho việc test liên kết sản phẩm
-        seller = null; 
-        
-        // Khởi tạo đối tượng Electronics với constructor: 
-        // (seller, name, description, startingPrice, itemDeposit, brand, model)
-        electronics = new Electronics(
-            seller, 
-            "Gaming Laptop", 
-            "High performance laptop for gaming and coding", 
-            15000000, 
-            1500000, 
-            "Dell", 
-            "Alienware m15"
-        );
+        seller = new Seller("seller_test", "seller@mail.com", "Abc123", "0987654321", "Hanoi",
+                LocalDate.of(1995, 5, 10));
+        electronics = new Electronics(seller, "Gaming Laptop", "High performance laptop",
+                15_000_000, 1_500_000, "Dell", "Alienware m15");
     }
 
+    // Test thuộc tính riêng của Electronics: thương hiệu và mẫu mã
     @Test
-    void testElectronicsInitializationAndGetters() {
-        // Kiểm tra các thuộc tính riêng của Electronics
-        assertEquals("Dell", electronics.getBrand(), "Thương hiệu phải khớp với dữ liệu truyền vào");
-        assertEquals("Alienware m15", electronics.getModel(), "Mẫu mã phải khớp với dữ liệu truyền vào");
-
-        // Kiểm tra các thuộc tính kế thừa từ lớp cha Item
-        assertEquals("Gaming Laptop", electronics.getName(), "Tên sản phẩm phải chính xác");
-        assertEquals("High performance laptop for gaming and coding", electronics.getDescription(), "Mô tả phải chính xác");
-        assertEquals(15000000, electronics.getStartingPrice(), "Giá khởi điểm phải chính xác");
-        assertEquals(1500000, electronics.getItemDeposit(), "Tiền đặt cọc phải chính xác");
-        assertEquals(seller, electronics.getSeller(), "Seller phải khớp");
+    void create_storesBrandAndModel() {
+        assertEquals("Dell", electronics.getBrand());
+        assertEquals("Alienware m15", electronics.getModel());
     }
 
+    // Test thuộc tính kế thừa từ Item được truyền đúng qua constructor
     @Test
-    void testSellerIntegrationWithElectronics() {
-        // Thêm sản phẩm Electronics vào danh sách quản lý của Seller (kiểm tra tính tương thích với LinkedHashMap itemsSellerHave)
+    void create_storesInheritedFields() {
+        assertSame(seller, electronics.getSeller());
+        assertEquals("Gaming Laptop", electronics.getName());
+        assertEquals("High performance laptop", electronics.getDescription());
+        assertEquals(15_000_000, electronics.getStartingPrice());
+        assertEquals(1_500_000, electronics.getItemDeposit());
+    }
+
+    // Test trạng thái mặc định: AVAILABLE, giá cuối = giá khởi điểm, chưa có ảnh
+    @Test
+    void create_hasDefaultState() {
+        assertEquals(ItemStatus.AVAILABLE, electronics.getStatus());
+        assertEquals(15_000_000, electronics.getFinalPrice());
+        assertNull(electronics.getImageURL());
+    }
+
+    // Test seller thêm sản phẩm vào danh sách: lưu đúng theo ID
+    @Test
+    void addSellerItem_storesElectronicsById() {
         seller.addSellerItem(electronics);
 
-        // Kiểm tra xem seller đã lưu trữ sản phẩm này chưa
-        assertEquals(1, seller.getItemSellerHave().size(), "Danh sách sản phẩm của Seller phải có 1 phần tử");
-        assertTrue(seller.getItemSellerHave().containsKey(electronics.getId()), "Map của Seller phải chứa ID của sản phẩm Electronics này");
-        assertEquals(electronics, seller.getItemSellerHave().get(electronics.getId()), "Sản phẩm lấy ra từ Seller phải khớp với đối tượng Electronics đã tạo");
+        assertEquals(1, seller.getItemSellerHave().size());
+        assertSame(electronics, seller.getItemSellerHave().get(electronics.getId()));
     }
 
+    // Test seller xóa sản phẩm khỏi danh sách
     @Test
-    void testToString() {
+    void removeItem_removesElectronics() {
+        seller.addSellerItem(electronics);
+
+        seller.removeItem(electronics);
+
+        assertTrue(seller.getItemSellerHave().isEmpty());
+    }
+
+    // Test toString chứa thông tin của Electronics và của lớp cha Item
+    @Test
+    void toString_containsElectronicsAndItemInfo() {
         String result = electronics.toString();
-        
-        // Kiểm tra định dạng chuỗi toString()
-        assertNotNull(result, "Chuỗi toString không được null");
-        assertTrue(result.contains("Dell"), "toString phải chứa thương hiệu (brand)");
-        assertTrue(result.contains("Alienware m15"), "toString phải chứa mẫu mã (model)");
-        assertTrue(result.contains("Gaming Laptop"), "toString phải chứa thông tin kế thừa từ Item");
+
+        assertTrue(result.startsWith("Electronics{"));
+        assertTrue(result.contains("brand='Dell'"));
+        assertTrue(result.contains("model='Alienware m15'"));
+        assertTrue(result.contains("name='Gaming Laptop'"));
     }
 }
