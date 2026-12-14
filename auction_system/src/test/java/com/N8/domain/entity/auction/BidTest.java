@@ -71,13 +71,13 @@ class BidTest {
     // Test bidder null -> báo lỗi
     @Test
     void create_nullBidder_throws() {
-        assertRejected(InvalidBidException.class, "Bidder không được null", null, 200_000);
+        assertRejected(InvalidBidException.class, "Bidder khong duoc null", null, 200_000);
     }
 
     // Test số tiền bằng 0, âm và Long.MIN_VALUE -> báo lỗi
     @Test
     void create_nonPositiveAmount_throws() {
-        String message = "Số tiền đặt giá phải lớn hơn 0";
+        String message = "Số tien dat gia phai lon hon 0";
 
         assertRejected(InvalidBidException.class, message, bidder, 0);
         assertRejected(InvalidBidException.class, message, bidder, -1);
@@ -87,8 +87,8 @@ class BidTest {
     // Test biên: đặt hơn số dư khả dụng 1 đồng, và Long.MAX_VALUE -> báo lỗi
     @Test
     void create_amountAboveAvailableBalance_throws() {
-        assertRejected(InvalidBidException.class, "Số dư không đủ", bidder, BALANCE + 1);
-        assertRejected(InvalidBidException.class, "Số dư không đủ", bidder, Long.MAX_VALUE);
+        assertRejected(InvalidBidException.class, "So du khong du", bidder, BALANCE + 1);
+        assertRejected(InvalidBidException.class, "So du khong du", bidder, Long.MAX_VALUE);
     }
 
     // Test tiền đang khóa không được dùng để đặt giá (còn khả dụng 300.000)
@@ -97,7 +97,7 @@ class BidTest {
         bidder.lockFunds(700_000);
 
         assertEquals(300_000L, new Bid(bidder, 300_000).getAmount());
-        assertRejected(InvalidBidException.class, "Số dư không đủ", bidder, 300_001);
+        assertRejected(InvalidBidException.class, "So du khong du", bidder, 300_001);
     }
 
     // Test bidder bị Admin khóa tài khoản -> không được đặt giá
@@ -107,6 +107,6 @@ class BidTest {
         Admin admin = new Admin("admin", "admin@mail.com", "Abc123", "0900000000", "Hanoi", BIRTH_DATE);
         admin.banUser(bidder);
 
-        assertRejected(AccountBannedException.class, "Tài khoản đã bị khóa", bidder, 200_000);
+        assertRejected(AccountBannedException.class, "Tai khoan da bi khoa", bidder, 200_000);
     }
 }

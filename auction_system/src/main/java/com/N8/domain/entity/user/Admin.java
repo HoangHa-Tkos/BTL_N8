@@ -20,7 +20,7 @@ public class Admin extends User {
     // Khóa tài khoản dựa trên checkUser
     public void banUser(User user) {
         if (user == null) {
-            throw new IllegalArgumentException("Người dùng không tồn tại.");
+            throw new IllegalArgumentException("Nguoi dung khong ton tai.");
         }
 
         boolean canBeBanned = checkUser(user);
@@ -29,7 +29,7 @@ public class Admin extends User {
         if (canBeBanned) {
             user.isActive = false;
         } else {
-            throw new IllegalArgumentException("Không thể khóa tài khoản quản trị viên (Admin).");
+            throw new IllegalArgumentException("Khong the khoa tai khoan quan tri vien (Admin).");
         }
     }
 }

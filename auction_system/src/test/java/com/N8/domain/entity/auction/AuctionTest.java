@@ -94,7 +94,7 @@ class AuctionTest {
     // Test tạo phiên với seller null hoặc item null -> báo lỗi
     @Test
     void create_nullSellerOrItem_throws() {
-        String message = "Seller và Item không được null";
+        String message = "Seller va Item khong đuoc null";
         assertRejected(message, () -> new Auction(null, item, INCREMENT, now, now.plusHours(1)));
         assertRejected(message, () -> new Auction(seller, null, INCREMENT, now, now.plusHours(1)));
     }
@@ -102,14 +102,14 @@ class AuctionTest {
     // Test seller mở phiên cho item không thuộc sở hữu của mình -> báo lỗi
     @Test
     void create_itemOfAnotherSeller_throws() {
-        assertRejected("Item không thuộc quyền sở hữu của Seller",
+        assertRejected("Item khong thuoc quyen so huu cua Seller",
                 () -> new Auction(otherSeller, item, INCREMENT, now, now.plusHours(1)));
     }
 
     // Test biên bước giá: bằng 0 và âm -> báo lỗi
     @Test
     void create_nonPositiveIncrement_throws() {
-        String message = "Bước giá phải lớn hơn 0";
+        String message = "Buoc gia phai lon hon 0";
         assertRejected(message, () -> new Auction(seller, item, 0, now, now.plusHours(1)));
         assertRejected(message, () -> new Auction(seller, item, -1, now, now.plusHours(1)));
     }
@@ -117,7 +117,7 @@ class AuctionTest {
     // Test thời gian: start null, end null, end = start, end trước start -> báo lỗi
     @Test
     void create_invalidTime_throws() {
-        String message = "Thời gian kết thúc phải sau thời gian bắt đầu";
+        String message = "Thoi gian ket thuc phai sau thoi gian bat dau";
         assertRejected(message, () -> new Auction(seller, item, INCREMENT, null, now));
         assertRejected(message, () -> new Auction(seller, item, INCREMENT, now, null));
         assertRejected(message, () -> new Auction(seller, item, INCREMENT, now, now));
@@ -129,7 +129,7 @@ class AuctionTest {
     @Test
     void addBid_null_throws() {
         Auction auction = runningAuction();
-        assertRejected(InvalidBidException.class, "Bid không được null", () -> auction.addBid(null));
+        assertRejected(InvalidBidException.class, "Bid khong duoc null", () -> auction.addBid(null));
     }
 
     // Test đặt giá khi phiên còn OPEN (chưa RUNNING) -> từ chối, không lưu bid
@@ -138,7 +138,7 @@ class AuctionTest {
         Auction auction = new Auction(seller, item, INCREMENT, now.minusMinutes(5), now.plusHours(1));
         Bid bid = new Bid(bidder1, START_PRICE);
 
-        assertRejected(AuctionClosedException.class, "Phiên đấu giá không ở trạng thái nhận giá", () -> auction.addBid(bid));
+        assertRejected(AuctionClosedException.class, "Phien dau gia khong o trang thai nhan gia", () -> auction.addBid(bid));
         assertTrue(auction.getBids().isEmpty());
     }
 
@@ -149,7 +149,7 @@ class AuctionTest {
         auction.setAucionStatus(AuctionStatus.RUNNING);
         Bid bid = new Bid(bidder1, START_PRICE);
 
-        assertRejected(AuctionClosedException.class, "Phiên đấu giá chưa bắt đầu", () -> auction.addBid(bid));
+        assertRejected(AuctionClosedException.class, "Phien dau gia chua bat dau", () -> auction.addBid(bid));
     }
 
     // Test đặt giá sau giờ kết thúc (chưa ai đặt) -> từ chối, phiên chuyển CANCELED
@@ -158,7 +158,7 @@ class AuctionTest {
         Auction auction = runningAuction(now.minusMinutes(1));
         Bid bid = new Bid(bidder1, START_PRICE);
 
-        assertRejected(AuctionClosedException.class, "Phiên đấu giá không ở trạng thái nhận giá", () -> auction.addBid(bid));
+        assertRejected(AuctionClosedException.class, "Phien dau gia khong o trang thai nhan gia", () -> auction.addBid(bid));
         assertEquals(AuctionStatus.CANCELED, auction.getAucionStatus());
     }
 
@@ -171,7 +171,7 @@ class AuctionTest {
         Auction auction = runningAuction();
         Bid bid = new Bid(sellerAsBidder, START_PRICE);
 
-        assertRejected(InvalidBidException.class, "Người đấu giá không được tự đặt giá cho sản phẩm của mình", () -> auction.addBid(bid));
+        assertRejected(InvalidBidException.class, "Nguoi dau gia khong duoc tu dat gia cho san pham cua minh", () -> auction.addBid(bid));
     }
 
     // Test biên: bid đầu thấp hơn giá khởi điểm 1 đồng -> từ chối, không khóa cọc
@@ -180,7 +180,7 @@ class AuctionTest {
         Auction auction = runningAuction();
         Bid bid = new Bid(bidder1, START_PRICE - 1);
 
-        assertRejected(InvalidBidException.class, "Giá đặt phải từ " + START_PRICE + " trở lên", () -> auction.addBid(bid));
+        assertRejected(InvalidBidException.class, "Gia dat phai tu " + START_PRICE + " tro len", () -> auction.addBid(bid));
         assertNull(auction.getHighestBid());
         assertEquals(0, bidder1.getLockBalance());
     }
@@ -194,7 +194,7 @@ class AuctionTest {
         auction.addBid(first);
         Bid tooLow = new Bid(bidder2, START_PRICE + INCREMENT - 1);
 
-        assertRejected(InvalidBidException.class, "Giá đặt phải từ " + (START_PRICE + INCREMENT) + " trở lên",
+        assertRejected(InvalidBidException.class, "Gia dat phai tu " + (START_PRICE + INCREMENT) + " tro len",
                 () -> auction.addBid(tooLow));
         assertSame(first, auction.getHighestBid());
         assertEquals(DEPOSIT, bidder1.getLockBalance());
@@ -208,7 +208,7 @@ class AuctionTest {
         auction.setAucionStatus(AuctionStatus.RUNNING);
         Bid bid = new Bid(bidder1, START_PRICE);
 
-        assertRejected(InvalidBidException.class, "Giá hiện tại đã vượt qua giới hạn có thể tăng", () -> auction.addBid(bid));
+        assertRejected(InvalidBidException.class, "Gia hien tai da vuot qua gioi han co the tang", () -> auction.addBid(bid));
     }
 
     // Đặt giá hợp lệ 
@@ -303,7 +303,7 @@ class AuctionTest {
     @Test
     void addObserver_null_throws() {
         Auction auction = runningAuction();
-        assertRejected("Observer không được null", () -> auction.addObserver(null));
+        assertRejected("Observer khong duoc null", () -> auction.addObserver(null));
     }
 
     // Test đăng ký trùng observer -> chỉ nhận thông báo 1 lần

@@ -84,7 +84,7 @@ class BidderTest {
                 IllegalArgumentException.class,
                 () -> bidder.setMaxBidLimit(-1)
         );
-        assertEquals("Số dư tự động đặt giá không được nhỏ hơn 0.", ex.getMessage());
+        assertEquals("So du tu dong dat gia khong duoc nho hon 0.", ex.getMessage());
     }
 
     // Nạp tiền hợp lệ và nạp tiền <= 0 quăng IllegalArgumentException
@@ -99,7 +99,7 @@ class BidderTest {
                 IllegalArgumentException.class,
                 () -> bidder.deposit(-500)
         );
-        assertEquals("Số tiền nạp phải lớn hơn 0.", negEx.getMessage());
+        assertEquals("So tien nap phai lon hon 0.", negEx.getMessage());
     }
 
     // Rút tiền hợp lệ, rút <= 0 (IllegalArgumentException) và rút vượt số dư khả dụng (InsufficientBalanceException)
@@ -119,7 +119,7 @@ class BidderTest {
                 InsufficientBalanceException.class,
                 () -> bidder.withdraw(400_000) // chỉ còn 300,000 khả dụng
         );
-        assertEquals("Số dư khả dụng không đủ.", stateEx.getMessage());
+        assertEquals("So du khong du.", stateEx.getMessage());
     }
 
     // Khóa tiền hợp lệ, khóa <= 0 (IllegalArgumentException) và khóa vượt số dư khả dụng (InsufficientBalanceException)
@@ -138,7 +138,7 @@ class BidderTest {
                 InsufficientBalanceException.class,
                 () -> bidder.lockFunds(400_000)
         );
-        assertEquals("Số dư khả dụng không đủ để khóa.", stateEx.getMessage());
+        assertEquals("So du khong du.", stateEx.getMessage());
     }
 
     // Mở khóa tiền hợp lệ và các ngoại lệ khi amount <= 0, lockBalance == 0 hoặc lockBalance < amount
@@ -149,7 +149,7 @@ class BidderTest {
                 IllegalArgumentException.class,
                 () -> bidder.unlockFunds(100_000)
         );
-        assertEquals("Không có số tiền nào đang bị tạm giữ", noLockEx.getMessage());
+        assertEquals("Khong co so tien nao dang bi tam giu", noLockEx.getMessage());
 
         bidder.deposit(500_000);
         bidder.lockFunds(300_000);
@@ -161,7 +161,7 @@ class BidderTest {
                 IllegalStateException.class,
                 () -> bidder.unlockFunds(400_000)
         );
-        assertEquals("Số tiền đang khóa không đủ để thực hiện mở khóa cho phiên này.", exceedLockEx.getMessage());
+        assertEquals("So tien dang khoa khong du de thuc hien mo khoa cho phien nay.", exceedLockEx.getMessage());
 
         bidder.unlockFunds(300_000);
         assertEquals(0, bidder.getLockBalance());
@@ -233,7 +233,7 @@ class BidderTest {
                 InsufficientBalanceException.class,
                 () -> bidder.confirmPayment(auction)
         );
-        assertEquals("Số dư khả dụng không đủ để thanh toán.", ex.getMessage());
+        assertEquals("So du khong du.", ex.getMessage());
         assertEquals(AuctionStatus.CANCELED, auction.getAucionStatus());
         assertEquals(ItemStatus.AVAILABLE, item.getStatus());
         // Bidder mất cọc, seller nhận cọc

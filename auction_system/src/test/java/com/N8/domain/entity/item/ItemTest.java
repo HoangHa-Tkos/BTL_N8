@@ -90,14 +90,14 @@ class ItemTest {
     // Test biên: tiền cọc hơn giá khởi điểm 1 đồng -> báo lỗi
     @Test
     void create_depositAboveStartingPrice_throws() {
-        assertRejected("tiền cọc không được lớn hơn giá sản phẩm", "Item", 1000, 1001);
+        assertRejected("tien coc khong duoc lon hon gia san pham", "Item", 1000, 1001);
     }
 
     // Test tiền cọc âm -> báo lỗi
     // Cần sửa nguồn: Item đang chấp nhận tiền cọc âm
     @Test
     void create_negativeDeposit_throws() {
-        assertRejected("Tiền cọc không được âm", "Item", 1000, -1);
+        assertRejected("Tien coc khong duoc am", "Item", 1000, -1);
     }
 
     // Giá cuối cùng 
@@ -125,7 +125,7 @@ class ItemTest {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> item.setFinalPrice(999));
 
-        assertEquals("Giá đặt phải cao hơn giá khởi điểm.", ex.getMessage());
+        assertEquals("Gia dat phai cao hon gia khoi diem.", ex.getMessage());
         assertEquals(1000, item.getFinalPrice());
     }
 

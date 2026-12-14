@@ -52,7 +52,7 @@ class AdminTest {
                 IllegalArgumentException.class,
                 () -> admin.banUser(null)
         );
-        assertEquals("Người dùng không tồn tại.", ex.getMessage());
+        assertEquals("Nguoi dung khong ton tai.", ex.getMessage());
     }
 
     // banUser(anotherAdmin) -> không được khóa Admin khác, báo IllegalArgumentException
@@ -71,8 +71,8 @@ class AdminTest {
                 IllegalArgumentException.class,
                 () -> admin.banUser(anotherAdmin)
         );
-        assertEquals("Không thể khóa tài khoản quản trị viên (Admin).", ex.getMessage());
-        assertTrue(anotherAdmin.getIsActive(), "Tài khoản Admin bị thử khóa vẫn phải giữ isActive = true");
+        assertEquals("Khong the khoa tai khoan quan tri vien (Admin).", ex.getMessage());
+        assertTrue(anotherAdmin.getIsActive(), "Tai khoan admin bi thu khoa van phai giu isActive = true");
     }
 
     // banUser(bidder) -> khóa thành công người dùng thường, isActive chuyển từ true sang false

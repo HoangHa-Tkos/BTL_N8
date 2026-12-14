@@ -53,7 +53,7 @@ class UserTest {
                 IllegalArgumentException.class,
                 () -> new TestUser("user_n8", "user.n8@mail.com", null, "0912345678", "Ha Noi", validBirthDate)
         );
-        assertEquals("Mật khẩu không hợp lệ hoặc nhiều hơn 15 kí tự.", ex.getMessage());
+        assertEquals("MMat khau khong hop le hoac nhieu hon 15 ky tu.", ex.getMessage());
     }
 
     // Mật khẩu dài hơn 15 ký tự (ví dụ 16 ký tự) -> IllegalArgumentException
@@ -64,7 +64,7 @@ class UserTest {
                 IllegalArgumentException.class,
                 () -> new TestUser("user_n8", "user.n8@mail.com", longPass, "0912345678", "Ha Noi", validBirthDate)
         );
-        assertEquals("Mật khẩu không hợp lệ hoặc nhiều hơn 15 kí tự.", ex.getMessage());
+        assertEquals("Mat khau khong hop le hoac nhieu hon 15 ky tu.", ex.getMessage());
     }
 
     // Mật khẩu biên hợp lệ đúng 15 ký tự, có cả chữ hoa và chữ thường -> thành công
@@ -83,14 +83,14 @@ class UserTest {
                 IllegalArgumentException.class,
                 () -> new TestUser("user_n8", "user.n8@mail.com", "password123", "0912345678", "Ha Noi", validBirthDate)
         );
-        assertEquals("Mật khẩu phải chứa cả chữ cái in hoa và in thường.", onlyLowerEx.getMessage());
+        assertEquals("Mat khau phai chua ca chu cai in hoa va in thuong.", onlyLowerEx.getMessage());
 
         // Chỉ có chữ in hoa
         IllegalArgumentException onlyUpperEx = assertThrows(
                 IllegalArgumentException.class,
                 () -> new TestUser("user_n8", "user.n8@mail.com", "PASSWORD123", "0912345678", "Ha Noi", validBirthDate)
         );
-        assertEquals("Mật khẩu phải chứa cả chữ cái in hoa và in thường.", onlyUpperEx.getMessage());
+        assertEquals("MMat khau phai chua ca chu cai in hoa va in thuong.", onlyUpperEx.getMessage());
     }
 
     // Tuổi nhỏ hơn 16 (ví dụ 15 tuổi) -> IllegalArgumentException("Phải trên 16 tuổi mới được đăng ký.")
@@ -101,7 +101,7 @@ class UserTest {
                 IllegalArgumentException.class,
                 () -> new TestUser("user_n8", "user.n8@mail.com", "PassWord123", "0912345678", "Ha Noi", under16)
         );
-        assertEquals("Phải trên 16 tuổi mới được đăng ký.", ex.getMessage());
+        assertEquals("Phai tren 16 tuoi moi duoc dang ky.", ex.getMessage());
     }
 
     // Đúng 16 tuổi -> thỏa mãn điều kiện >= 16 tuổi, khởi tạo thành công

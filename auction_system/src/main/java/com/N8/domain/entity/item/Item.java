@@ -19,13 +19,16 @@ public abstract class Item extends Entity {
     protected Item(Seller seller, String name, String description, long startingPrice, long itemDeposit){
         super();
         if(name == null || name.isBlank()){
-            throw new IllegalArgumentException("Tên không được để trống");
+            throw new IllegalArgumentException("Ten khong duoc de trong");
         }
         if (startingPrice <= 0) {
-            throw new IllegalArgumentException("Giá khởi điểm phải lớn hơn 0");
+            throw new IllegalArgumentException("Gia khoi diem phai lon hon 0");
+        }
+        if (itemDeposit < 0) {
+            throw new IllegalArgumentException("Tien coc khong duoc am");
         }
         if (itemDeposit > startingPrice) {
-            throw new IllegalArgumentException("tiền cọc không được lớn hơn giá sản phẩm");
+            throw new IllegalArgumentException("Tien coc khong duoc lon hon gia san pham");
         }
 
         this.seller = seller;
@@ -73,10 +76,10 @@ public abstract class Item extends Entity {
     }
 
     public void setFinalPrice(long price) {
-        if (price > finalPrice) {
+        if (price >= finalPrice) {
             this.finalPrice = price;
         } else {
-            throw new IllegalArgumentException("Giá đặt phải cao hơn giá khởi điểm.");
+            throw new IllegalArgumentException("Gia dat phai cao hon gia khoi diem.");
         }
     }
 

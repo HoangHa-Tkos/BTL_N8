@@ -38,7 +38,7 @@ class SellerTest {
     void testDeposit_InvalidAmount_Ignored() {
         seller.deposit(-500000);
         seller.deposit(0);
-        assertEquals(0, seller.getBalance(), "Nạp số tiền âm hoặc bằng 0 không làm thay đổi số dư");
+        assertEquals(0, seller.getBalance(), "Nap tien <= 0 phai khong thay doi so du hien tai");
     }
 
     @Test // Rút tiền: Kiểm tra rút thành công.
@@ -52,7 +52,7 @@ class SellerTest {
     void testWithdraw_InsufficientBalance_Ignored() {
         seller.deposit(200000);
         seller.withdraw(500000); // Rút lớn hơn số dư hiện có
-        assertEquals(200000, seller.getBalance(), "Rút quá số dư phải không được phép và giữ nguyên balance");
+        assertEquals(200000, seller.getBalance(), "Rut tien > so du hien co phai khong thay doi so du hien tai");
     }
 
     @Test // Rút tiền: đảm bảo không thay đổi số dư khi rút số tiền <= 0.

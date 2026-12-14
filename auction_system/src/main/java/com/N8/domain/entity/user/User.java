@@ -22,13 +22,13 @@ public abstract class User extends Entity {
     protected User(String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate) {
         super();
         if (password == null || password.length() > 15) {
-            throw new IllegalArgumentException("Mật khẩu không hợp lệ hoặc nhiều hơn 15 kí tự.");
+            throw new IllegalArgumentException("Mat khau khong hop le hoac nhieu hon 15 ky tu.");
         }
         if (!checkCase(password)) {
-            throw new IllegalArgumentException("Mật khẩu phải chứa cả chữ cái in hoa và in thường.");
+            throw new IllegalArgumentException("Mat khau phai chua ca chu cai in hoa va in thuong.");
         }
         if (ChronoUnit.YEARS.between(birthDate, LocalDate.now()) < 16) {
-            throw new IllegalArgumentException("Phải trên 16 tuổi mới được đăng ký.");
+            throw new IllegalArgumentException("Phai tren 16 tuoi moi duoc dang ky.");
         }
         this.userName = userName;
         this.email = email;

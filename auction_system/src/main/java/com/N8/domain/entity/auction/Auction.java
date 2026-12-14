@@ -33,19 +33,23 @@ public class Auction extends Entity {
     public Auction(Seller seller, Item item, long bidIncrement, LocalDateTime startTime, LocalDateTime endTime) {
         super();
         if (seller == null || item == null) {
-            throw new IllegalArgumentException("Seller và Item không được null");
+            throw new IllegalArgumentException("Seller va Item khong duoc null");
         }
         if (!item.getSeller().getId().equals(seller.getId())){
-            throw new IllegalArgumentException("Item không thuộc quyền sở hữu của Seller");
+            throw new IllegalArgumentException("Item khong thuoc quyen so huu cua Seller");
         }
         if (bidIncrement <= 0) {
-            throw new IllegalArgumentException("Bước giá phải lớn hơn 0");
+            throw new IllegalArgumentException("Buoc gia phai lon hon 0");
         }
         if (startTime == null || endTime == null || !endTime.isAfter(startTime)) {
-            throw new IllegalArgumentException("Thời gian kết thúc phải sau thời gian bắt đầu");
+            throw new IllegalArgumentException("Thoi gian ket thuc phai sau thoi gian bat dau");
         }
-        // thời gian bắt đầu phải sau thời gian hiện tại
-        // kiểm tra item PHẢI đang ở AVAILABLE
+        if (startTime.isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Thoi gian bat dau phai sau thoi gian hien tai");
+        }
+        if (item.getStatus() != ItemStatus.AVAILABLE) {
+            throw new IllegalArgumentException("Item khong o trang thai AVAILABLE");
+        }
 
         this.seller = seller;
         this.item = item;
@@ -62,28 +66,28 @@ public class Auction extends Entity {
         refreshStatus(now);
 
         if (bid == null) {
-            throw new InvalidBidException("Bid không được null");
+            throw new InvalidBidException("Bid khong duoc null");
         }
         if (status != AuctionStatus.RUNNING) {
-            throw new AuctionClosedException("Phiên đấu giá không ở trạng thái nhận giá");
+            throw new AuctionClosedException("Phien dau gia khong o trang thai nhan gia");
         }
         if (now.isBefore(startTime)) {
-            throw new AuctionClosedException("Phiên đấu giá chưa bắt đầu");
+            throw new AuctionClosedException("Phien dau gia chua bat dau");
         }
         if (!now.isBefore(endTime)) {
             status = AuctionStatus.FINISHED;
-            throw new AuctionClosedException("Phiên đấu giá đã kết thúc");
+            throw new AuctionClosedException("Phien dau gia da ket thuc");
         }
         // Bidder và Seller có ID khác tiền tố nên phải nhận diện tài khoản bằng email
         String sellerEmail = this.seller.getEmail();
         if (sellerEmail != null && sellerEmail.equalsIgnoreCase(bid.getBidder().getEmail())) {
-            throw new InvalidBidException("Người đấu giá không được tự đặt giá cho sản phẩm của mình");
+            throw new InvalidBidException("Nguoi dau gia khong duoc tu dat gia cho san pham cua minh");
         }
         // HigherBid phải khác người đặt bid mới
 
         // Xác định giá đặt tối thiểu
         if (currentPrice > Long.MAX_VALUE - bidIncrement) {
-            throw new InvalidBidException("Giá hiện tại đã vượt qua giới hạn có thể tăng");
+            throw new InvalidBidException("Gia hien tai da vuot qua gioi han co the tang");
         }
         long minimum;
         if (highestBid == null){
@@ -93,7 +97,7 @@ public class Auction extends Entity {
         }
 
         if (bid.getAmount() < minimum) {
-            throw new InvalidBidException("Giá đặt phải từ " + minimum + " trở lên");
+            throw new InvalidBidException("Gia dat phai tu " + minimum + " tro len");
         }
     }
 
@@ -157,7 +161,7 @@ public class Auction extends Entity {
     // Đăng ký theo dõi phiên đấu giá, người dùng đang kí thực tế qua AuctionManager
     public synchronized void addObserver(AuctionObserver observer) {
         if (observer == null) {
-            throw new IllegalArgumentException("Observer không được null");
+            throw new IllegalArgumentException("Observer khong duoc null");
         }
 
         if (!observers.contains(observer)) {
