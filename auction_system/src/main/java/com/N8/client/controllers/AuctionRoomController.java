@@ -1,6 +1,5 @@
 package com.N8.client.controllers;
 
-import javafx.scene.image.ImageView;
 import com.N8.client.UserSession;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -13,7 +12,12 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
+import javafx.scene.image.ImageView;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -55,6 +59,10 @@ public class AuctionRoomController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        if (walletBalanceLabel != null) {
+            walletBalanceLabel.setText(formatVND(UserSession.getWalletBalance()));
+        }
+
         priceChart.getData().add(priceSeries);
         addChartPoint("21:00:00", 2100);
         addChartPoint("21:05:12", 2250);
@@ -92,42 +100,47 @@ public class AuctionRoomController implements Initializable {
                 timer.stop();
                 statusBadgeLabel.setText("■ ĐÃ KẾT THÚC");
                 placeBidBtn.setDisable(true);
-                bidFeedbackLabel.setStyle("-fx-text-fill: #F3D193;");
-                bidFeedbackLabel.setText("Phiên đấu giá đã đóng! Người thắng: " + highestBidderLabel.getText());
+                showBidFeedback("Phiên đấu giá đã đóng! Người thắng: " + highestBidderLabel.getText(), false);
             }
         }));
         timer.setCycleCount(Timeline.INDEFINITE);
         timer.play();
     }
 
-    @FXML public void handleQuickBid50M(ActionEvent e) { bidAmountField.setText(String.valueOf(currentPrice + 50_000_000L)); }
+    @FXML public void handleQuickBid50M(ActionEvent e)  { bidAmountField.setText(String.valueOf(currentPrice + 50_000_000L)); }
     @FXML public void handleQuickBid100M(ActionEvent e) { bidAmountField.setText(String.valueOf(currentPrice + 100_000_000L)); }
     @FXML public void handleQuickBid500M(ActionEvent e) { bidAmountField.setText(String.valueOf(currentPrice + 500_000_000L)); }
 
     @FXML
-    public void handlePlaceBid(ActionEvent event) {
-        if (remainingSeconds <= 0) return;
-        try {
-            long bidValue = Long.parseLong(bidAmountField.getText().replaceAll("[^0-9]", ""));
-            if (bidValue < currentPrice + minStep) {
-                bidFeedbackLabel.setStyle("-fx-text-fill: #FF6B6B;");
-                bidFeedbackLabel.setText("Giá đặt phải lớn hơn hoặc bằng " + vndFormat.format(currentPrice + minStep) + " đ!");
-                return;
-            }
-            applyNewBid(UserSession.getCurrentUsername() + " (Bạn)", bidValue);
-            bidAmountField.clear();
-
-            if (autoBidCheck.isSelected() && !maxAutoBidField.getText().isBlank()) {
-                long maxCeiling = Long.parseLong(maxAutoBidField.getText().replaceAll("[^0-9]", ""));
-                if (maxCeiling >= currentPrice + minStep) {
-                    bidFeedbackLabel.setStyle("-fx-text-fill: #4ADE80;");
-                    bidFeedbackLabel.setText("Đã đặt giá & kích hoạt Auto-Bid tới trần " + vndFormat.format(maxCeiling) + " đ!");
-                }
-            }
-        } catch (NumberFormatException ex) {
-            bidFeedbackLabel.setStyle("-fx-text-fill: #FF6B6B;");
-            bidFeedbackLabel.setText("Vui lòng nhập số tiền hợp lệ!");
+    public void handlePlaceBid() {
+        String rawInput = bidAmountField.getText().trim().replaceAll("[^0-9]", "");
+        if (rawInput.isEmpty()) {
+            showBidFeedback("Vui lòng nhập mức giá muốn đặt.", true);
+            return;
         }
+
+        long bidAmount;
+        try {
+            bidAmount = Long.parseLong(rawInput);
+        } catch (NumberFormatException ex) {
+            showBidFeedback("Mức giá nhập vào không hợp lệ.", true);
+            return;
+        }
+
+        long minValidBid = this.currentPrice + this.minStep;
+        if (bidAmount < minValidBid) {
+            showBidFeedback("Giá đặt phải lớn hơn hoặc bằng " + formatVND(minValidBid), true);
+            return;
+        }
+
+        long currentBalance = UserSession.getWalletBalance();
+        if (currentBalance < bidAmount) {
+            showBidFeedback("Số dư ví không đủ (" + formatVND(currentBalance) + "). Vui lòng vào Ví để nạp thêm!", true);
+            return;
+        }
+
+        applyNewBid(UserSession.getCurrentUsername(), bidAmount);
+        bidAmountField.clear();
     }
 
     private void applyNewBid(String bidderName, long newAmount) {
@@ -136,16 +149,23 @@ public class AuctionRoomController implements Initializable {
         updatePriceDisplay();
 
         String now = LocalTime.now().format(timeFmt);
-        bidHistoryList.getItems().add(0, "[" + now + "] " + bidderName + " — " + vndFormat.format(newAmount) + " đ");
+        bidHistoryList.getItems().add(0, "[" + now + "] " + bidderName + " — " + formatVND(newAmount));
         addChartPoint(now, newAmount / 1_000_000.0);
 
         if (remainingSeconds <= 15) {
             remainingSeconds += 30;
-            bidFeedbackLabel.setStyle("-fx-text-fill: #F3D193;");
-            bidFeedbackLabel.setText("Anti-sniping kích hoạt! Đã gia hạn thêm +30 giây.");
+            showBidFeedback("Anti-sniping kích hoạt! Đã gia hạn thêm +30 giây.", false);
         } else {
-            bidFeedbackLabel.setStyle("-fx-text-fill: #4ADE80;");
-            bidFeedbackLabel.setText("Đặt giá thành công!");
+            showBidFeedback("Đặt giá thành công: " + formatVND(newAmount) + "!", false);
+        }
+    }
+
+    private void showBidFeedback(String message, boolean isError) {
+        if (bidFeedbackLabel != null) {
+            bidFeedbackLabel.setStyle(isError
+                    ? "-fx-text-fill: #F87171; -fx-font-size: 12px; -fx-font-weight: bold;"
+                    : "-fx-text-fill: #4ADE80; -fx-font-size: 12px; -fx-font-weight: bold;");
+            bidFeedbackLabel.setText(message);
         }
     }
 
@@ -154,7 +174,11 @@ public class AuctionRoomController implements Initializable {
     }
 
     private void updatePriceDisplay() {
-        currentPriceLabel.setText(vndFormat.format(currentPrice) + " đ");
+        currentPriceLabel.setText(formatVND(currentPrice));
+    }
+
+    private String formatVND(long amount) {
+        return vndFormat.format(amount) + " đ";
     }
 
     @FXML
@@ -163,5 +187,6 @@ public class AuctionRoomController implements Initializable {
         Parent homeRoot = FXMLLoader.load(getClass().getResource("/com/N8/views/homeview.fxml"));
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         stage.setScene(new Scene(homeRoot));
+        stage.centerOnScreen();
     }
 }

@@ -58,9 +58,40 @@ public class HomeController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         userNameLabel.setText(UserSession.getDisplayNameWithRole());
+        if (balanceLabel != null) {
+            balanceLabel.setText(java.text.NumberFormat.getInstance(java.util.Locale.of("vi", "VN"))
+                    .format(UserSession.getWalletBalance()) + " đ");
+        }
         categoryFilterBox.getItems().addAll("Tất cả danh mục", "Electronics", "Vehicle", "Art");
         categoryFilterBox.setValue("Tất cả danh mục");
         renderCards(items);
+    }
+
+    @FXML
+    public void showCreateAuction(ActionEvent e) {
+        switchScene(e, "/com/N8/views/createauctionview.fxml", "8BID - Đăng sản phẩm đấu giá mới");
+    }
+
+    @FXML
+    public void showWallet(ActionEvent e) {
+        switchScene(e, "/com/N8/views/walletview.fxml", "8BID - Ví cá nhân & Nạp tiền");
+    }
+
+    @FXML
+    public void showAdminPanel(ActionEvent e) {
+        switchScene(e, "/com/N8/views/adminview.fxml", "8BID - Trung tâm Kiểm duyệt Admin");
+    }
+
+    private void switchScene(ActionEvent event, String fxmlPath, String title) {
+        try {
+            Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            stage.setScene(new Scene(root));
+            stage.setTitle(title);
+            stage.centerOnScreen();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
     }
 
     public static Image loadProductImage(String localPath, String fallbackUrl) {
@@ -154,10 +185,7 @@ public class HomeController implements Initializable {
     }
 
     @FXML public void showExplore(ActionEvent e) { renderCards(items); }
-    @FXML public void showCreateAuction(ActionEvent e) {}
-    @FXML public void showWallet(ActionEvent e) {}
-    @FXML public void showAdminPanel(ActionEvent e) {}
-
+    
     @FXML
     public void handleLogout(ActionEvent event) throws Exception {
         Parent loginRoot = FXMLLoader.load(getClass().getResource("/com/N8/views/loginview.fxml"));

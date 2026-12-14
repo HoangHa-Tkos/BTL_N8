@@ -56,7 +56,7 @@
             <VBox alignment="CENTER_RIGHT">
                <children>
                   <Label style="-fx-text-fill: #8E939E; -fx-font-size: 11px;" text="SỐ DƯ KHẢ DỤNG" />
-                  <Label fx:id="balanceLabel" styleClass="price-text" text="5.000.000.000 đ" />
+                  <Label fx:id="balanceLabel" styleClass="price-text" text="0 đ" />
                </children>
             </VBox>
             <Label fx:id="userNameLabel" style="-fx-background-color: #11151F; -fx-text-fill: #60A5FA; -fx-border-color: #2563EB; -fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 6 16; -fx-font-weight: bold;" text="Bidder" />

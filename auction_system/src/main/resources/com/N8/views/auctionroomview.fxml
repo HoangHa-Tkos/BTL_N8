@@ -28,7 +28,7 @@
             <Label fx:id="roomHeaderLabel" style="-fx-text-fill: #3B82F6; -fx-font-size: 16px; -fx-font-weight: bold;" text="PHÒNG ĐẤU GIÁ TRỰC TUYẾN #AUC-001" />
             <Region HBox.hgrow="ALWAYS" />
             <Label style="-fx-text-fill: #9CA3AF; -fx-font-size: 12px;" text="Số dư ví:" />
-            <Label fx:id="walletBalanceLabel" styleClass="price-text" text="5.000.000.000 đ" />
+            <Label fx:id="walletBalanceLabel" styleClass="price-text" text="0 đ" />
          </children>
       </HBox>
    </top>

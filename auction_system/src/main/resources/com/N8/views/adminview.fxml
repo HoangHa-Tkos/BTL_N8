@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane fx:controller="com.N8.client.controllers.AdminController" prefHeight="760.0" prefWidth="1240.0" styleClass="root-dark" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+   <top>
+      <HBox alignment="CENTER_LEFT" prefHeight="64.0" spacing="16.0" style="-fx-background-color: #0D1017; -fx-border-color: #1F2937; -fx-border-width: 0 0 1 0;">
+         <padding>
+            <Insets left="28.0" right="28.0" />
+         </padding>
+         <children>
+            <Button mnemonicParsing="false" onAction="#handleBackToHome" styleClass="outline-button" text="← Quay lại Sàn đấu giá" />
+            <Label style="-fx-text-fill: #3B82F6; -fx-font-size: 16px; -fx-font-weight: bold;" text="TRUNG TÂM KIỂM DUYỆT &amp; ĐIỀU HÀNH (ADMIN)" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="userBadgeLabel" style="-fx-background-color: #11151F; -fx-text-fill: #60A5FA; -fx-border-color: #2563EB; -fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 6 16; -fx-font-weight: bold;" text="Admin" />
+         </children>
+      </HBox>
+   </top>
+
+   <center>
+      <VBox spacing="20.0">
+         <padding>
+            <Insets bottom="28.0" left="36.0" right="36.0" top="24.0" />
+         </padding>
+         <children>
+            <!-- Thẻ thống kê nhanh -->
+            <HBox spacing="20.0">
+               <children>
+                  <VBox spacing="6.0" styleClass="glass-card" HBox.hgrow="ALWAYS">
+                     <padding><Insets bottom="18.0" left="22.0" right="22.0" top="18.0" /></padding>
+                     <children>
+                        <Label style="-fx-text-fill: #9CA3AF; -fx-font-size: 12px;" text="PHIÊN CHỜ KIỂM DUYỆT" />
+                        <Label fx:id="pendingCountLabel" style="-fx-text-fill: #FBBF24; -fx-font-size: 26px; -fx-font-weight: bold;" text="3" />
+                     </children>
+                  </VBox>
+                  <VBox spacing="6.0" styleClass="glass-card" HBox.hgrow="ALWAYS">
+                     <padding><Insets bottom="18.0" left="22.0" right="22.0" top="18.0" /></padding>
+                     <children>
+                        <Label style="-fx-text-fill: #9CA3AF; -fx-font-size: 12px;" text="ĐÃ DUYỆT LÊN SÀN" />
+                        <Label fx:id="approvedCountLabel" style="-fx-text-fill: #4ADE80; -fx-font-size: 26px; -fx-font-weight: bold;" text="12" />
+                     </children>
+                  </VBox>
+                  <VBox spacing="6.0" styleClass="glass-card" HBox.hgrow="ALWAYS">
+                     <padding><Insets bottom="18.0" left="22.0" right="22.0" top="18.0" /></padding>
+                     <children>
+                        <Label style="-fx-text-fill: #9CA3AF; -fx-font-size: 12px;" text="TRẠNG THÁI MÁY CHỦ SOCKET" />
+                        <Label style="-fx-text-fill: #60A5FA; -fx-font-size: 22px; -fx-font-weight: bold;" text="● ONLINE (Port 8888)" />
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+
+            <!-- Danh sách duyệt phiên -->
+            <VBox spacing="14.0" styleClass="glass-card" VBox.vgrow="ALWAYS">
+               <padding>
+                  <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+               </padding>
+               <children>
+                  <HBox alignment="CENTER_LEFT" spacing="12.0">
+                     <children>
+                        <Label style="-fx-text-fill: #3B82F6; -fx-font-size: 15px; -fx-font-weight: bold;" text="DANH SÁCH TÀI SẢN CHỜ PHÊ DUYỆT" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button mnemonicParsing="false" onAction="#handleApproveSelected" styleClass="primary-button" text="✓ Phê duyệt lên sàn" />
+                        <Button mnemonicParsing="false" onAction="#handleRejectSelected" styleClass="outline-button" text="✕ Từ chối" />
+                     </children>
+                  </HBox>
+                  <Separator opacity="0.2" />
+                  <ListView fx:id="pendingListView" style="-fx-background-color: #090B10; -fx-control-inner-background: #090B10; -fx-background-radius: 10; -fx-border-color: #1F2937; -fx-border-radius: 10;" VBox.vgrow="ALWAYS" />
+                  <Label fx:id="adminFeedbackLabel" style="-fx-text-fill: #4ADE80; -fx-font-size: 12px;" text="" />
+               </children>
+            </VBox>
+         </children>
+      </VBox>
+   </center>
+</BorderPane>
