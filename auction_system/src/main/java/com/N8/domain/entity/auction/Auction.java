@@ -8,7 +8,7 @@ import com.N8.domain.entity.user.Bidder;
 import com.N8.domain.entity.user.Seller;
 import com.N8.domain.enums.AuctionStatus;
 import com.N8.domain.enums.ItemStatus;
-import com.N8.domain.obsever.AuctionObserver;
+import com.N8.domain.observer.AuctionObserver;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -126,9 +126,12 @@ public class Auction extends Entity {
         notifyObservers(bid);
     }
 
-    private void refreshStatus(LocalDateTime now) {
+    public void refreshStatus(LocalDateTime now) {
         if (status == AuctionStatus.RUNNING && !now.isBefore(endTime)) {
             finishAuction();
+        }
+        if (status == AuctionStatus.OPEN && !now.isBefore(startTime)) {
+            status = AuctionStatus.RUNNING;
         }
     }
 
