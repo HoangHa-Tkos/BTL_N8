@@ -137,11 +137,40 @@ public class AuctionManager {
         if (status != AuctionStatus.OPEN && status != AuctionStatus.RUNNING) {
             throw new IllegalStateException("Auction is not accepting auto bids");
         }
+        if (!bidder.getIsBidAuto()){
+            throw new IllegalArgumentException("Bidder is not enable auto bid")
+        }
+        if (maxAmount > bidder.getMaxBidLimit()) {
+            throw new IllegalArgumentException("Maximum amount exceeds bidder's auto bid deposit limit");
+        }
 
         String auctionId = auction.getId();
         String bidderId = bidder.getId();
 
+        Map<String, Long> auctionBids = autoBids.computeIfAbsent(auctionId, key -> new ConcurrentHashMap<>());
+        long oldAmount = auctionBids.getOrDefault(bidderId, 0L);
+        long totalRegistered = getTotalAutoBidAmount(bidder) - oldAmount;
+
+        if (maxAmount > bidder.getMaxBidLimit() - totalRegistered) {
+            throw new IllegalStateException("MaxBidLimit not enough to registerAutoBid");
+        }
+
         autoBids.computeIfAbsent(auctionId, key -> new ConcurrentHashMap<>()).put(bidderId, maxAmount);
+    }
+
+    public synchronized long getTotalAutoBidAmount(Bidder bidder) {
+        if (bidder == null) {
+            throw new IllegalArgumentException("Bidder cannot be null");
+        }
+        String bidderId = bidder.getId();
+        long total = 0;
+        for (Map<String, Long> auctionBids : autoBids.values()) {
+            Long amount = auctionBids.get(bidderId);
+            if (amount != null) {
+                total = Math.addExact(total, amount);
+            }
+        }
+        return total;
     }
 
     public synchronized boolean disableAutoBid(String auctionId, String bidderId) {
@@ -166,9 +195,25 @@ public class AuctionManager {
         if (bidderAutoBids == null) {
             return null;
         }
-
         return bidderAutoBids.get(bidderId);
     }
+
+    public synchronized AuctionResult updateAutoBidSetting(Bidder bidder, boolean enabled, long maxBidLimit) {
+        if (bidder == null) {
+            return new AuctionResult(false, "Bidder không hợp lệ", null);
+        }
+
+        if (enabled) {
+            if (maxBidLimit <= 0) {
+                return new AuctionResult(false, "MaxBidLimit phải lớn hơn 0", null);
+            }
+            bidder.enableAutoBid(maxBidLimit);
+        } else {
+            bidder.disableAutoBid();
+        }
+        return new AuctionResult(true, enabled ? "Đã bật tự động đấu giá" : "Đã tắt tự động đấu giá", null);
+    }
+
 
     public Map<String, Long> getAuctionAutoBids(String auctionId) {
         Map<String, Long> bidderAutoBids = autoBids.get(auctionId);

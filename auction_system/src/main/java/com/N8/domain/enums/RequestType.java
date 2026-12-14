@@ -24,13 +24,14 @@ public enum RequestType {
     PLACE_BID,
     GET_BID_HISTORY,
 
-    ACCEPT_AUCTION_RESULT,
+    ACCEPT_AUCTION_RESULT, // thanh toán sản phẩm
     REJECT_AUCTION_RESULT,
 
     GET_USERS,
     GET_ONLINE_USERS,
     BAN_USER,
 
-    SET_AUTO_BID,
-    DISABLE_AUTO_BID
+    SET_AUTO_BID,     // đăng kí với AuctionManager
+    DISABLE_AUTO_BID,
+    UPDATE_AUTO_BID_SETTING // Bật tắt tính năng của Bidder
 }

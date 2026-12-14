@@ -23,9 +23,7 @@ public class AuctionScheduler {
      */
     public ScheduledFuture<?> schedule(Runnable task, LocalDateTime executeTime) {
         if (task == null || executeTime == null) {
-            throw new IllegalArgumentException(
-                    "Task and executeTime cannot be null"
-            );
+            throw new IllegalArgumentException("Task and executeTime cannot be null");
         }
 
         long delay = Math.max(0,
@@ -34,7 +32,6 @@ public class AuctionScheduler {
                         executeTime
                 ).toMillis()
         );
-
         return scheduler.schedule(task, delay, TimeUnit.MILLISECONDS);
     }
 

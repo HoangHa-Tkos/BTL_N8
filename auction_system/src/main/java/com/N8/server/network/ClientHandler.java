@@ -197,7 +197,6 @@ public class ClientHandler implements Runnable {
 
                         try {
                             ItemFactory factory = null;
-
                             // Chọn Factory theo loại sản phẩm
                             switch (itemRequest.getItemType().toUpperCase()) {
                                 case "ART":
@@ -261,11 +260,8 @@ public class ClientHandler implements Runnable {
                             sendResult(new AuctionResult(false, "Only items that have not entered an auction can be deleted", null));
                             break;
                         }
-
                         seller.removeItem(item);
-
-                        sendResult(new AuctionResult(true, "Delete item successful", null
-                        ));
+                        sendResult(new AuctionResult(true, "Delete item successful", null));
 
                         break;
                     }
@@ -341,7 +337,6 @@ public class ClientHandler implements Runnable {
                             sendResult(new AuctionResult(false, "Only Seller can create auction", null));
                             break;
                         }
-
                         if (!(request.getData() instanceof CreateAuctionRequest)) {
                             sendResult(new AuctionResult(false, "Invalid create auction request", null
                             ));
@@ -349,14 +344,12 @@ public class ClientHandler implements Runnable {
                         }
                         CreateAuctionRequest createRequest = (CreateAuctionRequest) request.getData();
                         Seller seller = (Seller) currentUser;
-
                         Item item = seller.getItemSellerHave().get(createRequest.getItemId());
 
                         if (item == null) {
                             sendResult(new AuctionResult(false, "Item not found in your inventory", null));
                             break;
                         }
-
                         if (item.getStatus() != ItemStatus.AVAILABLE) {
                             sendResult(new AuctionResult(false, "Item is not available for auction", null));
                             break;
@@ -387,7 +380,6 @@ public class ClientHandler implements Runnable {
                                         endTime
                                 );
                             }
-
                             sendResult(new AuctionResult(true, "Create auction successful", auction));
 
                         } catch (IllegalArgumentException e) {
@@ -678,6 +670,17 @@ public class ClientHandler implements Runnable {
                             sendResult(new AuctionResult(false, "No active auto bid found", null));
                         }
 
+                        break;
+                    }
+                    case UPDATE_AUTO_BID_SETTING: {
+                        AutoBidSettingRequest data = (AutoBidSettingRequest) request.getData();
+                        AuctionResult result = auctionManager.updateAutoBidSetting(
+                                (Bidder) currentUser,
+                                data.isEnabled(),
+                                data.getMaxBidLimit()
+                        );
+
+                        sendResult(result);
                         break;
                     }
                     default: {

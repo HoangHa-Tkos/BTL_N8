@@ -3,7 +3,7 @@ package com.N8.client.network;
 
 import com.N8.domain.enums.RequestType;
 import com.N8.domain.event.ServerEvent;
-import com.N8.domain.request.AuctionRequest;
+import com.N8.domain.request.*;
 import com.N8.domain.result.AuctionResult;
 
 import java.io.EOFException;
@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -177,11 +179,27 @@ public class ClientSocket {
         }
     }
 
-    // Gửi yêu cầu ...
+    // GỬI YÊU CẦU ...
 
+    public AuctionResult sendLogin(String userName, String password) throws IOException {
+        LoginRequest loginRequest = new LoginRequest(userName, password);
+        AuctionRequest request = new AuctionRequest(RequestType.LOGIN, loginRequest);
+        return sendRequestAndWait(request);
+    }
 
+    public AuctionResult sendRegister(String userName, String email, String password,
+                                      String phoneNumber, String address, LocalDate birthDate, String role) throws IOException {
+        RegisterRequest registerRequest = new RegisterRequest(userName, email, password, phoneNumber, address, birthDate, role);
+        AuctionRequest request = new AuctionRequest(RequestType.REGISTER, registerRequest);
+        return sendRequestAndWait(request);
+    }
 
-    public void disconnect() {
+    public AuctionResult sendLogout() throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.LOGOUT, null);
+        return sendRequestAndWait(request);
+    }
+
+    public void sendDisconnect() throws IOException {
         try {
             if (isConnected()) {
                 sendRequest(new AuctionRequest(RequestType.DISCONNECT, null));
@@ -191,6 +209,148 @@ public class ClientSocket {
         } finally {
             closeConnection();
         }
+    }
+
+    public AuctionResult getItems() throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.GET_ITEMS, null);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult getPendingPaymentItems() throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.GET_PENDING_PAYMENT_ITEMS, null);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult getItemDetail(String itemId) throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.GET_ITEM_DETAIL, itemId);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult sendCreateItem(String itemType, String name, String description, long startingPrice,
+                                long itemDeposit, String imageURL, String specificAttribute1, String specificAttribute2) throws IOException {
+        CreateItemRequest itemRequest = new CreateItemRequest(
+                itemType,
+                name,
+                description,
+                startingPrice,
+                itemDeposit,
+                imageURL,
+                specificAttribute1,
+                specificAttribute2
+        );
+
+        AuctionRequest request = new AuctionRequest(RequestType.CREATE_ITEM, itemRequest);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult sendDeleteItem(String itemId) throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.DELETE_ITEM, itemId);
+        return sendRequestAndWait(request);
+    }
+
+    // Nạp tiền
+    public AuctionResult sendDeposit(long amount) throws IOException {
+        MoneyRequest moneyRequest = new MoneyRequest(amount);
+        AuctionRequest request = new AuctionRequest(RequestType.DEPOSIT, moneyRequest);
+        return sendRequestAndWait(request);
+    }
+
+    // Rút tiền
+    public AuctionResult withdraw(long amount) throws IOException {
+        MoneyRequest moneyRequest = new MoneyRequest(amount);
+        AuctionRequest request = new AuctionRequest(RequestType.WITHDRAW, moneyRequest);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult getAuctions() throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.GET_AUCTIONS, null);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult getAuctionDetail(String auctionId) throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.GET_AUCTION_DETAIL, auctionId);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult sendCreateAuction(String itemId, long bidIncrement,
+                                       LocalDateTime startTime, LocalDateTime endTime) throws IOException {
+
+        CreateAuctionRequest createRequest = new CreateAuctionRequest(
+                itemId,
+                bidIncrement,
+                startTime,
+                endTime
+        );
+
+        AuctionRequest request = new AuctionRequest(RequestType.CREATE_AUCTION, createRequest);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult sendJoinAuction(String auctionId) throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.JOIN_AUCTION, auctionId);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult snedLeaveAuction(String auctionId) throws IOException {
+        AuctionRequest request = new AuctionRequest(
+                RequestType.LEAVE_AUCTION,
+                auctionId
+        );
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult placeBid(String auctionId, long amount) throws IOException {
+        PlaceBidRequest bidRequest = new PlaceBidRequest(auctionId, amount);
+        AuctionRequest request = new AuctionRequest(RequestType.PLACE_BID, bidRequest);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult getBidHistory(String auctionId) throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.GET_BID_HISTORY, auctionId);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult sendAcceptAuctionResult(String auctionId) throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.ACCEPT_AUCTION_RESULT, auctionId);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult sendRejectAuctionResult(String auctionId) throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.REJECT_AUCTION_RESULT, auctionId);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult getUsers() throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.GET_USERS, null);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult getOnlineUsers() throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.GET_ONLINE_USERS, null);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult sendBanUser(String userId) throws IOException {
+        AuctionRequest request = new AuctionRequest(RequestType.BAN_USER, userId);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult sendSetAutoBid(String auctionId, long maxAmount) throws IOException {
+        AutoBidRequest autoBidRequest = new AutoBidRequest(auctionId, maxAmount);
+        AuctionRequest request = new AuctionRequest(RequestType.SET_AUTO_BID, autoBidRequest);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult sendDisableAutoBid(String auctionId) throws IOException {
+        AutoBidRequest autoBidRequest = new AutoBidRequest(auctionId, 0);
+        AuctionRequest request = new AuctionRequest(RequestType.DISABLE_AUTO_BID, autoBidRequest);
+        return sendRequestAndWait(request);
+    }
+
+    public AuctionResult sendUpdateAutoBidSetting(boolean enabled, long maxBidLimit) throws IOException {
+        AutoBidSettingRequest data = new AutoBidSettingRequest(enabled, maxBidLimit);
+        AuctionRequest request = new AuctionRequest(RequestType.UPDATE_AUTO_BID_SETTING, data);
+        return sendRequestAndWait(request);
     }
 
     public synchronized void closeConnection() {
