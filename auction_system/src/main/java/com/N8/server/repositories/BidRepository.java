@@ -22,11 +22,32 @@ public class BidRepository {
         this.bidderRepository = bidderRepository;
     }
 
-    // Lưu một lượt trả giá thuộc một phiên đấu giá
+
+    // Lưu một lượt trả giá bằng Connection riêng.
+    // Phù hợp khi chỉ cần lưu một Bid độc lập.
     public void save(String auctionId, Bid bid) throws SQLException {
-        if (auctionId == null || auctionId.isBlank()
-                || bid == null || bid.getBidder() == null) {
-            throw new IllegalArgumentException("Bid hoặc Auction ID không hợp lệ.");
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+
+            // Tận dụng phương thức nhận Connection để tránh
+            // phải viết lại câu lệnh INSERT ở hai nơi.
+            save(connection, auctionId, bid);
+        }
+    }
+
+
+    // Lưu Bid bằng Connection được truyền từ bên ngoài.
+    // Phương thức này không tự mở Connection, không commit
+    // và không rollback vì transaction do tầng gọi quản lý.
+    public void save(Connection connection, String auctionId, Bid bid) throws SQLException {
+
+        // Kiểm tra các thông tin bắt buộc trước khi ghi Database.
+        if (connection == null) {
+            throw new IllegalArgumentException("Connection không được null");
+        }
+
+        if (auctionId == null || auctionId.isBlank() || bid == null || bid.getBidder() == null || bid.getBidder().getId() == null) {
+            throw new IllegalArgumentException("Bid hoặc Auction ID không hợp lệ");
         }
 
         String sql = """
@@ -40,8 +61,9 @@ public class BidRepository {
                 VALUES (?, ?, ?, ?, ?)
                 """;
 
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        // Chỉ đóng PreparedStatement, không đóng Connection
+        // vì Connection có thể vẫn được sử dụng bởi Transaction bên ngoài.
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, bid.getId());
             statement.setString(2, auctionId);
@@ -52,6 +74,7 @@ public class BidRepository {
             statement.executeUpdate();
         }
     }
+
 
     // Đọc toàn bộ lượt trả giá của một phiên đấu giá
     public List<Bid> findByAuctionId(String auctionId) throws SQLException {

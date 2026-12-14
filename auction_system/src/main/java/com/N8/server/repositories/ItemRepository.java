@@ -155,6 +155,82 @@ public class ItemRepository {
         identityMap.cacheItem(item);
     }
 
+
+    // Cập nhật trạng thái và giá cuối cùng của Item.
+    // Phù hợp khi chỉ cần cập nhật một sản phẩm độc lập.
+    public boolean update(Item item) throws SQLException {
+
+        if (item == null || item.getId() == null
+                || item.getId().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Item không hợp lệ."
+            );
+        }
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection()) {
+
+            // Tái sử dụng phương thức update nhận Connection
+            // để tránh viết lặp lại câu lệnh SQL.
+            return update(connection, item);
+        }
+    }
+
+
+    // Cập nhật Item bằng Connection được truyền từ bên ngoài.
+    // Không tự commit để có thể kết hợp với các Repository khác
+    // trong cùng một Transaction.
+    public boolean update(
+            Connection connection,
+            Item item
+    ) throws SQLException {
+
+        if (connection == null) {
+            throw new IllegalArgumentException(
+                    "Connection không được null."
+            );
+        }
+
+        if (item == null || item.getId() == null
+                || item.getId().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Item không hợp lệ."
+            );
+        }
+
+        if (item.getStatus() == null) {
+            throw new IllegalArgumentException(
+                    "Trạng thái Item không được null."
+            );
+        }
+
+        if (item.getFinalPrice() < item.getStartingPrice()) {
+            throw new IllegalArgumentException(
+                    "Giá cuối cùng không được thấp hơn giá khởi điểm."
+            );
+        }
+
+        // Cập nhật giá cuối cùng và trạng thái của sản phẩm.
+        String sql = """
+                UPDATE items
+                SET final_price = ?,
+                    status = ?
+                WHERE id = ?
+                """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, item.getFinalPrice());
+            statement.setString(2, item.getStatus().name());
+            statement.setString(3, item.getId());
+
+            // Trả về true nếu tìm thấy và cập nhật được sản phẩm.
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+
     // Tìm sản phẩm theo ID và khôi phục đúng lớp con
     public Item findById(String itemId) throws SQLException {
         if (itemId == null || itemId.isBlank()) {

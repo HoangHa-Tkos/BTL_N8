@@ -62,6 +62,72 @@ public class SellerRepository {
         identityMap.cacheSeller(seller);
     }
 
+    // Cập nhật số dư Seller bằng một Connection riêng.
+    // Dùng khi chỉ cần lưu thay đổi của một Seller độc lập.
+    public boolean update(Seller seller) throws SQLException {
+
+        if (seller == null || seller.getId() == null
+                || seller.getId().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Seller không hợp lệ."
+            );
+        }
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+
+            // Gọi phương thức update nhận Connection để tránh lặp SQL.
+            return update(connection, seller);
+        }
+    }
+
+
+    // Cập nhật số dư Seller bằng Connection được truyền từ bên ngoài.
+    // Phương thức này không tự commit để có thể kết hợp với
+    // những thay đổi khác trong cùng một Transaction.
+    public boolean update(
+            Connection connection,
+            Seller seller
+    ) throws SQLException {
+
+        if (connection == null) {
+            throw new IllegalArgumentException(
+                    "Connection không được null."
+            );
+        }
+
+        if (seller == null || seller.getId() == null
+                || seller.getId().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Seller không hợp lệ."
+            );
+        }
+
+        if (seller.getBalance() < 0) {
+            throw new IllegalArgumentException(
+                    "Số dư Seller không được âm."
+            );
+        }
+
+        // Chỉ cập nhật thông tin số dư trong bảng sellers.
+        // Thông tin chung của Seller trong bảng users không thay đổi.
+        String sql = """
+                UPDATE sellers
+                SET balance = ?
+                WHERE user_id = ?
+                """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, seller.getBalance());
+            statement.setString(2, seller.getId());
+
+            // Trả về true nếu tìm thấy và cập nhật được bản ghi.
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+
     // Tìm Seller theo ID
     public Seller findById(String sellerId) throws SQLException {
 

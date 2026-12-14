@@ -80,6 +80,67 @@ public class BidderRepository {
         identityMap.cacheBidder(bidder);
     }
 
+
+    // Cập nhật thông tin tài chính của Bidder bằng Connection riêng.
+    // Phù hợp khi chỉ cần cập nhật một Bidder độc lập.
+    public boolean update(Bidder bidder) throws SQLException {
+
+        if (bidder == null || bidder.getId() == null) {
+            throw new IllegalArgumentException(
+                    "Bidder không hợp lệ."
+            );
+        }
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            return update(connection, bidder);
+        }
+    }
+
+
+    // Cập nhật Bidder bằng Connection được truyền từ bên ngoài.
+    // Không tự commit để có thể kết hợp với việc cập nhật Bid,
+    // Auction hoặc Item trong cùng một Transaction.
+    public boolean update(
+            Connection connection,
+            Bidder bidder
+    ) throws SQLException {
+
+        if (connection == null) {
+            throw new IllegalArgumentException(
+                    "Connection không được null."
+            );
+        }
+
+        if (bidder == null || bidder.getId() == null) {
+            throw new IllegalArgumentException(
+                    "Bidder không hợp lệ."
+            );
+        }
+
+        // Cập nhật toàn bộ thông tin tài chính của Bidder.
+        String sql = """
+                UPDATE bidders
+                SET balance = ?,
+                    lock_balance = ?,
+                    max_bid_limit = ?,
+                    is_bid_auto = ?
+                WHERE user_id = ?
+                """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, bidder.getBalance());
+            statement.setLong(2, bidder.getLockBalance());
+            statement.setLong(3, bidder.getMaxBidLimit());
+            statement.setInt(4, bidder.getIsBidAuto() ? 1 : 0);
+            statement.setString(5, bidder.getId());
+
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+
     // Tìm Bidder theo ID và khôi phục thông tin từ hai bảng
     public Bidder findById(String bidderId) throws SQLException {
 

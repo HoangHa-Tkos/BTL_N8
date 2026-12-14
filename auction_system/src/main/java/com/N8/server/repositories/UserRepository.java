@@ -92,7 +92,7 @@ public class UserRepository {
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
-                    return resultSet.getString("password_hash");
+                    return resultSet.getString("password");
                 }
                 return null;
             }
@@ -116,6 +116,42 @@ public class UserRepository {
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
                     return resultSet.getString("role");
+                }
+                return null;
+            }
+        }
+    }
+
+    // Tìm thông tin tài khoản bằng username hoặc email.
+    // Phục vụ chức năng đăng nhập.
+    public LoginInfo findLoginInfoByUsernameOrEmail(String usernameOrEmail) throws SQLException {
+        if (usernameOrEmail == null || usernameOrEmail.isBlank()) {
+            return null;
+        }
+
+        String sql = """
+                SELECT
+                    id,
+                    username,
+                    email,
+                    password,
+                    role,
+                    is_active
+                FROM users
+                WHERE username = ? COLLATE NOCASE
+                   OR email = ? COLLATE NOCASE
+                LIMIT 1
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, usernameOrEmail.trim());
+            statement.setString(2, usernameOrEmail.trim());
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return new LoginInfo(resultSet.getString("id"), resultSet.getString("username"), resultSet.getString("email"), resultSet.getString("password"), resultSet.getString("role"), resultSet.getInt("is_active") == 1);
                 }
                 return null;
             }
@@ -243,7 +279,49 @@ public class UserRepository {
                 }
             }
         }
-
         return ids;
+    }
+
+    // Chứa thông tin cần thiết để xác thực tài khoản.
+    public static class LoginInfo {
+        private final String id;
+        private final String username;
+        private final String email;
+        private final String password;
+        private final String role;
+        private final boolean active;
+
+        public LoginInfo(String id, String username, String email, String password, String role, boolean active) {
+            this.id = id;
+            this.username = username;
+            this.email = email;
+            this.password = password;
+            this.role = role;
+            this.active = active;
+        }
+
+        public String getId() {
+            return id;
+        }
+
+        public String getUsername() {
+            return username;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public String getPassword() {
+            return password;
+        }
+
+        public String getRole() {
+            return role;
+        }
+
+        public boolean isActive() {
+            return active;
+        }
     }
 }
