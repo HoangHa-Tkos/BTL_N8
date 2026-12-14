@@ -1,4 +1,4 @@
-package com.N8;
+package com.N8.client;
 
 public class Launcher {
     public static void main(String[] args) {

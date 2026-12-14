@@ -5,6 +5,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -12,10 +13,15 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 
+import java.io.InputStream;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -28,19 +34,25 @@ public class HomeController implements Initializable {
     @FXML private ComboBox<String> categoryFilterBox;
     @FXML private FlowPane auctionGrid;
 
-    private String currentUser = "Bidder";
-
-    private record MockItem(String name, String category, String price, String detail) {}
+    private record MockItem(String name, String category, String price, String detail, String localImg, String fallbackUrl) {}
 
     private final List<MockItem> items = List.of(
         new MockItem("Đồng hồ Hublot Classic Fusion", "Electronics", "2.450.000.000 đ",
-            "Phiên bản giới hạn vỏ Titanium đánh bóng, mặt số đen chải tia, bộ máy tự động HUB1110."),
+            "Phiên bản giới hạn vỏ Titanium đánh bóng, mặt số đen chải tia, bộ máy tự động HUB1110.",
+            "/com/N8/images/hublot.jpg",
+            "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=600"),
         new MockItem("Porsche 911 GT3 RS", "Vehicle", "14.800.000.000 đ",
-            "Động cơ Boxer 4.0L hút khí tự nhiên, gói nâng cấp Weissach Package chính hãng."),
+            "Động cơ Boxer 4.0L hút khí tự nhiên, gói nâng cấp Weissach Package chính hãng.",
+            "/com/N8/images/porsche911.jpg",
+            "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600"),
         new MockItem("Tranh sơn dầu Phố Cổ Hà Nội", "Art", "850.000.000 đ",
-            "Tác phẩm độc bản sáng tác năm 1998, có giấy chứng nhận giám định mỹ thuật."),
+            "Tác phẩm độc bản sáng tác năm 1998, có giấy chứng nhận giám định mỹ thuật.",
+            "/com/N8/images/painting.jpg",
+            "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=600"),
         new MockItem("Patek Philippe Nautilus 5711", "Electronics", "3.900.000.000 đ",
-            "Vỏ thép không gỉ nguyên khối, mặt số xanh đặc trưng, đầy đủ hộp sổ thẻ.")
+            "Vỏ thép không gỉ nguyên khối, mặt số xanh đặc trưng, đầy đủ hộp sổ thẻ.",
+            "/com/N8/images/patek.jpg",
+            "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=600")
     );
 
     @Override
@@ -51,10 +63,14 @@ public class HomeController implements Initializable {
         renderCards(items);
     }
 
-    public void setCurrentUser(String username) {
-        this.currentUser = username;
-        String role = username.equalsIgnoreCase("admin") ? "Admin" : "Bidder";
-        userNameLabel.setText(username + " (" + role + ")");
+    public static Image loadProductImage(String localPath, String fallbackUrl) {
+        try {
+            InputStream is = HomeController.class.getResourceAsStream(localPath);
+            if (is != null) {
+                return new Image(is);
+            }
+        } catch (Exception ignored) {}
+        return new Image(fallbackUrl, true);
     }
 
     private void renderCards(List<MockItem> list) {
@@ -64,8 +80,22 @@ public class HomeController implements Initializable {
             card.setPrefWidth(270);
             card.getStyleClass().add("product-card");
 
+            // Khung ảnh sản phẩm bo góc
+            ImageView imageView = new ImageView(loadProductImage(item.localImg(), item.fallbackUrl()));
+            imageView.setFitWidth(240);
+            imageView.setFitHeight(140);
+            imageView.setPreserveRatio(false);
+            Rectangle clip = new Rectangle(240, 140);
+            clip.setArcWidth(12);
+            clip.setArcHeight(12);
+            imageView.setClip(clip);
+
+            StackPane imgBox = new StackPane(imageView);
+            imgBox.setAlignment(Pos.CENTER);
+            imgBox.setStyle("-fx-background-color: #090B10; -fx-background-radius: 8;");
+
             Label catLbl = new Label(item.category().toUpperCase());
-            catLbl.setStyle("-fx-text-fill: #8E939E; -fx-font-size: 11px; -fx-font-weight: bold;");
+            catLbl.setStyle("-fx-text-fill: #60A5FA; -fx-font-size: 11px; -fx-font-weight: bold;");
 
             Label nameLbl = new Label(item.name());
             nameLbl.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 15px; -fx-font-weight: bold;");
@@ -76,22 +106,17 @@ public class HomeController implements Initializable {
 
             Button bidBtn = new Button("ĐẤU GIÁ NGAY");
             bidBtn.setMaxWidth(Double.MAX_VALUE);
-            bidBtn.getStyleClass().add("gold-button");
+            bidBtn.getStyleClass().add("primary-button");
             bidBtn.setOnAction(e -> openAuctionRoom(e, item));
 
-            card.getChildren().addAll(catLbl, nameLbl, priceLbl, bidBtn);
+            card.getChildren().addAll(imgBox, catLbl, nameLbl, priceLbl, bidBtn);
             auctionGrid.getChildren().add(card);
         }
     }
 
     @FXML
     public void openFeaturedAuction(ActionEvent event) {
-        openAuctionRoom(event, new MockItem(
-            "Porsche 911 GT3 RS - Phiên bản giới hạn",
-            "Vehicle",
-            "2.450.000.000 đ",
-            "Siêu xe thể thao hiệu suất cao, odo 1.200 km, bảo dưỡng chính hãng đầy đủ."
-        ));
+        openAuctionRoom(event, items.get(1));
     }
 
     private void openAuctionRoom(ActionEvent event, MockItem item) {
@@ -101,11 +126,11 @@ public class HomeController implements Initializable {
 
             AuctionRoomController roomController = loader.getController();
             long numericPrice = Long.parseLong(item.price().replaceAll("[^0-9]", ""));
-            roomController.setItemData(item.name(), item.category(), item.detail(), numericPrice);
+            roomController.setItemData(item.name(), item.category(), item.detail(), numericPrice, item.localImg(), item.fallbackUrl());
 
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             stage.setScene(new Scene(roomRoot));
-            stage.setTitle("8BID PRESTIGE - Phòng Đấu Giá Trực Tuyến");
+            stage.setTitle("8BID - Phòng Đấu Giá Trực Tuyến");
             stage.centerOnScreen();
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -115,9 +140,7 @@ public class HomeController implements Initializable {
     @FXML
     public void handleSearch() {
         String kw = searchField.getText().trim().toLowerCase();
-        renderCards(items.stream()
-            .filter(i -> i.name().toLowerCase().contains(kw))
-            .toList());
+        renderCards(items.stream().filter(i -> i.name().toLowerCase().contains(kw)).toList());
     }
 
     @FXML
@@ -126,9 +149,7 @@ public class HomeController implements Initializable {
         if (selected == null || selected.equals("Tất cả danh mục")) {
             renderCards(items);
         } else {
-            renderCards(items.stream()
-                .filter(i -> i.category().equalsIgnoreCase(selected))
-                .toList());
+            renderCards(items.stream().filter(i -> i.category().equalsIgnoreCase(selected)).toList());
         }
     }
 

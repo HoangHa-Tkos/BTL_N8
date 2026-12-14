@@ -39,7 +39,7 @@
                </VBox.margin>
             </Separator>
             <Label style="-fx-text-fill: #8E939E; -fx-font-size: 11px; -fx-font-weight: bold;" text="BỘ LỌC DANH MỤC" />
-            <ComboBox fx:id="categoryFilterBox" maxWidth="1.7976931348623157E308" onAction="#handleFilter" promptText="Tất cả danh mục" styleClass="dark-input" />
+            <ComboBox fx:id="categoryFilterBox" maxWidth="1.7976931348623157E308" onAction="#handleFilter" promptText="Tất cả danh mục" styleClass="input" />
             <Region VBox.vgrow="ALWAYS" />
             <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleLogout" style="-fx-background-color: rgba(255,107,107,0.15); -fx-text-fill: #FF6B6B; -fx-background-radius: 10; -fx-padding: 10; -fx-cursor: hand;" text="Đăng xuất" />
          </children>
@@ -51,7 +51,7 @@
             <Insets left="28.0" right="28.0" />
          </padding>
          <children>
-            <TextField fx:id="searchField" onKeyReleased="#handleSearch" prefWidth="360.0" promptText="Tìm kiếm tên đồng hồ, siêu xe, tranh quý..." styleClass="dark-input" />
+            <TextField fx:id="searchField" onKeyReleased="#handleSearch" prefWidth="360.0" promptText="Tìm kiếm tên đồng hồ, siêu xe, tranh quý..." styleClass="input" />
             <Region HBox.hgrow="ALWAYS" />
             <VBox alignment="CENTER_RIGHT">
                <children>
@@ -59,7 +59,7 @@
                   <Label fx:id="balanceLabel" styleClass="price-text" text="5.000.000.000 đ" />
                </children>
             </VBox>
-            <Label fx:id="userNameLabel" style="-fx-background-color: rgba(232,195,130,0.15); -fx-text-fill: #F3D193; -fx-padding: 8 14; -fx-background-radius: 20; -fx-font-weight: bold;" text="Khánh (Bidder)" />
+            <Label fx:id="userNameLabel" style="-fx-background-color: #11151F; -fx-text-fill: #60A5FA; -fx-border-color: #2563EB; -fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 6 16; -fx-font-weight: bold;" text="Bidder" />
          </children>
       </HBox>
    </top>
@@ -71,21 +71,21 @@
                   <Insets bottom="28.0" left="28.0" right="28.0" top="24.0" />
                </padding>
                <children>
-                  <HBox alignment="CENTER_LEFT" spacing="20.0" styleClass="featured-banner">
+                  <HBox alignment="CENTER_LEFT" spacing="20.0" style="-fx-background-color: #11151F; -fx-background-radius: 14; -fx-border-color: #2563EB; -fx-border-width: 1.5; -fx-border-radius: 14;">
                      <padding>
-                        <Insets bottom="24.0" left="28.0" right="28.0" top="24.0" />
+                         <Insets bottom="24.0" left="28.0" right="28.0" top="24.0" />
                      </padding>
                      <children>
-                        <VBox spacing="8.0" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label style="-fx-text-fill: #E8C382; -fx-font-size: 22px; -fx-font-weight: bold;" text="ĐẤU GIÁ NỔI BẬT HÔM NAY" />
-                              <Label fx:id="featuredTitleLabel" style="-fx-text-fill: #FFFFFF; -fx-font-size: 15px;" text="Porsche 911 GT3 RS - Phiên bản giới hạn" />
-                              <Label fx:id="featuredPriceLabel" styleClass="price-text" text="Giá hiện tại: 2.450.000.000 đ" />
-                           </children>
-                        </VBox>
-                        <Button mnemonicParsing="false" onAction="#openFeaturedAuction" styleClass="gold-button" text="ĐẤU GIÁ NGAY" />
+                       <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+                        <children>
+                         <Label style="-fx-text-fill: #3B82F6; -fx-font-size: 22px; -fx-font-weight: bold;" text="ĐẤU GIÁ NỔI BẬT HÔM NAY" />
+                         <Label fx:id="featuredTitleLabel" style="-fx-text-fill: #FFFFFF; -fx-font-size: 15px;" text="Porsche 911 GT3 RS - Phiên bản giới hạn" />
+                         <Label fx:id="featuredPriceLabel" styleClass="price-text" text="Giá hiện tại: 2.450.000.000 đ" />
                      </children>
-                  </HBox>
+                  </VBox>
+                  <Button mnemonicParsing="false" onAction="#openFeaturedAuction" styleClass="primary-button" text="ĐẤU GIÁ NGAY" />
+             </children>
+         </HBox>
                   <Label style="-fx-text-fill: #FFFFFF; -fx-font-size: 18px; -fx-font-weight: bold;" text="Sản phẩm đang mở đấu giá" />
                   <FlowPane fx:id="auctionGrid" hgap="20.0" vgap="20.0" />
                </children>

@@ -1,4 +1,4 @@
-package com.N8;
+package com.N8.client;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;

@@ -10,6 +10,7 @@
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -23,10 +24,10 @@
             <Insets left="28.0" right="28.0" />
          </padding>
          <children>
-            <Button mnemonicParsing="false" onAction="#handleBackToHome" styleClass="quick-bid-btn" text="← Quay lại Sàn đấu giá" />
-            <Label fx:id="roomHeaderLabel" style="-fx-text-fill: #F3D193; -fx-font-size: 16px; -fx-font-weight: bold;" text="PHÒNG ĐẤU GIÁ TRỰC TUYẾN #AUC-001" />
+            <Button mnemonicParsing="false" onAction="#handleBackToHome" styleClass="outline-button" text="← Quay lại Sàn đấu giá" />
+            <Label fx:id="roomHeaderLabel" style="-fx-text-fill: #3B82F6; -fx-font-size: 16px; -fx-font-weight: bold;" text="PHÒNG ĐẤU GIÁ TRỰC TUYẾN #AUC-001" />
             <Region HBox.hgrow="ALWAYS" />
-            <Label style="-fx-text-fill: #8E939E; -fx-font-size: 12px;" text="Số dư ví:" />
+            <Label style="-fx-text-fill: #9CA3AF; -fx-font-size: 12px;" text="Số dư ví:" />
             <Label fx:id="walletBalanceLabel" styleClass="price-text" text="5.000.000.000 đ" />
          </children>
       </HBox>
@@ -47,24 +48,24 @@
                      <children>
                         <HBox alignment="CENTER_LEFT" spacing="10.0">
                            <children>
-                              <Label fx:id="categoryBadgeLabel" style="-fx-background-color: rgba(232,195,130,0.18); -fx-text-fill: #F3D193; -fx-padding: 4 10; -fx-background-radius: 8; -fx-font-size: 11px; -fx-font-weight: bold;" text="ELECTRONICS" />
-                              <Label fx:id="sellerLabel" style="-fx-text-fill: #8E939E; -fx-font-size: 12px;" text="Người bán: Prestige Luxury Store" />
+                              <Label fx:id="categoryBadgeLabel" style="-fx-background-color: rgba(37, 99, 235, 0.18); -fx-text-fill: #60A5FA; -fx-padding: 4 10; -fx-background-radius: 8; -fx-font-size: 11px; -fx-font-weight: bold;" text="ELECTRONICS" />
+                              <Label fx:id="sellerLabel" style="-fx-text-fill: #9CA3AF; -fx-font-size: 12px;" text="Người bán: Prestige Luxury Store" />
                            </children>
                         </HBox>
 
-                        <StackPane prefHeight="170.0" style="-fx-background-color: rgba(18, 19, 24, 0.8); -fx-background-radius: 12; -fx-border-color: rgba(232,195,130,0.25); -fx-border-radius: 12;">
+                        <StackPane prefHeight="220.0" style="-fx-background-color: #090B10; -fx-background-radius: 10; -fx-border-color: #1F2937; -fx-border-radius: 10;">
                            <children>
-                              <Label fx:id="itemVisualLabel" style="-fx-text-fill: #E8C382; -fx-font-size: 24px; -fx-font-weight: bold;" text="HUBLOT CLASSIC FUSION TITANIUM" />
+                              <ImageView fx:id="itemImageView" fitHeight="210.0" fitWidth="460.0" pickOnBounds="true" preserveRatio="true" />
                            </children>
                         </StackPane>
 
                         <Label fx:id="itemNameLabel" style="-fx-text-fill: #FFFFFF; -fx-font-size: 22px; -fx-font-weight: bold;" text="Đồng hồ Hublot Classic Fusion" />
-                        <Label fx:id="itemDescLabel" style="-fx-text-fill: #B0B5C0; -fx-font-size: 13px;" text="Phiên bản giới hạn vỏ Titanium đánh bóng, mặt số đen chải tia, bộ máy tự động HUB1110 dự trữ năng lượng 42 giờ. Đầy đủ hộp sổ thẻ chứng nhận chính hãng." wrapText="true" />
+                        <Label fx:id="itemDescLabel" style="-fx-text-fill: #D1D5DB; -fx-font-size: 13px;" text="Phiên bản giới hạn vỏ Titanium đánh bóng, mặt số đen chải tia, bộ máy tự động HUB1110 dự trữ năng lượng 42 giờ. Đầy đủ hộp sổ thẻ chứng nhận chính hãng." wrapText="true" />
                         <Separator opacity="0.2" />
                         <HBox spacing="24.0">
                            <children>
-                              <Label style="-fx-text-fill: #9BA0AA; -fx-font-size: 12px;" text="Tình trạng: Mới 99% (Fullbox)" />
-                              <Label style="-fx-text-fill: #9BA0AA; -fx-font-size: 12px;" text="Bước giá tối thiểu: 50.000.000 đ" />
+                              <Label style="-fx-text-fill: #9CA3AF; -fx-font-size: 12px;" text="Tình trạng: Mới 99% (Fullbox)" />
+                              <Label style="-fx-text-fill: #9CA3AF; -fx-font-size: 12px;" text="Bước giá tối thiểu: 50.000.000 đ" />
                            </children>
                         </HBox>
                      </children>
@@ -83,7 +84,7 @@
                         <VBox alignment="CENTER" spacing="2.0">
                            <children>
                               <Label fx:id="countdownLabel" styleClass="timer-text" text="00:03:00" />
-                              <Label style="-fx-text-fill: #8E939E; -fx-font-size: 11px;" text="Anti-sniping: Tự động cộng +30s nếu có lượt đặt giá ở 15s cuối" />
+                              <Label style="-fx-text-fill: #9CA3AF; -fx-font-size: 11px;" text="Anti-sniping: Tự động cộng +30s nếu có lượt đặt giá ở 15s cuối" />
                            </children>
                         </VBox>
 
@@ -91,27 +92,27 @@
 
                         <VBox spacing="4.0">
                            <children>
-                              <Label style="-fx-text-fill: #9BA0AA; -fx-font-size: 12px;" text="GIÁ CAO NHẤT HIỆN TẠI" />
-                              <Label fx:id="currentPriceLabel" style="-fx-text-fill: #F3D193; -fx-font-size: 28px; -fx-font-weight: bold;" text="2.450.000.000 đ" />
+                              <Label style="-fx-text-fill: #9CA3AF; -fx-font-size: 12px;" text="GIÁ CAO NHẤT HIỆN TẠI" />
+                              <Label fx:id="currentPriceLabel" style="-fx-text-fill: #60A5FA; -fx-font-size: 28px; -fx-font-weight: bold;" text="2.450.000.000 đ" />
                               <Label fx:id="highestBidderLabel" style="-fx-text-fill: #4ADE80; -fx-font-size: 12px;" text="Người dẫn đầu: MinhAnh_HN" />
                            </children>
                         </VBox>
 
                         <HBox spacing="10.0">
                            <children>
-                              <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleQuickBid50M" styleClass="quick-bid-btn" text="+50M" HBox.hgrow="ALWAYS" />
-                              <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleQuickBid100M" styleClass="quick-bid-btn" text="+100M" HBox.hgrow="ALWAYS" />
-                              <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleQuickBid500M" styleClass="quick-bid-btn" text="+500M" HBox.hgrow="ALWAYS" />
+                              <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleQuickBid50M" styleClass="outline-button" text="+50M" HBox.hgrow="ALWAYS" />
+                              <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleQuickBid100M" styleClass="outline-button" text="+100M" HBox.hgrow="ALWAYS" />
+                              <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleQuickBid500M" styleClass="outline-button" text="+500M" HBox.hgrow="ALWAYS" />
                            </children>
                         </HBox>
 
-                        <TextField fx:id="bidAmountField" promptText="Nhập mức giá muốn đặt (VNĐ)..." styleClass="dark-input" />
-                        <Button fx:id="placeBidBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handlePlaceBid" styleClass="gold-button" text="ĐẶT GIÁ NGAY" />
+                        <TextField fx:id="bidAmountField" promptText="Nhập mức giá muốn đặt (VNĐ)..." styleClass="input" />
+                        <Button fx:id="placeBidBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handlePlaceBid" styleClass="primary-button" text="ĐẶT GIÁ NGAY" />
 
                         <HBox alignment="CENTER_LEFT" spacing="10.0">
                            <children>
-                              <CheckBox fx:id="autoBidCheck" mnemonicParsing="false" style="-fx-text-fill: #E8C382; -fx-font-size: 12px;" text="Bật Auto-Bidding (Trần tối đa):" />
-                              <TextField fx:id="maxAutoBidField" prefWidth="170.0" promptText="VD: 3000000000" styleClass="dark-input" />
+                              <CheckBox fx:id="autoBidCheck" mnemonicParsing="false" style="-fx-text-fill: #60A5FA; -fx-font-size: 12px;" text="Bật Auto-Bidding (Trần tối đa):" />
+                              <TextField fx:id="maxAutoBidField" prefWidth="170.0" promptText="VD: 3000000000" styleClass="input" />
                            </children>
                         </HBox>
                         <Label fx:id="bidFeedbackLabel" style="-fx-text-fill: #FF6B6B; -fx-font-size: 12px;" text="" />
@@ -127,7 +128,7 @@
                         <Insets bottom="12.0" left="16.0" right="16.0" top="14.0" />
                      </padding>
                      <children>
-                        <Label style="-fx-text-fill: #F3D193; -fx-font-size: 13px; -fx-font-weight: bold;" text="BIỂU ĐỒ BIẾN ĐỘNG GIÁ (REALTIME)" />
+                        <Label style="-fx-text-fill: #3B82F6; -fx-font-size: 13px; -fx-font-weight: bold;" text="BIỂU ĐỒ BIẾN ĐỘNG GIÁ (REALTIME)" />
                         <LineChart fx:id="priceChart" animated="false" createSymbols="true" legendVisible="false" VBox.vgrow="ALWAYS">
                            <xAxis>
                               <CategoryAxis label="Thời điểm" side="BOTTOM" />
@@ -144,8 +145,8 @@
                         <Insets bottom="14.0" left="18.0" right="18.0" top="14.0" />
                      </padding>
                      <children>
-                        <Label style="-fx-text-fill: #F3D193; -fx-font-size: 13px; -fx-font-weight: bold;" text="LỊCH SỬ ĐẶT GIÁ MỚI NHẤT" />
-                        <ListView fx:id="bidHistoryList" style="-fx-background-color: rgba(18, 19, 24, 0.65); -fx-control-inner-background: rgba(18, 19, 24, 0.65); -fx-background-radius: 10;" VBox.vgrow="ALWAYS" />
+                        <Label style="-fx-text-fill: #3B82F6; -fx-font-size: 13px; -fx-font-weight: bold;" text="LỊCH SỬ ĐẶT GIÁ MỚI NHẤT" />
+                        <ListView fx:id="bidHistoryList" style="-fx-background-color: #090B10; -fx-control-inner-background: #090B10; -fx-background-radius: 10; -fx-border-color: #1F2937; -fx-border-radius: 10;" VBox.vgrow="ALWAYS" />
                      </children>
                   </VBox>
                </children>

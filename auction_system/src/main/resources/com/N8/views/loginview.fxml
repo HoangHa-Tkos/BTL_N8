@@ -33,9 +33,9 @@
                   <Button fx:id="registerTabBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#switchToRegister" styleClass="tab-btn-inactive" text="Đăng ký" HBox.hgrow="ALWAYS" />
                </children>
             </HBox>
-            <TextField fx:id="usernameField" promptText="Tên đăng nhập" styleClass="dark-input" />
-            <PasswordField fx:id="passwordField" promptText="Mật khẩu" styleClass="dark-input" />
-            <PasswordField fx:id="confirmPasswordField" managed="false" promptText="Nhập lại mật khẩu" styleClass="dark-input" visible="false" />
+            <TextField fx:id="usernameField" promptText="Tên đăng nhập" styleClass="input" />
+            <PasswordField fx:id="passwordField" promptText="Mật khẩu" styleClass="input" />
+            <PasswordField fx:id="confirmPasswordField" managed="false" promptText="Nhập lại mật khẩu" styleClass="input" visible="false" />
             <HBox fx:id="loginOptionsBox" alignment="CENTER_LEFT">
                <children>
                   <CheckBox fx:id="rememberCheck" mnemonicParsing="false" style="-fx-text-fill: #B0B5C0; -fx-font-size: 12px;" text="Ghi nhớ đăng nhập" />
@@ -43,7 +43,7 @@
                   <Label style="-fx-text-fill: #E8C382; -fx-font-size: 12px; -fx-cursor: hand;" text="Quên mật khẩu?" />
                </children>
             </HBox>
-            <Button fx:id="submitBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleLogin" styleClass="gold-button" text="ĐĂNG NHẬP" />
+            <Button fx:id="submitBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleLogin" styleClass="primary-button" text="ĐĂNG NHẬP" />
             <Label fx:id="errorLabel" style="-fx-text-fill: #FF6B6B; -fx-font-size: 12px;" text="" />
          </children>
       </VBox>

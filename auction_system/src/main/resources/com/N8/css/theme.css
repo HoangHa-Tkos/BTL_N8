@@ -1,39 +1,43 @@
-/* Đăng nhập */ 
 .root-dark {
-    -fx-background-color: radial-gradient(center 50% 45%, radius 65%, #3a3125 0%, #16171b 55%, #0e0f12 100%);
-    -fx-font-family: "Segoe UI", Arial, sans-serif;
+    -fx-background-color: #090B10;
+    -fx-font-family: "Segoe UI", "Roboto", sans-serif;
 }
 
 .glass-card {
-    -fx-background-color: rgba(36, 38, 44, 0.78);
-    -fx-background-radius: 18;
-    -fx-border-color: rgba(230, 190, 125, 0.55);
-    -fx-border-width: 1.2;
-    -fx-border-radius: 18;
-    -fx-effect: dropshadow(gaussian, rgba(226, 184, 114, 0.22), 35, 0.15, 0, 0);
+    -fx-background-color: #11151F;
+    -fx-background-radius: 14;
+    -fx-border-color: #1F2937;
+    -fx-border-width: 1;
+    -fx-border-radius: 14;
 }
 
 .brand-title {
-    -fx-text-fill: #E8C382;
-    -fx-font-size: 28px;
+    -fx-font-size: 32px;
     -fx-font-weight: bold;
+    -fx-text-fill: #3B82F6;
+    -fx-letter-spacing: 2px;
 }
 
 .brand-subtitle {
-    -fx-text-fill: #B89B6A;
     -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #9CA3AF;
+    -fx-letter-spacing: 4px;
 }
 
+/* Tab Đăng nhập / Đăng ký */
 .tab-container {
-    -fx-background-color: rgba(20, 21, 25, 0.75);
-    -fx-background-radius: 20;
+    -fx-background-color: #090B10;
+    -fx-background-radius: 18;
     -fx-padding: 4;
+    -fx-border-color: #1F2937;
+    -fx-border-radius: 18;
 }
 
 .tab-btn-active {
-    -fx-background-color: rgba(232, 195, 130, 0.22);
-    -fx-text-fill: #F3D193;
-    -fx-background-radius: 16;
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-radius: 14;
     -fx-padding: 8 16 8 16;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
@@ -42,170 +46,160 @@
 
 .tab-btn-inactive {
     -fx-background-color: transparent;
-    -fx-text-fill: #9BA0AA;
-    -fx-background-radius: 16;
+    -fx-text-fill: #9CA3AF;
+    -fx-background-radius: 14;
     -fx-padding: 8 16 8 16;
     -fx-font-size: 13px;
     -fx-cursor: hand;
 }
 
-.dark-input {
-    -fx-background-color: rgba(48, 50, 58, 0.7);
-    -fx-text-fill: #FFFFFF;
-    -fx-prompt-text-fill: #8E939E;
-    -fx-background-radius: 10;
-    -fx-border-color: rgba(230, 190, 125, 0.4);
-    -fx-border-radius: 10;
+.tab-btn-inactive:hover {
+    -fx-text-fill: #F3F4F6;
+}
+
+/* Ô nhập liệu */
+.input {
+    -fx-background-color: #090B10;
+    -fx-text-fill: #F9FAFB;
+    -fx-prompt-text-fill: #6B7280;
+    -fx-background-radius: 8;
+    -fx-border-color: #1F2937;
+    -fx-border-radius: 8;
     -fx-padding: 10 14 10 14;
     -fx-font-size: 13px;
 }
 
-.dark-input:focused {
-    -fx-border-color: #F3D193;
-    -fx-background-color: rgba(58, 60, 70, 0.85);
+.input:focused {
+    -fx-border-color: #3B82F6;
 }
 
-.gold-button {
-    -fx-background-color: linear-gradient(to right, #F2D091, #D49E4E);
-    -fx-text-fill: #141518;
+.primary-button {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
     -fx-font-weight: bold;
-    -fx-font-size: 14px;
-    -fx-background-radius: 10;
-    -fx-padding: 11 20 11 20;
+    -fx-font-size: 13px;
+    -fx-background-radius: 8;
+    -fx-padding: 10 18 10 18;
     -fx-cursor: hand;
 }
 
-.gold-button:hover {
-    -fx-background-color: linear-gradient(to right, #F9DC9F, #E0AB5B);
+.primary-button:hover {
+    -fx-background-color: #1D4ED8;
 }
 
-.gold-link {
-    -fx-text-fill: #D8B273;
-    -fx-font-size: 12px;
+.primary-button:pressed {
+    -fx-background-color: #1E40AF;
+}
+
+/* Bước giá nhanh */
+.outline-button {
+    -fx-background-color: #11151F;
+    -fx-text-fill: #60A5FA;
+    -fx-border-color: #2563EB;
+    -fx-border-width: 1;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 8 14 8 14;
+    -fx-font-weight: bold;
     -fx-cursor: hand;
 }
 
-/* Trang chủ */
+.outline-button:hover {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Sidebar */
 .sidebar {
-    -fx-background-color: rgba(22, 23, 28, 0.92);
-    -fx-border-color: rgba(230, 190, 125, 0.2);
+    -fx-background-color: #0D1017;
+    -fx-border-color: #1F2937;
     -fx-border-width: 0 1 0 0;
 }
 
 .nav-btn {
     -fx-background-color: transparent;
-    -fx-text-fill: #9BA0AA;
+    -fx-text-fill: #9CA3AF;
+    -fx-font-size: 13px;
     -fx-alignment: CENTER_LEFT;
     -fx-padding: 11 16 11 16;
-    -fx-background-radius: 10;
-    -fx-font-size: 13px;
+    -fx-background-radius: 8;
     -fx-cursor: hand;
 }
 
 .nav-btn:hover {
-    -fx-background-color: rgba(232, 195, 130, 0.1);
-    -fx-text-fill: #F3D193;
+    -fx-background-color: #1F2937;
+    -fx-text-fill: #FFFFFF;
 }
 
 .nav-btn-active {
-    -fx-background-color: linear-gradient(to right, rgba(232, 195, 130, 0.25), rgba(232, 195, 130, 0.05));
-    -fx-text-fill: #F3D193;
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
     -fx-font-weight: bold;
-    -fx-border-color: #E8C382;
-    -fx-border-width: 0 0 0 3;
-    -fx-background-radius: 0 10 10 0;
+    -fx-font-size: 13px;
     -fx-alignment: CENTER_LEFT;
     -fx-padding: 11 16 11 16;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
 }
 
-.topbar {
-    -fx-background-color: rgba(22, 23, 28, 0.85);
-    -fx-border-color: rgba(230, 190, 125, 0.2);
-    -fx-border-width: 0 0 1 0;
-}
-
-.featured-banner {
-    -fx-background-color: linear-gradient(to right, rgba(48, 42, 33, 0.9), rgba(28, 30, 36, 0.85));
-    -fx-background-radius: 16;
-    -fx-border-color: rgba(230, 190, 125, 0.45);
-    -fx-border-radius: 16;
-}
-
+/* Thẻ sản phẩm đấu giá */
 .product-card {
-    -fx-background-color: rgba(34, 36, 42, 0.85);
-    -fx-background-radius: 14;
-    -fx-border-color: rgba(230, 190, 125, 0.35);
-    -fx-border-radius: 14;
+    -fx-background-color: #11151F;
+    -fx-background-radius: 12;
+    -fx-border-color: #1F2937;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
     -fx-padding: 14;
 }
 
 .product-card:hover {
-    -fx-border-color: #F3D193;
-    -fx-effect: dropshadow(gaussian, rgba(232, 195, 130, 0.25), 18, 0.1, 0, 0);
+    -fx-border-color: #3B82F6;
 }
 
 .price-text {
-    -fx-text-fill: #F3D193;
-    -fx-font-size: 16px;
+    -fx-text-fill: #60A5FA;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
 
-.scroll-pane-dark, .scroll-pane-dark > .viewport {
-    -fx-background-color: transparent;
-}
-
-/* Phòng đấu giá */
-.status-badge-live {
-    -fx-background-color: rgba(255, 77, 77, 0.18);
-    -fx-text-fill: #FF5E5E;
-    -fx-border-color: rgba(255, 77, 77, 0.5);
-    -fx-border-radius: 12;
-    -fx-background-radius: 12;
-    -fx-padding: 4 12;
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
-}
-
-.timer-text {
-    -fx-text-fill: #FF5E5E;
-    -fx-font-size: 38px;
-    -fx-font-weight: bold;
-    -fx-effect: dropshadow(gaussian, rgba(255, 94, 94, 0.35), 16, 0.15, 0, 0);
-}
-
-.quick-bid-btn {
-    -fx-background-color: rgba(232, 195, 130, 0.12);
-    -fx-text-fill: #F3D193;
-    -fx-border-color: rgba(232, 195, 130, 0.45);
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-    -fx-padding: 8 14;
-    -fx-font-weight: bold;
-    -fx-cursor: hand;
-}
-
-.quick-bid-btn:hover {
-    -fx-background-color: rgba(232, 195, 130, 0.28);
-    -fx-border-color: #F3D193;
-}
-
+/* Biểu đồ biến động giá */
 .chart-plot-background {
-    -fx-background-color: rgba(18, 19, 24, 0.65);
+    -fx-background-color: #090B10;
 }
 
 .chart-series-line {
-    -fx-stroke: #F2D091;
+    -fx-stroke: #3B82F6;
     -fx-stroke-width: 2.5px;
 }
 
 .chart-line-symbol {
-    -fx-background-color: #F2D091, #18191E;
+    -fx-background-color: #60A5FA, #090B10;
     -fx-background-insets: 0, 2;
     -fx-background-radius: 5px;
-    -fx-padding: 4px;
+    -fx-padding: 5px;
+}
+
+.chart-vertical-grid-lines,
+.chart-horizontal-grid-lines {
+    -fx-stroke: #1F2937;
 }
 
 .axis {
-    -fx-tick-label-fill: #9BA0AA;
+    -fx-tick-label-fill: #9CA3AF;
 }
 
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: #090B10;
+}
+
+.scroll-bar:vertical .thumb,
+.scroll-bar:horizontal .thumb {
+    -fx-background-color: #1F2937;
+    -fx-background-radius: 4;
+}

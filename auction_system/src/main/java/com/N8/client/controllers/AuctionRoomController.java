@@ -1,5 +1,6 @@
 package com.N8.client.controllers;
 
+import javafx.scene.image.ImageView;
 import com.N8.client.UserSession;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -28,7 +29,8 @@ public class AuctionRoomController implements Initializable {
     @FXML private Label roomHeaderLabel;
     @FXML private Label walletBalanceLabel;
     @FXML private Label categoryBadgeLabel;
-    @FXML private Label itemVisualLabel;
+    @FXML private Label sellerLabel;
+    @FXML private ImageView itemImageView;
     @FXML private Label itemNameLabel;
     @FXML private Label itemDescLabel;
     @FXML private Label statusBadgeLabel;
@@ -67,13 +69,15 @@ public class AuctionRoomController implements Initializable {
         startCountdown();
     }
 
-    public void setItemData(String name, String category, String detail, long initialPrice) {
+    public void setItemData(String name, String category, String detail, long initialPrice, String localImg, String fallbackUrl) {
         itemNameLabel.setText(name);
         categoryBadgeLabel.setText(category.toUpperCase());
         itemDescLabel.setText(detail);
-        itemVisualLabel.setText(name.toUpperCase());
         this.currentPrice = initialPrice;
         updatePriceDisplay();
+        if (itemImageView != null) {
+            itemImageView.setImage(HomeController.loadProductImage(localImg, fallbackUrl));
+        }
     }
 
     private void startCountdown() {

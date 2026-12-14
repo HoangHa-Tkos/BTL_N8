@@ -114,9 +114,6 @@ public class LoginController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/N8/views/homeview.fxml"));
             Parent homeRoot = loader.load();
 
-            HomeController homeController = loader.getController();
-            homeController.setCurrentUser(username);
-
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             stage.setScene(new Scene(homeRoot));
             stage.setTitle("8BID PRESTIGE - Sàn Đấu Giá Trực Tuyến");
