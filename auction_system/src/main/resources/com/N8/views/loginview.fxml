@@ -11,9 +11,9 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<StackPane prefHeight="700.0" prefWidth="1100.0" styleClass="root-dark" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<StackPane fx:controller="com.N8.client.controllers.LoginController" prefHeight="700.0" prefWidth="1100.0" styleClass="root-dark" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
    <children>
-      <VBox alignment="TOP_CENTER" maxHeight="470.0" maxWidth="380.0" spacing="16.0" styleClass="glass-card">
+      <VBox alignment="CENTER" maxHeight="470.0" maxWidth="380.0" spacing="16.0" styleClass="glass-card">
          <padding>
             <Insets bottom="32.0" left="32.0" right="32.0" top="32.0" />
          </padding>
@@ -23,6 +23,9 @@
                   <Label styleClass="brand-title" text="8BID" />
                   <Label styleClass="brand-subtitle" text="PRESTIGE" />
                </children>
+               <VBox.margin>
+                  <Insets bottom="8.0" />
+               </VBox.margin>
             </VBox>
             <HBox alignment="CENTER" spacing="6.0" styleClass="tab-container">
                <children>
@@ -34,9 +37,9 @@
             <PasswordField fx:id="passwordField" promptText="Mật khẩu" styleClass="dark-input" />
             <HBox alignment="CENTER_LEFT">
                <children>
-                  <CheckBox fx:id="rememberCheck" mnemonicParsing="false" style="-fx-text-fill: #B0B5C0;" text="Ghi nhớ đăng nhập" />
+                  <CheckBox fx:id="rememberCheck" mnemonicParsing="false" style="-fx-text-fill: #B0B5C0; -fx-font-size: 12px;" text="Ghi nhớ đăng nhập" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <Label styleClass="gold-link" text="Quên mật khẩu?" />
+                  <Label style="-fx-text-fill: #E8C382; -fx-font-size: 12px; -fx-cursor: hand;" text="Quên mật khẩu?" />
                </children>
             </HBox>
             <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleLogin" styleClass="gold-button" text="ĐĂNG NHẬP" />

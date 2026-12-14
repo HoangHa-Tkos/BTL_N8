@@ -149,3 +149,58 @@
 .scroll-pane-dark, .scroll-pane-dark > .viewport {
     -fx-background-color: transparent;
 }
+
+/* Phòng đấu giá */
+.status-badge-live {
+    -fx-background-color: rgba(255, 77, 77, 0.18);
+    -fx-text-fill: #FF5E5E;
+    -fx-border-color: rgba(255, 77, 77, 0.5);
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 4 12;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.timer-text {
+    -fx-text-fill: #FF5E5E;
+    -fx-font-size: 38px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(255, 94, 94, 0.35), 16, 0.15, 0, 0);
+}
+
+.quick-bid-btn {
+    -fx-background-color: rgba(232, 195, 130, 0.12);
+    -fx-text-fill: #F3D193;
+    -fx-border-color: rgba(232, 195, 130, 0.45);
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 14;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.quick-bid-btn:hover {
+    -fx-background-color: rgba(232, 195, 130, 0.28);
+    -fx-border-color: #F3D193;
+}
+
+.chart-plot-background {
+    -fx-background-color: rgba(18, 19, 24, 0.65);
+}
+
+.chart-series-line {
+    -fx-stroke: #F2D091;
+    -fx-stroke-width: 2.5px;
+}
+
+.chart-line-symbol {
+    -fx-background-color: #F2D091, #18191E;
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 5px;
+    -fx-padding: 4px;
+}
+
+.axis {
+    -fx-tick-label-fill: #9BA0AA;
+}
