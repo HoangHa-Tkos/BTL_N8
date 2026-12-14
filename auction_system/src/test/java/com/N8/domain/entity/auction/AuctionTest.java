@@ -45,11 +45,17 @@ class AuctionTest {
     }
 
     // Helper 
-    // Tạo phiên đang RUNNING với giờ kết thúc tùy chọn
-    private Auction runningAuction(LocalDateTime end) {
-        Auction auction = new Auction(seller, item, INCREMENT, now.minusMinutes(5), end);
+    private Auction runningAuction(long increment, LocalDateTime end) {
+        Auction auction = new Auction(seller, item, increment, now.plusMinutes(1), now.plusHours(1));
+        setTime(auction, "startTime", now.minusMinutes(5));
+        setTime(auction, "endTime", end);
         auction.setAucionStatus(AuctionStatus.RUNNING);
         return auction;
+    }
+
+    // Tạo phiên đang RUNNING với giờ kết thúc tùy chọn
+    private Auction runningAuction(LocalDateTime end) {
+        return runningAuction(INCREMENT, end);
     }
 
     // Tạo phiên đang RUNNING, còn 1 giờ
@@ -57,11 +63,20 @@ class AuctionTest {
         return runningAuction(now.plusHours(1));
     }
 
+    // Ghi đè thời gian bên trong phiên bằng reflection
+    private void setTime(Auction auction, String fieldName, LocalDateTime value) {
+        try {
+            Field field = Auction.class.getDeclaredField(fieldName);
+            field.setAccessible(true);
+            field.set(auction, value);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
     // Giả lập phiên đã hết giờ mà không cần Thread.sleep
-    private void expire(Auction auction) throws ReflectiveOperationException {
-        Field endTime = Auction.class.getDeclaredField("endTime");
-        endTime.setAccessible(true);
-        endTime.set(auction, LocalDateTime.now().minusSeconds(1));
+    private void expire(Auction auction) {
+        setTime(auction, "endTime", LocalDateTime.now().minusSeconds(1));
     }
 
     // Kiểm tra hành động bị từ chối đúng loại lỗi và đúng message
@@ -94,7 +109,7 @@ class AuctionTest {
     // Test tạo phiên với seller null hoặc item null -> báo lỗi
     @Test
     void create_nullSellerOrItem_throws() {
-        String message = "Seller va Item khong đuoc null";
+        String message = "Seller va Item khong duoc null";
         assertRejected(message, () -> new Auction(null, item, INCREMENT, now, now.plusHours(1)));
         assertRejected(message, () -> new Auction(seller, null, INCREMENT, now, now.plusHours(1)));
     }
@@ -135,7 +150,7 @@ class AuctionTest {
     // Test đặt giá khi phiên còn OPEN (chưa RUNNING) -> từ chối, không lưu bid
     @Test
     void addBid_notRunning_throws() {
-        Auction auction = new Auction(seller, item, INCREMENT, now.minusMinutes(5), now.plusHours(1));
+        Auction auction = new Auction(seller, item, INCREMENT, now.plusMinutes(1), now.plusHours(1));
         Bid bid = new Bid(bidder1, START_PRICE);
 
         assertRejected(AuctionClosedException.class, "Phien dau gia khong o trang thai nhan gia", () -> auction.addBid(bid));
@@ -204,8 +219,7 @@ class AuctionTest {
     // Test tràn số: giá hiện tại + bước giá vượt Long.MAX_VALUE -> báo lỗi
     @Test
     void addBid_priceOverflow_throws() {
-        Auction auction = new Auction(seller, item, Long.MAX_VALUE, now.minusMinutes(5), now.plusHours(1));
-        auction.setAucionStatus(AuctionStatus.RUNNING);
+        Auction auction = runningAuction(Long.MAX_VALUE, now.plusHours(1));
         Bid bid = new Bid(bidder1, START_PRICE);
 
         assertRejected(InvalidBidException.class, "Gia hien tai da vuot qua gioi han co the tang", () -> auction.addBid(bid));
@@ -276,7 +290,7 @@ class AuctionTest {
     // Test phiên hết giờ, có người thắng -> FINISHED,
     // item chờ thanh toán, giá cuối = giá thắng
     @Test
-    void getStatus_expiredWithWinner_waitsForPayment() throws ReflectiveOperationException {
+    void getStatus_expiredWithWinner_waitsForPayment() {
         Auction auction = runningAuction();
         auction.addBid(new Bid(bidder1, START_PRICE));
         auction.addBid(new Bid(bidder2, START_PRICE + INCREMENT));
@@ -289,7 +303,7 @@ class AuctionTest {
 
     // Test biên: người thắng trả đúng giá khởi điểm -> vẫn FINISHED
     @Test
-    void getStatus_winnerAtStartingPrice_finishes() throws ReflectiveOperationException {
+    void getStatus_winnerAtStartingPrice_finishes() {
         Auction auction = runningAuction();
         auction.addBid(new Bid(bidder1, START_PRICE));
         expire(auction);
@@ -332,5 +346,20 @@ class AuctionTest {
         auction.addBid(new Bid(bidder1, START_PRICE));
 
         assertEquals(0, calls.get());
+    }
+        // Test giờ bắt đầu trong quá khứ -> từ chối
+    @Test
+    void create_startTimeInPast_throws() {
+        assertRejected("Thoi gian bat dau phai sau thoi gian hien tai",
+                () -> new Auction(seller, item, INCREMENT, now.minusMinutes(1), now.plusHours(1)));
+    }
+
+    // Test item đang ở phiên khác -> không mở thêm phiên
+    @Test
+    void create_itemNotAvailable_throws() {
+        runningAuction();
+
+        assertRejected("Item khong o trang thai AVAILABLE",
+                () -> new Auction(seller, item, INCREMENT, now.plusMinutes(1), now.plusHours(1)));
     }
 }

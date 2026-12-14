@@ -43,7 +43,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     // Cập nhật số dư tự động đặt giá
     public void setMaxBidLimit(long amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("Số dư tự động đặt giá không được nhỏ hơn 0.");
+            throw new IllegalArgumentException("So du tu dong dat gia khong duoc nho hon 0.");
         }
         this.maxBidLimit = amount;
     }
@@ -52,10 +52,10 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     @Override
     public synchronized void withdraw(long amount) {
         if (amount <= 0) {
-            throw new IllegalArgumentException("Số tiền rút phải lớn hơn 0.");
+            throw new IllegalArgumentException("So tien rut phai lon hon 0.");
         }
         if (getAvailableBalance() < amount) {
-            throw new InsufficientBalanceException("Số dư khả dụng không đủ.");
+            throw new InsufficientBalanceException("So du kha dung khong du.");
         }
         this.balance -= amount;
     }
@@ -64,7 +64,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     @Override
     public synchronized void deposit(long amount) {
         if (amount <= 0) {
-            throw new IllegalArgumentException("Số tiền nạp phải lớn hơn 0.");
+            throw new IllegalArgumentException("So tien nap phai lon hon 0.");
         }
         this.balance += amount;
     }
@@ -74,10 +74,10 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     @Override
     public synchronized void lockFunds(long amount) {
         if (amount <= 0) {
-            throw new IllegalArgumentException("Số tiền khóa phải lớn hơn 0.");
+            throw new IllegalArgumentException("So tien khoa phai lon hon 0.");
         }
         if (getAvailableBalance() < amount) {
-            throw new InsufficientBalanceException("Số dư khả dụng không đủ để khóa.");
+            throw new InsufficientBalanceException("So du kha dung khong du de khoa.");
         }
         this.lockBalance += amount;
     }
@@ -86,13 +86,13 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     @Override
     public synchronized void unlockFunds(long amount) {
         if (amount <= 0) {
-            throw new IllegalArgumentException("Số tiền cần mở khóa phải lớn hơn 0.");
+            throw new IllegalArgumentException("So tien can mo khoa phai lon hon 0.");
         }
         if (this.lockBalance <= 0){
-            throw new IllegalArgumentException("Không có số tiền nào đang bị tạm giữ");
+            throw new IllegalArgumentException("Khong co so tien nao dang bi tam giu");
         }
         if (this.lockBalance < amount) {
-            throw new IllegalStateException("Số tiền đang khóa không đủ để thực hiện mở khóa cho phiên này.");
+            throw new IllegalStateException("So tien dang khoa khong du de thuc hien mo khoa cho phien nay.");
         }
         this.lockBalance -= amount;
     }
@@ -107,11 +107,11 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
 
         if (finalPrice <= 0) {
             rejectPayment(auction);
-            throw new IllegalArgumentException("Số tiền thanh toán phải lớn hơn 0.");
+            throw new IllegalArgumentException("So tien thanh toan phai lon hon 0.");
         }
         if (this.getBalanceNeedForPayment(item) < finalPrice) {
             rejectPayment(auction);
-            throw new InsufficientBalanceException("Số dư khả dụng không đủ để thanh toán.");
+            throw new InsufficientBalanceException("So du kha dung khong du de thanh toan.");
         }
         this.unlockFunds(itemDeposit);
 
@@ -146,7 +146,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     @Override
     public void addBidderItem(Item item) {
         if (item == null) {
-            throw new IllegalArgumentException("Sản phẩm thêm vào danh sách sở hữu không được để trống.");
+            throw new IllegalArgumentException("San pham them vao danh sach so huu khong duoc de trong.");
         }
         this.itemsBidderHave.put(item.getId(), item);
     }
@@ -154,7 +154,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     @Override
     public void addPendingPaymentItem(Auction auction) {
         if (auction == null) {
-            throw new IllegalArgumentException("Aucion thêm vào danh sách sở hữu không được để trống.");
+            throw new IllegalArgumentException("Aucion them vao danh sach so huu khong duoc de trong.");
         }
         this.itemsPendingPayment.put(auction.getId(), auction);
     }
@@ -177,7 +177,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     }
     public long getBalanceNeedForPayment(Item item){
         if (item == null) {
-            throw new IllegalArgumentException("Item không tồn tại.");
+            throw new IllegalArgumentException("Item khong ton tai.");
         }
         return this.getAvailableBalance() + item.getItemDeposit();
     }

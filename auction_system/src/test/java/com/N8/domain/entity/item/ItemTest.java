@@ -62,7 +62,7 @@ class ItemTest {
     // Test tên null, rỗng, toàn khoảng trắng -> báo lỗi
     @Test
     void create_blankName_throws() {
-        String message = "Tên không được để trống";
+        String message = "Ten khong duoc de trong";
 
         assertRejected(message, null, 1000, 200);
         assertRejected(message, "", 1000, 200);
@@ -72,7 +72,7 @@ class ItemTest {
     // Test giá khởi điểm bằng 0 và âm -> báo lỗi
     @Test
     void create_nonPositiveStartingPrice_throws() {
-        String message = "Giá khởi điểm phải lớn hơn 0";
+        String message = "Gia khoi diem phai lon hon 0";
 
         assertRejected(message, "Item", 0, 0);
         assertRejected(message, "Item", -1, 0);
@@ -90,7 +90,7 @@ class ItemTest {
     // Test biên: tiền cọc hơn giá khởi điểm 1 đồng -> báo lỗi
     @Test
     void create_depositAboveStartingPrice_throws() {
-        assertRejected("tien coc khong duoc lon hon gia san pham", "Item", 1000, 1001);
+        assertRejected("Tien coc khong duoc lon hon gia san pham", "Item", 1000, 1001);
     }
 
     // Test tiền cọc âm -> báo lỗi

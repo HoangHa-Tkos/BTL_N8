@@ -77,7 +77,7 @@ class BidTest {
     // Test số tiền bằng 0, âm và Long.MIN_VALUE -> báo lỗi
     @Test
     void create_nonPositiveAmount_throws() {
-        String message = "Số tien dat gia phai lon hon 0";
+        String message = "So tien dat gia phai lon hon 0";
 
         assertRejected(InvalidBidException.class, message, bidder, 0);
         assertRejected(InvalidBidException.class, message, bidder, -1);

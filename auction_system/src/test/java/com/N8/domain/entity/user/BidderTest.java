@@ -50,7 +50,7 @@ class BidderTest {
         );
 
         LocalDateTime now = LocalDateTime.now();
-        auction = new Auction(seller, item, 50_000, now.minusMinutes(10), now.plusHours(1));
+        auction = new Auction(seller, item, 50_000, now.plusMinutes(1), now.plusHours(1));
     }
 
     // Kiểm tra trạng thái khởi tạo ban đầu của Bidder
@@ -119,7 +119,7 @@ class BidderTest {
                 InsufficientBalanceException.class,
                 () -> bidder.withdraw(400_000) // chỉ còn 300,000 khả dụng
         );
-        assertEquals("So du khong du.", stateEx.getMessage());
+        assertEquals("So du kha dung khong du.", stateEx.getMessage());
     }
 
     // Khóa tiền hợp lệ, khóa <= 0 (IllegalArgumentException) và khóa vượt số dư khả dụng (InsufficientBalanceException)
@@ -138,7 +138,7 @@ class BidderTest {
                 InsufficientBalanceException.class,
                 () -> bidder.lockFunds(400_000)
         );
-        assertEquals("So du khong du.", stateEx.getMessage());
+        assertEquals("So du kha dung khong du de khoa.", stateEx.getMessage());
     }
 
     // Mở khóa tiền hợp lệ và các ngoại lệ khi amount <= 0, lockBalance == 0 hoặc lockBalance < amount
@@ -175,7 +175,7 @@ class BidderTest {
                 IllegalArgumentException.class,
                 () -> bidder.getBalanceNeedForPayment(null)
         );
-        assertEquals("Item không tồn tại.", nullItemEx.getMessage());
+        assertEquals("Item khong ton tai.", nullItemEx.getMessage());
 
         bidder.deposit(1_000_000);
         bidder.lockFunds(200_000); // available = 800,000; itemDeposit = 200,000 -> cần 1,000,000
@@ -233,7 +233,7 @@ class BidderTest {
                 InsufficientBalanceException.class,
                 () -> bidder.confirmPayment(auction)
         );
-        assertEquals("So du khong du.", ex.getMessage());
+        assertEquals("So du kha dung khong du de thanh toan.", ex.getMessage());
         assertEquals(AuctionStatus.CANCELED, auction.getAucionStatus());
         assertEquals(ItemStatus.AVAILABLE, item.getStatus());
         // Bidder mất cọc, seller nhận cọc

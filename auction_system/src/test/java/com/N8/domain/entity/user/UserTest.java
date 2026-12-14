@@ -53,7 +53,7 @@ class UserTest {
                 IllegalArgumentException.class,
                 () -> new TestUser("user_n8", "user.n8@mail.com", null, "0912345678", "Ha Noi", validBirthDate)
         );
-        assertEquals("MMat khau khong hop le hoac nhieu hon 15 ky tu.", ex.getMessage());
+        assertEquals("Mat khau khong hop le hoac nhieu hon 15 ky tu.", ex.getMessage());
     }
 
     // Mật khẩu dài hơn 15 ký tự (ví dụ 16 ký tự) -> IllegalArgumentException
@@ -90,7 +90,7 @@ class UserTest {
                 IllegalArgumentException.class,
                 () -> new TestUser("user_n8", "user.n8@mail.com", "PASSWORD123", "0912345678", "Ha Noi", validBirthDate)
         );
-        assertEquals("MMat khau phai chua ca chu cai in hoa va in thuong.", onlyUpperEx.getMessage());
+        assertEquals("Mat khau phai chua ca chu cai in hoa va in thuong.", onlyUpperEx.getMessage());
     }
 
     // Tuổi nhỏ hơn 16 (ví dụ 15 tuổi) -> IllegalArgumentException("Phải trên 16 tuổi mới được đăng ký.")
