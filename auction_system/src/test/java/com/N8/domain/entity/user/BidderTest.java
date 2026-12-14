@@ -67,10 +67,8 @@ class BidderTest {
     // Bật/tắt chế độ đấu giá tự động và đặt maxBidLimit hợp lệ
     @Test
     void testAutoBidSettings_Success() {
-        bidder.enableAutoBid();
+        bidder.enableAutoBid(5_000_000);
         assertTrue(bidder.getIsBidAuto());
-
-        bidder.setMaxBidLimit(5_000_000);
         assertEquals(5_000_000, bidder.getMaxBidLimit());
 
         bidder.disableAutoBid();
@@ -79,12 +77,13 @@ class BidderTest {
 
     // Đặt maxBidLimit âm (< 0) -> IllegalArgumentException
     @Test
-    void testSetMaxBidLimit_Negative_ThrowsException() {
+    void testEnableAutoBid_Negative_ThrowsException() {
         IllegalArgumentException ex = assertThrows(
                 IllegalArgumentException.class,
-                () -> bidder.setMaxBidLimit(-1)
+                () -> bidder.enableAutoBid(-1)
         );
         assertEquals("So du tu dong dat gia khong duoc nho hon 0.", ex.getMessage());
+        assertFalse(bidder.getIsBidAuto());
     }
 
     // Nạp tiền hợp lệ và nạp tiền <= 0 quăng IllegalArgumentException
@@ -261,9 +260,9 @@ class BidderTest {
 
     // Test biên: đặt giới hạn tự động bằng 0 -> hợp lệ
     @Test
-    void testSetMaxBidLimit_Zero_Success() {
-        bidder.setMaxBidLimit(5_000);
-        bidder.setMaxBidLimit(0);
+    void testEnableAutoBid_Zero_Success() {
+        bidder.enableAutoBid(5_000);
+        bidder.enableAutoBid(0);
 
         assertEquals(0, bidder.getMaxBidLimit());
     }

@@ -8,7 +8,7 @@ import com.N8.domain.entity.user.Bidder;
 import com.N8.domain.entity.user.Seller;
 import com.N8.domain.enums.AuctionStatus;
 import com.N8.domain.enums.ItemStatus;
-import com.N8.domain.obsever.AuctionObserver;
+import com.N8.domain.observer.AuctionObserver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

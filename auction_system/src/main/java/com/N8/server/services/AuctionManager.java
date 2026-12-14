@@ -137,7 +137,7 @@ public class AuctionManager {
             throw new IllegalStateException("Auction is not accepting auto bids");
         }
         if (!bidder.getIsBidAuto()){
-            throw new IllegalArgumentException("Bidder is not enable auto bid")
+            throw new IllegalArgumentException("Bidder is not enable auto bid");
         }
         if (maxAmount > bidder.getMaxBidLimit()) {
             throw new IllegalArgumentException("Maximum amount exceeds bidder's auto bid deposit limit");
