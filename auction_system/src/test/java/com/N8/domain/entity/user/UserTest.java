@@ -45,34 +45,35 @@ class UserTest {
         assertTrue(user.getIsActive());
         assertNotNull(user.getId());
     }
-
-    // Mật khẩu null -> IllegalArgumentException("Mật khẩu không hợp lệ hoặc nhiều hơn 15 kí tự.")
+    
+    // Test biên hợp lệ: đúng 7 và đúng 20 ký tự
     @Test
-    void testCreateUser_NullPassword_ThrowsException() {
-        IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class,
-                () -> new TestUser("user_n8", "user.n8@mail.com", null, "0912345678", "Ha Noi", validBirthDate)
-        );
-        assertEquals("Mat khau khong hop le hoac nhieu hon 15 ky tu.", ex.getMessage());
+    void testUserName_Length7And20_Success() {
+        assertEquals("abcdefg", userNamed("abcdefg").getUserName());
+        assertEquals("a".repeat(20), userNamed("a".repeat(20)).getUserName());
     }
 
-    // Mật khẩu dài hơn 15 ký tự (ví dụ 16 ký tự) -> IllegalArgumentException
+    // Test khoảng trắng ở đầu và cuối được cắt bỏ
     @Test
-    void testCreateUser_PasswordTooLong_ThrowsException() {
-        String longPass = "Abcdefghijklm123"; // 16 ký tự
-        IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class,
-                () -> new TestUser("user_n8", "user.n8@mail.com", longPass, "0912345678", "Ha Noi", validBirthDate)
-        );
-        assertEquals("Mat khau khong hop le hoac nhieu hon 15 ky tu.", ex.getMessage());
+    void testUserName_SurroundingSpaces_AreTrimmed() {
+        assertEquals("user_n8", userNamed("  user_n8  ").getUserName());
     }
 
-    // Mật khẩu biên hợp lệ đúng 15 ký tự, có cả chữ hoa và chữ thường -> thành công
+    // Test null, rỗng, 6 ký tự, 21 ký tự, có khoảng trắng ở giữa -> báo lỗi
+    @Test
+    void testUserName_Invalid_ThrowsException() {
+        String[] invalid = {null, "", "abcdef", "a".repeat(21), "user n8abc"};
+        for (String name : invalid) {
+            IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> userNamed(name));
+            assertEquals("Ten tai khoan phai tu 7 den 20 ky tu va khong co khoang trang.", ex.getMessage());
+        }
+    }
+    // Mật khẩu biên hợp lệ có cả chữ hoa và chữ thường -> thành công
     @Test
     void testCreateUser_MaxLength15Password_Success() {
-        String maxPass = "Abcdefghijklm12"; // 15 ký tự, có A và b
-        User user = new TestUser("user_n8", "user.n8@mail.com", maxPass, "0912345678", "Ha Noi", validBirthDate);
-        assertEquals(maxPass, user.getPassword());
+        String Pass = "Abcdefghijklm12"; // 15 ký tự, có A và b
+        User user = new TestUser("user_n8", "user.n8@mail.com", Pass, "0912345678", "Ha Noi", validBirthDate);
+        assertEquals(Pass, user.getPassword());
     }
 
     // Mật khẩu thiếu chữ in hoa hoặc thiếu chữ in thường -> quăng IllegalArgumentException
@@ -132,4 +133,10 @@ class UserTest {
         assertEquals("Cau Giay, Ha Noi", user.getAddress());
         assertEquals("0987654321", user.getPhoneNumber());
     }
+        // Tạo user với username bất kỳ, dữ liệu khác hợp lệ
+    private User userNamed(String userName) {
+        return new TestUser(userName, "user.n8@mail.com", "PassWord123", "0912345678", "Ha Noi", validBirthDate);
+    }
+
+    
 }

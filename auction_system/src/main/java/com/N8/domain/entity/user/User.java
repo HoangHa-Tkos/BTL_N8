@@ -21,8 +21,10 @@ public abstract class User extends Entity {
 
     protected User(String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate) {
         super();
-        if (password == null || password.length() > 15) {
-            throw new IllegalArgumentException("Mat khau khong hop le hoac nhieu hon 15 ky tu.");
+        // Username: 7-20 ký tự, không có khoảng trắng ở giữa
+        String name = userName == null ? "" : userName.trim();
+        if (!name.matches("\\S{7,20}")) {
+            throw new IllegalArgumentException("Ten tai khoan phai tu 7 den 20 ky tu va khong co khoang trang.");
         }
         if (!checkCase(password)) {
             throw new IllegalArgumentException("Mat khau phai chua ca chu cai in hoa va in thuong.");
@@ -30,7 +32,7 @@ public abstract class User extends Entity {
         if (ChronoUnit.YEARS.between(birthDate, LocalDate.now()) < 16) {
             throw new IllegalArgumentException("Phai tren 16 tuoi moi duoc dang ky.");
         }
-        this.userName = userName;
+        this.userName = name;
         this.email = email;
         this.password = password;
         this.phoneNumber = phoneNumber;

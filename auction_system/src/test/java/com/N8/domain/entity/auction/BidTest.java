@@ -104,7 +104,7 @@ class BidTest {
     // Cần sửa nguồn: Bid chưa kiểm tra getIsActive()
     @Test
     void create_bannedBidder_throws() {
-        Admin admin = new Admin("admin", "admin@mail.com", "Abc123", "0900000000", "Hanoi", BIRTH_DATE);
+        Admin admin = new Admin("admin_test", "admin@mail.com", "Abc123", "0900000000", "Hanoi", BIRTH_DATE);
         admin.banUser(bidder);
 
         assertRejected(AccountBannedException.class, "Tai khoan da bi khoa", bidder, 200_000);
