@@ -1,4 +1,4 @@
-// 
+/* Đăng nhập */ 
 .root-dark {
     -fx-background-color: radial-gradient(center 50% 45%, radius 65%, #3a3125 0%, #16171b 55%, #0e0f12 100%);
     -fx-font-family: "Segoe UI", Arial, sans-serif;
@@ -34,6 +34,8 @@
     -fx-background-color: rgba(232, 195, 130, 0.22);
     -fx-text-fill: #F3D193;
     -fx-background-radius: 16;
+    -fx-padding: 8 16 8 16;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-cursor: hand;
 }
@@ -42,6 +44,8 @@
     -fx-background-color: transparent;
     -fx-text-fill: #9BA0AA;
     -fx-background-radius: 16;
+    -fx-padding: 8 16 8 16;
+    -fx-font-size: 13px;
     -fx-cursor: hand;
 }
 
@@ -81,7 +85,7 @@
     -fx-cursor: hand;
 }
 
-/Sidebar header/
+/* Trang chủ */
 .sidebar {
     -fx-background-color: rgba(22, 23, 28, 0.92);
     -fx-border-color: rgba(230, 190, 125, 0.2);
@@ -204,3 +208,4 @@
 .axis {
     -fx-tick-label-fill: #9BA0AA;
 }
+
