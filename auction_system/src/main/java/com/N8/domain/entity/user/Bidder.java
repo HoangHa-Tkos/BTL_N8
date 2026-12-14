@@ -196,4 +196,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     public LinkedHashMap<String, Item> getItemBidderHave() {
         return itemsBidderHave;
     }
+    public LinkedHashMap<String, Auction> getItemsPendingPayment(){
+        return itemsPendingPayment;
+    }
 }
