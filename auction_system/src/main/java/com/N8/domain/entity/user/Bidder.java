@@ -1,5 +1,6 @@
 package com.N8.domain.entity.user;
 
+import com.N8.domain.exceptions.InsufficientBalanceException;
 import com.N8.domain.contract.Biddable;
 import com.N8.domain.contract.PayableWithAvailableBalance;
 import com.N8.domain.entity.auction.Auction;
@@ -54,7 +55,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
             throw new IllegalArgumentException("Số tiền rút phải lớn hơn 0.");
         }
         if (getAvailableBalance() < amount) {
-            throw new IllegalStateException("Số dư khả dụng không đủ.");
+            throw new InsufficientBalanceException("Số dư khả dụng không đủ.");
         }
         this.balance -= amount;
     }
@@ -76,7 +77,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
             throw new IllegalArgumentException("Số tiền khóa phải lớn hơn 0.");
         }
         if (getAvailableBalance() < amount) {
-            throw new IllegalStateException("Số dư khả dụng không đủ để khóa.");
+            throw new InsufficientBalanceException("Số dư khả dụng không đủ để khóa.");
         }
         this.lockBalance += amount;
     }
@@ -110,7 +111,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         }
         if (this.getBalanceNeedForPayment(item) < finalPrice) {
             rejectPayment(auction);
-            throw new IllegalStateException("Số dư khả dụng không đủ để thanh toán.");
+            throw new InsufficientBalanceException("Số dư khả dụng không đủ để thanh toán.");
         }
         this.unlockFunds(itemDeposit);
 
@@ -164,7 +165,6 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         }
     }
 
-
     // Lấy số dư
     @Override
     public long getBalance() {
@@ -181,9 +181,6 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         }
         return this.getAvailableBalance() + item.getItemDeposit();
     }
-
-
-
     public long getLockBalance() {
         return lockBalance;
     }

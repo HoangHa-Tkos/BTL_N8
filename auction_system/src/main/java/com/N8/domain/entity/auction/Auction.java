@@ -1,5 +1,7 @@
 package com.N8.domain.entity.auction;
 
+import com.N8.domain.exceptions.AuctionClosedException;
+import com.N8.domain.exceptions.InvalidBidException;
 import com.N8.domain.entity.Entity;
 import  com.N8.domain.entity.item.Item;
 import com.N8.domain.entity.user.Bidder;
@@ -60,26 +62,28 @@ public class Auction extends Entity {
         refreshStatus(now);
 
         if (bid == null) {
-            throw new IllegalArgumentException("Bid không được null");
+            throw new InvalidBidException("Bid không được null");
         }
         if (status != AuctionStatus.RUNNING) {
-            throw new IllegalArgumentException("Phiên đấu giá không ở trạng thái nhận giá");
+            throw new AuctionClosedException("Phiên đấu giá không ở trạng thái nhận giá");
         }
         if (now.isBefore(startTime)) {
-            throw new IllegalArgumentException("Phiên đấu giá chưa bắt đầu");
+            throw new AuctionClosedException("Phiên đấu giá chưa bắt đầu");
         }
         if (!now.isBefore(endTime)) {
             status = AuctionStatus.FINISHED;
-            throw new IllegalArgumentException("Phiên đấu giá đã kết thúc");
+            throw new AuctionClosedException("Phiên đấu giá đã kết thúc");
         }
-        if (bid.getBidder().getId().equals(this.seller.getId())) {
-            throw new IllegalArgumentException("Người đấu giá không được tự đặt giá cho sản phẩm của mình");
+        // Bidder và Seller có ID khác tiền tố nên phải nhận diện tài khoản bằng email
+        String sellerEmail = this.seller.getEmail();
+        if (sellerEmail != null && sellerEmail.equalsIgnoreCase(bid.getBidder().getEmail())) {
+            throw new InvalidBidException("Người đấu giá không được tự đặt giá cho sản phẩm của mình");
         }
         // HigherBid phải khác người đặt bid mới
 
         // Xác định giá đặt tối thiểu
         if (currentPrice > Long.MAX_VALUE - bidIncrement) {
-            throw new IllegalArgumentException("Giá hiện tại đã vượt qua giới hạn có thể tăng");
+            throw new InvalidBidException("Giá hiện tại đã vượt qua giới hạn có thể tăng");
         }
         long minimum;
         if (highestBid == null){
@@ -89,7 +93,7 @@ public class Auction extends Entity {
         }
 
         if (bid.getAmount() < minimum) {
-            throw new IllegalArgumentException("Giá đặt phải từ " + minimum + " trở lên");
+            throw new InvalidBidException("Giá đặt phải từ " + minimum + " trở lên");
         }
     }
 
@@ -102,7 +106,10 @@ public class Auction extends Entity {
 
         // Cập nhật thông tin đấu giá
         bids.add(bid);
-        highestBid.getBidder().unlockFunds(item.getItemDeposit());
+        // Bid đầu tiên chưa có người dẫn trước nên không cần mở khóa cọc
+        if (highestBid != null) {
+            highestBid.getBidder().unlockFunds(item.getItemDeposit());
+        }
         highestBid = bid;
         highestBid.getBidder().lockFunds(item.getItemDeposit());
         currentPrice = bid.getAmount();

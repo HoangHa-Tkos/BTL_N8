@@ -1,5 +1,6 @@
 package com.N8.domain.entity.user;
 
+import com.N8.domain.exceptions.InsufficientBalanceException;
 import com.N8.domain.entity.auction.Auction;
 import com.N8.domain.entity.item.Electronics;
 import com.N8.domain.entity.item.Item;
@@ -14,7 +15,6 @@ import java.time.LocalDateTime;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BidderTest {
-
     private Bidder bidder;
     private Seller seller;
     private Item item;
@@ -102,7 +102,7 @@ class BidderTest {
         assertEquals("Số tiền nạp phải lớn hơn 0.", negEx.getMessage());
     }
 
-    // Rút tiền hợp lệ, rút <= 0 (IllegalArgumentException) và rút vượt số dư khả dụng (IllegalStateException)
+    // Rút tiền hợp lệ, rút <= 0 (IllegalArgumentException) và rút vượt số dư khả dụng (InsufficientBalanceException)
     @Test
     void testWithdraw_SuccessAndExceptions() {
         bidder.deposit(1_000_000);
@@ -115,14 +115,14 @@ class BidderTest {
         assertThrows(IllegalArgumentException.class, () -> bidder.withdraw(0));
         assertThrows(IllegalArgumentException.class, () -> bidder.withdraw(-100));
 
-        IllegalStateException stateEx = assertThrows(
-                IllegalStateException.class,
+        InsufficientBalanceException stateEx = assertThrows(
+                InsufficientBalanceException.class,
                 () -> bidder.withdraw(400_000) // chỉ còn 300,000 khả dụng
         );
         assertEquals("Số dư khả dụng không đủ.", stateEx.getMessage());
     }
 
-    // Khóa tiền hợp lệ, khóa <= 0 (IllegalArgumentException) và khóa vượt số dư khả dụng (IllegalStateException)
+    // Khóa tiền hợp lệ, khóa <= 0 (IllegalArgumentException) và khóa vượt số dư khả dụng (InsufficientBalanceException)
     @Test
     void testLockFunds_SuccessAndExceptions() {
         bidder.deposit(500_000);
@@ -134,8 +134,8 @@ class BidderTest {
         assertThrows(IllegalArgumentException.class, () -> bidder.lockFunds(0));
         assertThrows(IllegalArgumentException.class, () -> bidder.lockFunds(-50));
 
-        IllegalStateException stateEx = assertThrows(
-                IllegalStateException.class,
+        InsufficientBalanceException stateEx = assertThrows(
+                InsufficientBalanceException.class,
                 () -> bidder.lockFunds(400_000)
         );
         assertEquals("Số dư khả dụng không đủ để khóa.", stateEx.getMessage());
@@ -206,6 +206,8 @@ class BidderTest {
         bidder.lockFunds(depositAmount);
         bidder.addPendingPaymentItem(auction);
         item.setFinalPrice(finalPrice);
+        // Seller phải đang giữ item thì assert "đã bị xóa" ở cuối mới có ý nghĩa
+        seller.addSellerItem(item);
 
         bidder.confirmPayment(auction);
 
@@ -227,13 +229,17 @@ class BidderTest {
         bidder.addPendingPaymentItem(auction);
         item.setFinalPrice(2_000_000); // vượt quá balanceNeedForPayment
 
-        IllegalStateException ex = assertThrows(
-                IllegalStateException.class,
+        InsufficientBalanceException ex = assertThrows(
+                InsufficientBalanceException.class,
                 () -> bidder.confirmPayment(auction)
         );
         assertEquals("Số dư khả dụng không đủ để thanh toán.", ex.getMessage());
         assertEquals(AuctionStatus.CANCELED, auction.getAucionStatus());
         assertEquals(ItemStatus.AVAILABLE, item.getStatus());
+        // Bidder mất cọc, seller nhận cọc
+        assertEquals(0, bidder.getLockBalance());
+        assertEquals(300_000, bidder.getBalance());
+        assertEquals(depositAmount, seller.getBalance());
     }
 
     // Từ chối thanh toán trực tiếp (rejectPayment) -> mở khóa tiền cọc, hủy phiên, trả item về AVAILABLE
@@ -251,5 +257,63 @@ class BidderTest {
         assertEquals(ItemStatus.AVAILABLE, item.getStatus());
         assertEquals(AuctionStatus.CANCELED, auction.getAucionStatus());
         assertEquals(depositAmount, seller.getBalance());
+    }
+
+    // Test biên: đặt giới hạn tự động bằng 0 -> hợp lệ
+    @Test
+    void testSetMaxBidLimit_Zero_Success() {
+        bidder.setMaxBidLimit(5_000);
+        bidder.setMaxBidLimit(0);
+
+        assertEquals(0, bidder.getMaxBidLimit());
+    }
+
+    // Test biên: rút đúng bằng số dư khả dụng -> thành công, còn lại đúng phần đang khóa
+    @Test
+    void testWithdraw_ExactAvailableBalance_Success() {
+        bidder.deposit(1_000_000);
+        bidder.lockFunds(300_000);
+
+        bidder.withdraw(700_000);
+
+        assertEquals(300_000, bidder.getBalance());
+        assertEquals(0, bidder.getAvailableBalance());
+    }
+
+    // Test biên: khóa đúng bằng số dư khả dụng -> thành công
+    @Test
+    void testLockFunds_ExactAvailableBalance_Success() {
+        bidder.deposit(500_000);
+
+        bidder.lockFunds(500_000);
+
+        assertEquals(500_000, bidder.getLockBalance());
+        assertEquals(0, bidder.getAvailableBalance());
+    }
+
+    // Test biên: giá cuối đúng bằng (số dư khả dụng + tiền cọc) -> thanh toán được
+    @Test
+    void testConfirmPayment_ExactBalanceNeed_Success() {
+        bidder.deposit(2_000_000);
+        bidder.lockFunds(item.getItemDeposit());
+        item.setFinalPrice(2_000_000);
+
+        bidder.confirmPayment(auction);
+
+        assertEquals(0, bidder.getBalance());
+        assertEquals(0, bidder.getLockBalance());
+        assertEquals(2_000_000, seller.getBalance());
+        assertEquals(AuctionStatus.PAID, auction.getAucionStatus());
+    }
+
+    // Test biên: giá cuối hơn (số dư khả dụng + tiền cọc) 1 đồng -> bị từ chối
+    @Test
+    void testConfirmPayment_OneOverBalanceNeed_Rejects() {
+        bidder.deposit(2_000_000);
+        bidder.lockFunds(item.getItemDeposit());
+        item.setFinalPrice(2_000_001);
+
+        assertThrows(InsufficientBalanceException.class, () -> bidder.confirmPayment(auction));
+        assertEquals(AuctionStatus.CANCELED, auction.getAucionStatus());
     }
 }

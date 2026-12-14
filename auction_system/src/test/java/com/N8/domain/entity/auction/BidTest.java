@@ -1,5 +1,7 @@
 package com.N8.domain.entity.auction;
 
+import com.N8.domain.exceptions.AccountBannedException;
+import com.N8.domain.exceptions.InvalidBidException;
 import com.N8.domain.entity.user.Admin;
 import com.N8.domain.entity.user.Bidder;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,8 +12,7 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BidTest {
-
-    private static final long BALANCE = 1_000_000L;
+    private static final long BALANCE = 1_000_000;
     // Ngày sinh cố định, đủ 16 tuổi
     private static final LocalDate BIRTH_DATE = LocalDate.of(2000, 1, 1);
 
@@ -25,20 +26,20 @@ class BidTest {
     }
 
     // Kiểm tra tạo Bid bị từ chối đúng loại lỗi và đúng message
-    private void assertRejected(String message, Bidder who, long amount) {
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> new Bid(who, amount));
+    private void assertRejected(Class<? extends IllegalArgumentException> type, String message,
+                                Bidder who, long amount) {
+        IllegalArgumentException ex = assertThrows(type, () -> new Bid(who, amount));
         assertEquals(message, ex.getMessage());
     }
 
     // Trường hợp hợp lệ
-
     // Test tạo Bid hợp lệ: lưu đúng bidder, số tiền và có ID
     @Test
     void create_validData_storesBidderAndAmount() {
         Bid bid = new Bid(bidder, 500_000);
 
         assertSame(bidder, bid.getBidder());
-        assertEquals(500_000L, bid.getAmount());
+        assertEquals(500_000, bid.getAmount());
         assertNotNull(bid.getId());
     }
 
@@ -46,8 +47,7 @@ class BidTest {
     @Test
     void create_amountOne_succeeds() {
         Bid bid = new Bid(bidder, 1);
-
-        assertEquals(1L, bid.getAmount());
+        assertEquals(1, bid.getAmount());
     }
 
     // Test biên trên: đặt đúng bằng số dư khả dụng -> được chấp nhận
@@ -68,11 +68,10 @@ class BidTest {
     }
 
     // Trường hợp không hợp lệ 
-
     // Test bidder null -> báo lỗi
     @Test
     void create_nullBidder_throws() {
-        assertRejected("Bidder không được null", null, 200_000);
+        assertRejected(InvalidBidException.class, "Bidder không được null", null, 200_000);
     }
 
     // Test số tiền bằng 0, âm và Long.MIN_VALUE -> báo lỗi
@@ -80,16 +79,16 @@ class BidTest {
     void create_nonPositiveAmount_throws() {
         String message = "Số tiền đặt giá phải lớn hơn 0";
 
-        assertRejected(message, bidder, 0);
-        assertRejected(message, bidder, -1);
-        assertRejected(message, bidder, Long.MIN_VALUE);
+        assertRejected(InvalidBidException.class, message, bidder, 0);
+        assertRejected(InvalidBidException.class, message, bidder, -1);
+        assertRejected(InvalidBidException.class, message, bidder, Long.MIN_VALUE);
     }
 
     // Test biên: đặt hơn số dư khả dụng 1 đồng, và Long.MAX_VALUE -> báo lỗi
     @Test
     void create_amountAboveAvailableBalance_throws() {
-        assertRejected("Số dư không đủ", bidder, BALANCE + 1);
-        assertRejected("Số dư không đủ", bidder, Long.MAX_VALUE);
+        assertRejected(InvalidBidException.class, "Số dư không đủ", bidder, BALANCE + 1);
+        assertRejected(InvalidBidException.class, "Số dư không đủ", bidder, Long.MAX_VALUE);
     }
 
     // Test tiền đang khóa không được dùng để đặt giá (còn khả dụng 300.000)
@@ -98,7 +97,7 @@ class BidTest {
         bidder.lockFunds(700_000);
 
         assertEquals(300_000L, new Bid(bidder, 300_000).getAmount());
-        assertRejected("Số dư không đủ", bidder, 300_001);
+        assertRejected(InvalidBidException.class, "Số dư không đủ", bidder, 300_001);
     }
 
     // Test bidder bị Admin khóa tài khoản -> không được đặt giá
@@ -108,6 +107,6 @@ class BidTest {
         Admin admin = new Admin("admin", "admin@mail.com", "Abc123", "0900000000", "Hanoi", BIRTH_DATE);
         admin.banUser(bidder);
 
-        assertRejected("Tài khoản đã bị khóa", bidder, 200_000);
+        assertRejected(AccountBannedException.class, "Tài khoản đã bị khóa", bidder, 200_000);
     }
 }

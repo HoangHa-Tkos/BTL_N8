@@ -1,5 +1,7 @@
 package com.N8.domain.entity.auction;
 
+import com.N8.domain.exceptions.AuctionClosedException;
+import com.N8.domain.exceptions.InvalidBidException;
 import com.N8.domain.entity.item.Electronics;
 import com.N8.domain.entity.item.Item;
 import com.N8.domain.entity.user.Bidder;
@@ -18,10 +20,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AuctionTest {
-
-    private static final long START_PRICE = 1_000_000L;
-    private static final long DEPOSIT = 200_000L;
-    private static final long INCREMENT = 50_000L;
+    private static final long START_PRICE = 1_000_000;
+    private static final long DEPOSIT = 200_000;
+    private static final long INCREMENT = 50_000;
 
     private Seller seller;
     private Seller otherSeller;
@@ -38,13 +39,12 @@ class AuctionTest {
         otherSeller = new Seller("seller2", "seller2@mail.com", "Abc123", "0902222222", "Hanoi", LocalDate.of(1996, 1, 1));
         bidder1 = new Bidder("bidder1", "b1@mail.com", "Abc123", "0903333333", "Hanoi", LocalDate.of(2000, 1, 1));
         bidder2 = new Bidder("bidder2", "b2@mail.com", "Abc123", "0904444444", "Hanoi", LocalDate.of(2001, 1, 1));
-        bidder1.deposit(10_000_000L);
-        bidder2.deposit(10_000_000L);
+        bidder1.deposit(10_000_000);
+        bidder2.deposit(10_000_000);
         item = new Electronics(seller, "Laptop", "Gaming Laptop", START_PRICE, DEPOSIT, "Asus", "ROG");
     }
 
     // Helper 
-
     // Tạo phiên đang RUNNING với giờ kết thúc tùy chọn
     private Auction runningAuction(LocalDateTime end) {
         Auction auction = new Auction(seller, item, INCREMENT, now.minusMinutes(5), end);
@@ -67,6 +67,11 @@ class AuctionTest {
     // Kiểm tra hành động bị từ chối đúng loại lỗi và đúng message
     private void assertRejected(String message, Runnable action) {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> action.run());
+        assertEquals(message, ex.getMessage());
+    }
+
+    private void assertRejected(Class<? extends IllegalArgumentException> type, String message, Runnable action) {
+        IllegalArgumentException ex = assertThrows(type, () -> action.run());
         assertEquals(message, ex.getMessage());
     }
 
@@ -120,12 +125,11 @@ class AuctionTest {
     }
 
     // Đặt giá không hợp lệ
-
     // Test đặt bid null -> báo lỗi
     @Test
     void addBid_null_throws() {
         Auction auction = runningAuction();
-        assertRejected("Bid không được null", () -> auction.addBid(null));
+        assertRejected(InvalidBidException.class, "Bid không được null", () -> auction.addBid(null));
     }
 
     // Test đặt giá khi phiên còn OPEN (chưa RUNNING) -> từ chối, không lưu bid
@@ -134,7 +138,7 @@ class AuctionTest {
         Auction auction = new Auction(seller, item, INCREMENT, now.minusMinutes(5), now.plusHours(1));
         Bid bid = new Bid(bidder1, START_PRICE);
 
-        assertRejected("Phiên đấu giá không ở trạng thái nhận giá", () -> auction.addBid(bid));
+        assertRejected(AuctionClosedException.class, "Phiên đấu giá không ở trạng thái nhận giá", () -> auction.addBid(bid));
         assertTrue(auction.getBids().isEmpty());
     }
 
@@ -145,7 +149,7 @@ class AuctionTest {
         auction.setAucionStatus(AuctionStatus.RUNNING);
         Bid bid = new Bid(bidder1, START_PRICE);
 
-        assertRejected("Phiên đấu giá chưa bắt đầu", () -> auction.addBid(bid));
+        assertRejected(AuctionClosedException.class, "Phiên đấu giá chưa bắt đầu", () -> auction.addBid(bid));
     }
 
     // Test đặt giá sau giờ kết thúc (chưa ai đặt) -> từ chối, phiên chuyển CANCELED
@@ -154,21 +158,20 @@ class AuctionTest {
         Auction auction = runningAuction(now.minusMinutes(1));
         Bid bid = new Bid(bidder1, START_PRICE);
 
-        assertRejected("Phiên đấu giá không ở trạng thái nhận giá", () -> auction.addBid(bid));
+        assertRejected(AuctionClosedException.class, "Phiên đấu giá không ở trạng thái nhận giá", () -> auction.addBid(bid));
         assertEquals(AuctionStatus.CANCELED, auction.getAucionStatus());
     }
 
     // Test seller tự đặt giá cho sản phẩm của mình (nhận diện qua email) -> báo lỗi
-    // Cần sửa nguồn: Auction đang so sánh ID Bidder với ID Seller
     @Test
     void addBid_sellerBidsOwnItem_throws() {
         Bidder sellerAsBidder = new Bidder(seller.getUserName(), seller.getEmail(), seller.getPassword(),
                 seller.getPhoneNumber(), seller.getAddress(), seller.getBirthDate());
-        sellerAsBidder.deposit(10_000_000L);
+        sellerAsBidder.deposit(10_000_000);
         Auction auction = runningAuction();
         Bid bid = new Bid(sellerAsBidder, START_PRICE);
 
-        assertRejected("Người đấu giá không được tự đặt giá cho sản phẩm của mình", () -> auction.addBid(bid));
+        assertRejected(InvalidBidException.class, "Người đấu giá không được tự đặt giá cho sản phẩm của mình", () -> auction.addBid(bid));
     }
 
     // Test biên: bid đầu thấp hơn giá khởi điểm 1 đồng -> từ chối, không khóa cọc
@@ -177,7 +180,7 @@ class AuctionTest {
         Auction auction = runningAuction();
         Bid bid = new Bid(bidder1, START_PRICE - 1);
 
-        assertRejected("Giá đặt phải từ " + START_PRICE + " trở lên", () -> auction.addBid(bid));
+        assertRejected(InvalidBidException.class, "Giá đặt phải từ " + START_PRICE + " trở lên", () -> auction.addBid(bid));
         assertNull(auction.getHighestBid());
         assertEquals(0, bidder1.getLockBalance());
     }
@@ -191,7 +194,7 @@ class AuctionTest {
         auction.addBid(first);
         Bid tooLow = new Bid(bidder2, START_PRICE + INCREMENT - 1);
 
-        assertRejected("Giá đặt phải từ " + (START_PRICE + INCREMENT) + " trở lên",
+        assertRejected(InvalidBidException.class, "Giá đặt phải từ " + (START_PRICE + INCREMENT) + " trở lên",
                 () -> auction.addBid(tooLow));
         assertSame(first, auction.getHighestBid());
         assertEquals(DEPOSIT, bidder1.getLockBalance());
@@ -205,13 +208,12 @@ class AuctionTest {
         auction.setAucionStatus(AuctionStatus.RUNNING);
         Bid bid = new Bid(bidder1, START_PRICE);
 
-        assertRejected("Giá hiện tại đã vượt qua giới hạn có thể tăng", () -> auction.addBid(bid));
+        assertRejected(InvalidBidException.class, "Giá hiện tại đã vượt qua giới hạn có thể tăng", () -> auction.addBid(bid));
     }
 
     // Đặt giá hợp lệ 
 
     // Test bid đầu tiên bằng đúng giá khởi điểm: được nhận, cập nhật giá, khóa cọc
-    // Cần sửa nguồn: bid đầu tiên đang gây NullPointerException
     @Test
     void addBid_firstBid_updatesStateAndLocksDeposit() {
         Auction auction = runningAuction();
@@ -263,7 +265,6 @@ class AuctionTest {
     }
 
     // Kết thúc phiên
-
     // Test phiên hết giờ, không có bid -> CANCELED
     @Test
     void getStatus_expiredWithoutBids_cancels() {
@@ -287,7 +288,6 @@ class AuctionTest {
     }
 
     // Test biên: người thắng trả đúng giá khởi điểm -> vẫn FINISHED
-    // Cần sửa nguồn: Item.setFinalPrice đang từ chối giá bằng giá khởi điểm
     @Test
     void getStatus_winnerAtStartingPrice_finishes() throws ReflectiveOperationException {
         Auction auction = runningAuction();
@@ -299,7 +299,6 @@ class AuctionTest {
     }
 
     // Observer
-
     // Test đăng ký observer null -> báo lỗi
     @Test
     void addObserver_null_throws() {
