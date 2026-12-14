@@ -691,7 +691,6 @@ public class ClientHandler implements Runnable {
             }
 
 
-
         }catch (EOFException e) {
             System.out.println("Client disconnected: " + socket.getInetAddress());
         }catch (IOException | ClassNotFoundException e) {

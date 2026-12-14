@@ -113,7 +113,6 @@ public class AuctionManager {
 
     public List<User> getOnlineUsers() {
         List<User> users = new ArrayList<>();
-
         for (ClientHandler client : onlineClients.values()) {
             User user = client.getCurrentUser();
             if (user != null) {
