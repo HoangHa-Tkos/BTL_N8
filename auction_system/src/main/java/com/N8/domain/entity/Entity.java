@@ -13,6 +13,16 @@ public abstract class Entity implements Serializable {
         this.createtime = LocalDateTime.now();
     }
 
+    // Bổ sung constructor dành cho đối tượng được khôi phục từ database
+    protected Entity(String id, LocalDateTime createtime){
+        if(id == null || id.isBlank()){
+            throw new IllegalArgumentException("ID không được để trống");
+        }
+
+        this.id = id;
+        this.createtime = createtime;
+    }
+
     private String genId(){
         return getClass().getSimpleName() + "_" + UUID.randomUUID().toString();
     }
