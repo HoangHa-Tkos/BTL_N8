@@ -26,6 +26,11 @@ public class CreateAuctionController extends Screen {
     private Item item;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm").withResolverStyle(ResolverStyle.STRICT);
 
+    @FXML private void initialize() {
+        Ui.dateInput(startDay);
+        Ui.dateInput(endDay);
+    }
+
     @Override void enter(Object selection) {
         if (!ClientSessionContext.isSeller()) {
             show("home");
@@ -88,9 +93,15 @@ public class CreateAuctionController extends Screen {
 
     @FXML private void createAuction() {
         if (!ClientSessionContext.isSeller() || item == null || item.getStatus() != ItemStatus.AVAILABLE) return;
+        startDay.commitValue();
+        endDay.commitValue();
+        if (startDay.getValue() == null || endDay.getValue() == null) {
+            error("Nhập ngày bắt đầu và kết thúc hợp lệ theo định dạng dd/MM/yyyy.");
+            return;
+        }
         long increment = Ui.amount(step);
-        if (increment <= 0 || startDay.getValue() == null || endDay.getValue() == null) {
-            error("Chọn ngày và nhập bước giá nguyên dương.");
+        if (increment <= 0) {
+            error("Nhập bước giá nguyên dương.");
             return;
         }
         try {

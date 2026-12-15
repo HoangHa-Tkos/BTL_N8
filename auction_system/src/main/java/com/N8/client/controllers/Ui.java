@@ -8,18 +8,46 @@ import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 
 import java.text.NumberFormat;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.Locale;
 
 final class Ui {
     private static final NumberFormat VND = NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"));
+    private static final StringConverter<LocalDate> DATE_CONVERTER = new StringConverter<>() {
+        private final DateTimeFormatter display = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        private final DateTimeFormatter input = DateTimeFormatter.ofPattern("d/M/uuuu")
+                .withResolverStyle(ResolverStyle.STRICT);
+
+        @Override public String toString(LocalDate date) {
+            return date == null ? "" : display.format(date);
+        }
+
+        @Override public LocalDate fromString(String text) {
+            if (text == null || text.isBlank()) return null;
+            String value = text.strip();
+            if (!value.matches("\\d{1,2}/\\d{1,2}/\\d{4}")) return null;
+            try {
+                LocalDate date = LocalDate.parse(value, input);
+                return date.getYear() > 0 ? date : null;
+            } catch (DateTimeParseException invalid) {
+                return null;
+            }
+        }
+    };
 
     private Ui() {}
 
@@ -39,6 +67,22 @@ final class Ui {
                 setText(empty || value == null ? null : money(value));
             }
         };
+    }
+
+    static void dateInput(DatePicker picker) {
+        picker.setConverter(DATE_CONVERTER);
+        // Handle Enter before the form's default button can submit.
+        picker.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.ENTER && !picker.isShowing()) {
+                picker.commitValue();
+                picker.cancelEdit();
+                event.consume();
+            }
+        });
+        // JavaFX commits on focus loss. Refresh the text even when the value is unchanged.
+        picker.focusedProperty().addListener((observable, wasFocused, focused) -> {
+            if (!focused) picker.cancelEdit();
+        });
     }
 
     static void numeric(TextField field) {

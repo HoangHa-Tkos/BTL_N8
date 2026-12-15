@@ -19,6 +19,7 @@ public class LoginController extends Screen {
     private boolean registering;
 
     @FXML private void initialize() {
+        Ui.dateInput(dob);
         displayForm(false);
     }
 
@@ -68,6 +69,7 @@ public class LoginController extends Screen {
         String mail = email.getText().strip();
         String number = phone.getText();
         String location = address.getText().strip();
+        dob.commitValue();
         LocalDate birth = dob.getValue();
         if (!name.matches("(?U)^\\S{7,20}$")) {
             error("Tên đăng nhập phải có 7–20 ký tự và không có khoảng trắng.");
@@ -79,7 +81,9 @@ public class LoginController extends Screen {
             error("Vui lòng điền email, địa chỉ và chọn vai trò.");
         } else if (!number.matches("^0\\d{9}$")) {
             error("Số điện thoại cần đúng 10 chữ số, bắt đầu bằng 0.");
-        } else if (birth == null || Period.between(birth, LocalDate.now()).getYears() <= 16) {
+        } else if (birth == null) {
+            error("Nhập ngày sinh hợp lệ theo định dạng dd/MM/yyyy.");
+        } else if (Period.between(birth, LocalDate.now()).getYears() <= 16) {
             error("Người đăng ký phải trên 16 tuổi.");
         } else {
             String role = bidder.isSelected() ? "bidder" : "seller";

@@ -52,7 +52,7 @@
                         </VBox>
                         <VBox spacing="6" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS">
                             <Label text="Ngày sinh" styleClass="strong"/>
-                            <DatePicker fx:id="dob" promptText="Chọn ngày sinh" maxWidth="Infinity" editable="false"/>
+                            <DatePicker fx:id="dob" editable="true" promptText="dd/MM/yyyy" maxWidth="Infinity"/>
                         </VBox>
                     </HBox>
                     <Label text="Địa chỉ" styleClass="strong"/>

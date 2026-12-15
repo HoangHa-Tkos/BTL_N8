@@ -58,12 +58,12 @@
                     <TextField fx:id="step"/>
                     <Label text="Thời gian bắt đầu" styleClass="strong"/>
                     <HBox spacing="12">
-                        <DatePicker fx:id="startDay" editable="false" maxWidth="Infinity" prefWidth="0" HBox.hgrow="ALWAYS"/>
+                        <DatePicker fx:id="startDay" editable="true" promptText="dd/MM/yyyy" maxWidth="Infinity" prefWidth="0" HBox.hgrow="ALWAYS"/>
                         <TextField fx:id="startTime" promptText="HH:mm" prefWidth="0" HBox.hgrow="ALWAYS"/>
                     </HBox>
                     <Label text="Thời gian kết thúc" styleClass="strong"/>
                     <HBox spacing="12">
-                        <DatePicker fx:id="endDay" editable="false" maxWidth="Infinity" prefWidth="0" HBox.hgrow="ALWAYS"/>
+                        <DatePicker fx:id="endDay" editable="true" promptText="dd/MM/yyyy" maxWidth="Infinity" prefWidth="0" HBox.hgrow="ALWAYS"/>
                         <TextField fx:id="endTime" promptText="HH:mm" prefWidth="0" HBox.hgrow="ALWAYS"/>
                     </HBox>
                     <Button text="Tạo phiên đấu giá" onAction="#createAuction" styleClass="primary"/>
