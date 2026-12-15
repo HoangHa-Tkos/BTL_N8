@@ -1,128 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Separator?>
-<?import javafx.scene.control.TextArea?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
-
-<BorderPane fx:controller="com.N8.client.controllers.CreateAuctionController" prefHeight="760.0" prefWidth="1240.0" styleClass="root-dark" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
-   <top>
-      <HBox alignment="CENTER_LEFT" prefHeight="64.0" spacing="16.0" style="-fx-background-color: #0D1017; -fx-border-color: #1F2937; -fx-border-width: 0 0 1 0;">
-         <padding>
-            <Insets left="28.0" right="28.0" />
-         </padding>
-         <children>
-            <Button mnemonicParsing="false" onAction="#handleBackToHome" styleClass="outline-button" text="← Quay lại Sàn đấu giá" />
-            <Label style="-fx-text-fill: #3B82F6; -fx-font-size: 16px; -fx-font-weight: bold;" text="ĐĂNG KÝ TÀI SẢN ĐẤU GIÁ MỚI" />
-            <Region HBox.hgrow="ALWAYS" />
-            <Label fx:id="userBadgeLabel" style="-fx-background-color: #11151F; -fx-text-fill: #60A5FA; -fx-border-color: #2563EB; -fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 6 16; -fx-font-weight: bold;" text="Bidder" />
-         </children>
-      </HBox>
-   </top>
-
-   <center>
-      <HBox spacing="24.0">
-         <padding>
-            <Insets bottom="28.0" left="36.0" right="36.0" top="24.0" />
-         </padding>
-         <children>
-            <!-- Cột trái: Form thông tin tài sản -->
-            <VBox spacing="14.0" styleClass="glass-card" HBox.hgrow="ALWAYS">
-               <padding>
-                  <Insets bottom="24.0" left="28.0" right="28.0" top="24.0" />
-               </padding>
-               <children>
-                  <Label style="-fx-text-fill: #3B82F6; -fx-font-size: 16px; -fx-font-weight: bold;" text="THÔNG TIN CHI TIẾT VẬT PHẨM" />
-                  <Separator opacity="0.2" />
-
-                  <Label style="-fx-text-fill: #D1D5DB; -fx-font-size: 12px;" text="Tên sản phẩm đấu giá *" />
-                  <TextField fx:id="itemNameField" promptText="VD: Rolex Daytona Cosmograph 116500LN" styleClass="input" />
-
-                  <HBox spacing="16.0">
-                     <children>
-                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label style="-fx-text-fill: #D1D5DB; -fx-font-size: 12px;" text="Danh mục tài sản *" />
-                              <ComboBox fx:id="categoryBox" maxWidth="1.7976931348623157E308" styleClass="input" />
-                           </children>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.CreateAuctionController" fx:id="root" stylesheets="@../css/theme.css" prefWidth="1200" prefHeight="780">
+    <left><fx:include fx:id="sidebar" source="sidebar.fxml"/></left>
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+            <VBox spacing="18" styleClass="content">
+                <Button text="←  Quay lại kho đồ" onAction="#back" styleClass="link"/>
+                <Label fx:id="heading" styleClass="title"/>
+                <Label fx:id="feedback" styleClass="feedback" wrapText="true" visible="false" managed="false"/>
+                <VBox fx:id="itemForm" spacing="12" styleClass="panel">
+                    <Label text="Tên sản phẩm" styleClass="strong"/>
+                    <TextField fx:id="name" promptText="Nhập tên sản phẩm"/>
+                    <Label text="Danh mục" styleClass="strong"/>
+                    <ComboBox fx:id="category" maxWidth="Infinity"/>
+                    <HBox spacing="14">
+                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                            <Label fx:id="firstLabel" styleClass="strong"/>
+                            <TextField fx:id="first"/>
                         </VBox>
-                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label style="-fx-text-fill: #D1D5DB; -fx-font-size: 12px;" text="Thời lượng phiên đấu giá *" />
-                              <ComboBox fx:id="durationBox" maxWidth="1.7976931348623157E308" styleClass="input" />
-                           </children>
+                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                            <Label fx:id="secondLabel" styleClass="strong"/>
+                            <TextField fx:id="second"/>
                         </VBox>
-                     </children>
-                  </HBox>
-
-                  <HBox spacing="16.0">
-                     <children>
-                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label style="-fx-text-fill: #D1D5DB; -fx-font-size: 12px;" text="Giá khởi điểm (VNĐ) *" />
-                              <TextField fx:id="startPriceField" promptText="VD: 1200000000" styleClass="input" />
-                           </children>
+                    </HBox>
+                    <HBox spacing="14">
+                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                            <Label text="Giá khởi điểm (VNĐ)" styleClass="strong"/>
+                            <TextField fx:id="startingPrice"/>
                         </VBox>
-                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label style="-fx-text-fill: #D1D5DB; -fx-font-size: 12px;" text="Bước giá tối thiểu (VNĐ) *" />
-                              <TextField fx:id="stepPriceField" promptText="VD: 50000000" styleClass="input" />
-                           </children>
+                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                            <Label text="Tiền cọc (VNĐ)" styleClass="strong"/>
+                            <TextField fx:id="deposit"/>
                         </VBox>
-                     </children>
-                  </HBox>
-
-                  <Label style="-fx-text-fill: #D1D5DB; -fx-font-size: 12px;" text="Mô tả tình trạng &amp; giấy tờ kiểm định" />
-                  <TextArea fx:id="descriptionArea" prefRowCount="4" promptText="Nhập thông số kỹ thuật, xuất xứ, tình trạng hộp sổ thẻ..." style="-fx-control-inner-background: #090B10; -fx-background-color: #090B10; -fx-text-fill: #F9FAFB; -fx-border-color: #1F2937; -fx-border-radius: 8;" wrapText="true" VBox.vgrow="ALWAYS" />
-
-                  <HBox alignment="CENTER_LEFT" spacing="14.0">
-                     <children>
-                        <Button mnemonicParsing="false" onAction="#handleSubmitAuction" styleClass="primary-button" text="GỬI YÊU CẦU MỞ PHIÊN" />
-                        <Button mnemonicParsing="false" onAction="#handleResetForm" styleClass="outline-button" text="Làm mới form" />
-                        <Label fx:id="feedbackLabel" style="-fx-text-fill: #4ADE80; -fx-font-size: 12px;" text="" wrapText="true" />
-                     </children>
-                  </HBox>
-               </children>
+                    </HBox>
+                    <Label text="Đường dẫn ảnh" styleClass="strong"/>
+                    <TextField fx:id="imageUrl" promptText="https://…"/>
+                    <Label text="Mô tả và tình trạng" styleClass="strong"/>
+                    <TextArea fx:id="description" wrapText="true" prefRowCount="3"/>
+                    <Button text="Thêm sản phẩm" onAction="#createItem" styleClass="primary"/>
+                </VBox>
+                <VBox fx:id="auctionForm" spacing="14" styleClass="panel">
+                    <Label fx:id="product" styleClass="heading" wrapText="true"/>
+                    <Label fx:id="basePrice" styleClass="price"/>
+                    <Label text="Bước giá (VNĐ)" styleClass="strong"/>
+                    <TextField fx:id="step"/>
+                    <Label text="Thời gian bắt đầu" styleClass="strong"/>
+                    <HBox spacing="12">
+                        <DatePicker fx:id="startDay" editable="false"/>
+                        <TextField fx:id="startTime" promptText="HH:mm"/>
+                    </HBox>
+                    <Label text="Thời gian kết thúc" styleClass="strong"/>
+                    <HBox spacing="12">
+                        <DatePicker fx:id="endDay" editable="false"/>
+                        <TextField fx:id="endTime" promptText="HH:mm"/>
+                    </HBox>
+                    <Button text="Tạo phiên đấu giá" onAction="#createAuction" styleClass="primary"/>
+                </VBox>
             </VBox>
-
-            <!-- Cột phải: Tải ảnh & Xem trước -->
-            <VBox prefWidth="420.0" spacing="14.0" styleClass="glass-card">
-               <padding>
-                  <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
-               </padding>
-               <children>
-                  <Label style="-fx-text-fill: #3B82F6; -fx-font-size: 16px; -fx-font-weight: bold;" text="HÌNH ẢNH MINH HỌA SẢN PHẨM" />
-                  <Separator opacity="0.2" />
-
-                  <StackPane prefHeight="250.0" style="-fx-background-color: #090B10; -fx-background-radius: 10; -fx-border-color: #1F2937; -fx-border-radius: 10;">
-                     <children>
-                        <Label fx:id="imagePlaceholderLabel" style="-fx-text-fill: #6B7280; -fx-font-size: 13px;" text="Chưa chọn ảnh sản phẩm" />
-                        <ImageView fx:id="previewImageView" fitHeight="230.0" fitWidth="360.0" pickOnBounds="true" preserveRatio="true" />
-                     </children>
-                  </StackPane>
-
-                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleChooseImage" styleClass="outline-button" text="📁 Chọn ảnh từ máy tính (.JPG / .PNG)" />
-                  <Label fx:id="imagePathLabel" style="-fx-text-fill: #9CA3AF; -fx-font-size: 11px;" text="Chưa có tệp nào được chọn" wrapText="true" />
-
-                  <Separator opacity="0.2" />
-                  <VBox spacing="6.0" style="-fx-background-color: #090B10; -fx-padding: 14; -fx-background-radius: 8; -fx-border-color: #1F2937; -fx-border-radius: 8;">
-                     <children>
-                        <Label style="-fx-text-fill: #60A5FA; -fx-font-size: 12px; -fx-font-weight: bold;" text="QUY TRÌNH KIỂM DUYỆT 8BID" />
-                        <Label style="-fx-text-fill: #9CA3AF; -fx-font-size: 12px;" text="1. Tài sản gửi lên sẽ ở trạng thái Chờ duyệt (Pending).&#10;2. Quản trị viên (Admin) xác minh thông tin trong vòng 15 phút.&#10;3. Phiên tự động lên sàn ngay khi được phê duyệt." wrapText="true" />
-                     </children>
-                  </VBox>
-               </children>
-            </VBox>
-         </children>
-      </HBox>
-   </center>
+        </ScrollPane>
+    </center>
 </BorderPane>

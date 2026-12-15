@@ -1,133 +1,92 @@
 package com.N8.client.controllers;
 
-import com.N8.client.UserSession;
-import javafx.event.ActionEvent;
+import com.N8.domain.entity.user.*;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
-import javafx.stage.Stage;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.time.LocalDate;
+import java.time.Period;
 
-public class LoginController {
+public class LoginController extends Screen {
+    @FXML private TextField username, email, phone, address;
+    @FXML private PasswordField password, confirmPassword;
+    @FXML private DatePicker dob;
+    @FXML private RadioButton bidder, seller;
+    @FXML private Label intro, heading, subtitle, hint;
+    @FXML private Button submit, toggle;
+    @FXML private VBox personal, registration;
+    private boolean registering;
 
-    @FXML private Button loginTabBtn;
-    @FXML private Button registerTabBtn;
-    @FXML private TextField usernameField;
-    @FXML private PasswordField passwordField;
-    @FXML private PasswordField confirmPasswordField;
-    @FXML private HBox loginOptionsBox;
-    @FXML private CheckBox rememberCheck;
-    @FXML private Button submitBtn;
-    @FXML private Label errorLabel;
-
-    private boolean isRegisterMode = false;
-
-    private static final Map<String, String> MOCK_USERS = new HashMap<>(Map.of(
-        "khanh", "123456",
-        "admin", "admin123",
-        "seller", "123456"
-    ));
-
-    @FXML
-    public void switchToLogin(ActionEvent event) {
-        isRegisterMode = false;
-        loginTabBtn.getStyleClass().setAll("tab-btn-active");
-        registerTabBtn.getStyleClass().setAll("tab-btn-inactive");
-
-        confirmPasswordField.setVisible(false);
-        confirmPasswordField.setManaged(false);
-        confirmPasswordField.clear();
-
-        loginOptionsBox.setVisible(true);
-        loginOptionsBox.setManaged(true);
-
-        submitBtn.setText("ĐĂNG NHẬP");
+    @FXML private void initialize() {
+        displayForm(false);
     }
 
-    @FXML
-    public void switchToRegister(ActionEvent event) {
-        isRegisterMode = true;
-        registerTabBtn.getStyleClass().setAll("tab-btn-active");
-        loginTabBtn.getStyleClass().setAll("tab-btn-inactive");
-
-        confirmPasswordField.setVisible(true);
-        confirmPasswordField.setManaged(true);
-
-        loginOptionsBox.setVisible(false);
-        loginOptionsBox.setManaged(false);
-
-        submitBtn.setText("ĐĂNG KÝ");
-        errorLabel.setText("");
+    @FXML private void toggleForm() {
+        displayForm(!registering);
     }
 
-    @FXML
-    public void handleLogin(ActionEvent event) {
-        String username = usernameField.getText().trim();
-        String password = passwordField.getText().trim();
+    private void displayForm(boolean register) {
+        registering = register;
+        Ui.visible(personal, register);
+        Ui.visible(registration, register);
+        password.clear();
+        confirmPassword.clear();
+        message("");
+        intro.setText(register ? "Đăng ký để tham gia đấu giá hoặc mở phiên bán hàng trên 8XBID."
+                : "Nền tảng đấu giá trực tuyến minh bạch, an toàn và bảo mật cho mọi phiên giao dịch.");
+        heading.setText(register ? "Tạo tài khoản mới" : "Đăng nhập");
+        subtitle.setText(register ? "Tên đăng nhập từ 7 đến 20 ký tự, không có khoảng trắng."
+                : "Đăng nhập để truy cập hệ thống đấu giá 8XBID");
+        password.setPromptText(register ? "7–15 ký tự, có chữ hoa và chữ thường" : "Nhập mật khẩu");
+        submit.setText(register ? "Tạo tài khoản" : "Đăng nhập");
+        hint.setText(register ? "Đã có tài khoản?" : "Bạn chưa có tài khoản?");
+        toggle.setText(register ? "Đăng nhập" : "Đăng ký ngay");
+    }
 
-        if (username.isEmpty() || password.isEmpty()) {
-            showFeedback("Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!", true);
+    @FXML private void submitForm() {
+        String name = username.getText();
+        String secret = password.getText();
+        if (name.isBlank() || secret.isBlank()) {
+            error("Vui lòng nhập tên đăng nhập và mật khẩu.");
+            return;
+        }
+        if (!registering) {
+            run(() -> data(socket.sendLogin(name, secret), User.class), user -> {
+                if (!(user instanceof Bidder || user instanceof Seller || user instanceof Admin)) {
+                    error("Vai trò tài khoản không hợp lệ.");
+                    return;
+                }
+                ClientSessionContext.login(user);
+                password.clear();
+                show("home");
+            });
             return;
         }
 
-        if (isRegisterMode) {
-            String confirmPass = confirmPasswordField.getText().trim();
-            if (confirmPass.isEmpty()) {
-                showFeedback("Vui lòng nhập lại mật khẩu để xác nhận!", true);
-                return;
-            }
-            if (!password.equals(confirmPass)) {
-                showFeedback("Mật khẩu nhập lại không khớp!", true);
-                return;
-            }
-            if (MOCK_USERS.containsKey(username.toLowerCase())) {
-                showFeedback("Tên đăng nhập này đã tồn tại!", true);
-                return;
-            }
-
-            MOCK_USERS.put(username.toLowerCase(), password);
-            passwordField.clear();
-            switchToLogin(event);
-            showFeedback("Đăng ký thành công! Vui lòng đăng nhập tài khoản vừa tạo.", false);
-            return;
+        String mail = email.getText().strip();
+        String number = phone.getText();
+        String location = address.getText().strip();
+        LocalDate birth = dob.getValue();
+        if (!name.matches("(?U)^\\S{7,20}$")) {
+            error("Tên đăng nhập phải có 7–20 ký tự và không có khoảng trắng.");
+        } else if (!secret.matches("^(?=.*[a-z])(?=.*[A-Z]).{7,15}$")) {
+            error("Mật khẩu cần 7–15 ký tự, có cả chữ hoa và chữ thường.");
+        } else if (!secret.equals(confirmPassword.getText())) {
+            error("Mật khẩu xác nhận chưa khớp.");
+        } else if (mail.isBlank() || location.isBlank() || !(bidder.isSelected() || seller.isSelected())) {
+            error("Vui lòng điền email, địa chỉ và chọn vai trò.");
+        } else if (!number.matches("^0\\d{9}$")) {
+            error("Số điện thoại cần đúng 10 chữ số, bắt đầu bằng 0.");
+        } else if (birth == null || Period.between(birth, LocalDate.now()).getYears() <= 16) {
+            error("Người đăng ký phải trên 16 tuổi.");
+        } else {
+            String role = bidder.isSelected() ? "bidder" : "seller";
+            run(() -> requireSuccess(socket.sendRegister(name, mail, secret, number, location, birth, role)), result -> {
+                displayForm(false);
+                message(result.getMessage());
+                password.requestFocus();
+            });
         }
-
-        String storedPass = MOCK_USERS.get(username.toLowerCase());
-        if (storedPass == null || !storedPass.equals(password)) {
-            showFeedback("Sai tên đăng nhập hoặc mật khẩu!", true);
-            return;
-        }
-
-        UserSession.setCurrentUsername(username);
-
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/N8/views/homeview.fxml"));
-            Parent homeRoot = loader.load();
-
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(homeRoot));
-            stage.setTitle("8BID PRESTIGE - Sàn Đấu Giá Trực Tuyến");
-            stage.centerOnScreen();
-        } catch (Exception e) {
-            e.printStackTrace();
-            showFeedback("Lỗi tải màn hình trang chủ (homeview.fxml)!", true);
-        }
-    }
-
-    private void showFeedback(String message, boolean isError) {
-        errorLabel.setStyle(isError
-            ? "-fx-text-fill: #FF6B6B; -fx-font-size: 12px;"
-            : "-fx-text-fill: #4ADE80; -fx-font-size: 12px;");
-        errorLabel.setText(message);
     }
 }

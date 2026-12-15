@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.AccountController" fx:id="root" stylesheets="@../css/theme.css" prefWidth="1200" prefHeight="780">
+    <left><fx:include fx:id="sidebar" source="sidebar.fxml"/></left>
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+            <VBox spacing="18" styleClass="content">
+                <Label text="Tài khoản" styleClass="title"/>
+                <Label fx:id="feedback" styleClass="feedback" wrapText="true" visible="false" managed="false"/>
+                <VBox spacing="18" styleClass="panel">
+                    <HBox spacing="14" alignment="CENTER_LEFT">
+                        <Label fx:id="initials" styleClass="avatar"/>
+                        <VBox spacing="4">
+                            <Label fx:id="name" styleClass="heading"/>
+                            <Label fx:id="role" styleClass="muted"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Chỉnh sửa hồ sơ" disable="true" styleClass="secondary"/>
+                    </HBox>
+                    <Separator/>
+                    <GridPane hgap="24" vgap="12">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+                        <Label text="Email" styleClass="muted"/>
+                        <Label text="Số điện thoại" styleClass="muted" GridPane.columnIndex="1"/>
+                        <Label fx:id="email" wrapText="true" styleClass="strong" GridPane.rowIndex="1"/>
+                        <Label fx:id="phone" styleClass="strong" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                        <Label text="Ngày sinh" styleClass="muted" GridPane.rowIndex="2"/>
+                        <Label text="Địa chỉ" styleClass="muted" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                        <Label fx:id="dob" styleClass="strong" GridPane.rowIndex="3"/>
+                        <Label fx:id="address" styleClass="strong" wrapText="true" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                    </GridPane>
+                </VBox>
+                <VBox fx:id="autoPanel" spacing="14" styleClass="panel" visible="false" managed="false">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Đặt giá tự động" styleClass="heading"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <ToggleButton fx:id="enabled" styleClass="switch"/>
+                    </HBox>
+                    <Label text="Mức giá tối đa (VNĐ)" styleClass="strong"/>
+                    <TextField fx:id="limit" promptText="Nhập mức giá tối đa"/>
+                    <Button text="Lưu cài đặt" styleClass="primary" onAction="#save"/>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

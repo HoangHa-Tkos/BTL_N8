@@ -1,51 +1,60 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.CheckBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.PasswordField?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
-
-<StackPane fx:controller="com.N8.client.controllers.LoginController" prefHeight="700.0" prefWidth="1100.0" styleClass="root-dark" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
-   <children>
-      <VBox alignment="CENTER" maxHeight="520.0" maxWidth="390.0" spacing="15.0" styleClass="glass-card">
-         <padding>
-            <Insets bottom="32.0" left="32.0" right="32.0" top="32.0" />
-         </padding>
-         <children>
-            <VBox alignment="CENTER" spacing="2.0">
-               <children>
-                  <Label styleClass="brand-title" text="8BID" />
-                  <Label styleClass="brand-subtitle" text="PRESTIGE" />
-               </children>
-               <VBox.margin>
-                  <Insets bottom="6.0" />
-               </VBox.margin>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.LoginController" fx:id="root" stylesheets="@../css/theme.css" prefWidth="1200" prefHeight="780" fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER">
+    <fx:define><ToggleGroup fx:id="roles"/></fx:define>
+    <StackPane styleClass="login-page">
+        <HBox maxWidth="1000" maxHeight="-Infinity" styleClass="login-card">
+            <VBox alignment="CENTER_LEFT" spacing="12" prefWidth="390" minWidth="305" styleClass="intro">
+                <SVGPath styleClass="mark" content="M2 24 L24 2 L44 22 L22 44 Z M32 34 L61 63 L54 70 L25 41 M0 69 H33 M4 60 H29"/>
+                <Label text="8XBID" styleClass="wordmark"/>
+                <Label text="Uy tín hàng đầu" styleClass="tagline"/>
+                <Label fx:id="intro" wrapText="true" styleClass="intro-copy"/>
             </VBox>
-            <HBox alignment="CENTER" spacing="6.0" styleClass="tab-container">
-               <children>
-                  <Button fx:id="loginTabBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#switchToLogin" styleClass="tab-btn-active" text="Đăng nhập" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="registerTabBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#switchToRegister" styleClass="tab-btn-inactive" text="Đăng ký" HBox.hgrow="ALWAYS" />
-               </children>
-            </HBox>
-            <TextField fx:id="usernameField" promptText="Tên đăng nhập" styleClass="input" />
-            <PasswordField fx:id="passwordField" promptText="Mật khẩu" styleClass="input" />
-            <PasswordField fx:id="confirmPasswordField" managed="false" promptText="Nhập lại mật khẩu" styleClass="input" visible="false" />
-            <HBox fx:id="loginOptionsBox" alignment="CENTER_LEFT">
-               <children>
-                  <CheckBox fx:id="rememberCheck" mnemonicParsing="false" style="-fx-text-fill: #B0B5C0; -fx-font-size: 12px;" text="Ghi nhớ đăng nhập" />
-                  <Region HBox.hgrow="ALWAYS" />
-                  <Label style="-fx-text-fill: #E8C382; -fx-font-size: 12px; -fx-cursor: hand;" text="Quên mật khẩu?" />
-               </children>
-            </HBox>
-            <Button fx:id="submitBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleLogin" styleClass="primary-button" text="ĐĂNG NHẬP" />
-            <Label fx:id="errorLabel" style="-fx-text-fill: #FF6B6B; -fx-font-size: 12px;" text="" />
-         </children>
-      </VBox>
-   </children>
-</StackPane>
+            <VBox spacing="13" styleClass="auth" HBox.hgrow="ALWAYS" prefWidth="590">
+                <Label fx:id="heading" styleClass="title"/>
+                <Label fx:id="subtitle" styleClass="muted" wrapText="true"/>
+                <VBox spacing="6">
+                    <Label text="Tên đăng nhập" styleClass="strong"/>
+                    <TextField fx:id="username" promptText="Nhập tên đăng nhập"/>
+                </VBox>
+                <VBox fx:id="personal" spacing="10">
+                    <Label text="Email" styleClass="strong"/>
+                    <TextField fx:id="email" promptText="ten@example.com"/>
+                    <HBox spacing="12">
+                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                            <Label text="Số điện thoại" styleClass="strong"/>
+                            <TextField fx:id="phone" promptText="0xxxxxxxxx"/>
+                        </VBox>
+                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                            <Label text="Ngày sinh" styleClass="strong"/>
+                            <DatePicker fx:id="dob" maxWidth="Infinity" editable="false"/>
+                        </VBox>
+                    </HBox>
+                    <Label text="Địa chỉ" styleClass="strong"/>
+                    <TextField fx:id="address" promptText="Số nhà, đường, phường/xã, tỉnh/thành phố"/>
+                </VBox>
+                <VBox spacing="6">
+                    <Label text="Mật khẩu" styleClass="strong"/>
+                    <PasswordField fx:id="password"/>
+                </VBox>
+                <VBox fx:id="registration" spacing="10">
+                    <Label text="Nhập lại mật khẩu" styleClass="strong"/>
+                    <PasswordField fx:id="confirmPassword" promptText="Xác nhận mật khẩu"/>
+                    <Label text="Vai trò" styleClass="strong"/>
+                    <HBox spacing="20">
+                        <RadioButton fx:id="bidder" text="Người đấu giá" toggleGroup="$roles" selected="true"/>
+                        <RadioButton fx:id="seller" text="Người bán" toggleGroup="$roles"/>
+                    </HBox>
+                </VBox>
+                <Label fx:id="feedback" styleClass="feedback" wrapText="true"/>
+                <Button fx:id="submit" styleClass="primary" maxWidth="Infinity" defaultButton="true" onAction="#submitForm"/>
+                <HBox alignment="CENTER" spacing="6">
+                    <Label fx:id="hint" styleClass="muted"/>
+                    <Button fx:id="toggle" styleClass="link" onAction="#toggleForm"/>
+                </HBox>
+            </VBox>
+        </HBox>
+    </StackPane>
+</ScrollPane>

@@ -1,112 +1,108 @@
 package com.N8.client.controllers;
 
-import com.N8.client.UserSession;
-import javafx.event.ActionEvent;
+import com.N8.domain.entity.auction.Auction;
+import com.N8.domain.entity.item.Item;
+import com.N8.domain.enums.ItemStatus;
+import com.N8.domain.enums.ItemType;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.fxml.Initializable;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.stage.FileChooser;
-import javafx.stage.Stage;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
 
-import java.io.File;
-import java.net.URL;
-import java.util.ResourceBundle;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 
-public class CreateAuctionController implements Initializable {
+public class CreateAuctionController extends Screen {
+    @FXML private Label heading, firstLabel, secondLabel, product, basePrice;
+    @FXML private VBox itemForm, auctionForm;
+    @FXML private ComboBox<ItemType> category;
+    @FXML private TextField name, first, second, startingPrice, deposit, imageUrl, step, startTime, endTime;
+    @FXML private TextArea description;
+    @FXML private DatePicker startDay, endDay;
+    private Item item;
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm").withResolverStyle(ResolverStyle.STRICT);
 
-    @FXML private Label userBadgeLabel;
-    @FXML private TextField itemNameField;
-    @FXML private ComboBox<String> categoryBox;
-    @FXML private ComboBox<String> durationBox;
-    @FXML private TextField startPriceField;
-    @FXML private TextField stepPriceField;
-    @FXML private TextArea descriptionArea;
-    @FXML private Label feedbackLabel;
-    @FXML private Label imagePlaceholderLabel;
-    @FXML private ImageView previewImageView;
-    @FXML private Label imagePathLabel;
-
-    @Override
-    public void initialize(URL url, ResourceBundle rb) {
-        userBadgeLabel.setText(UserSession.getDisplayNameWithRole());
-        categoryBox.getItems().addAll("Electronics", "Vehicle", "Art", "Luxury Watch", "Real Estate");
-        categoryBox.setValue("Electronics");
-
-        durationBox.getItems().addAll("15 Phút (Đấu giá nhanh)", "1 Giờ", "24 Giờ", "3 Ngày");
-        durationBox.setValue("1 Giờ");
-    }
-
-    @FXML
-    public void handleChooseImage(ActionEvent event) {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Chọn hình ảnh sản phẩm");
-        chooser.getExtensionFilters().add(
-            new FileChooser.ExtensionFilter("Hình ảnh (*.png, *.jpg, *.jpeg)", "*.png", "*.jpg", "*.jpeg")
-        );
-        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        File file = chooser.showOpenDialog(stage);
-        if (file != null) {
-            previewImageView.setImage(new Image(file.toURI().toString()));
-            imagePlaceholderLabel.setVisible(false);
-            imagePathLabel.setText("Đã chọn: " + file.getName());
-        }
-    }
-
-    @FXML
-    public void handleSubmitAuction() {
-        String name = itemNameField.getText().trim();
-        String startRaw = startPriceField.getText().trim().replaceAll("[^0-9]", "");
-        String stepRaw = stepPriceField.getText().trim().replaceAll("[^0-9]", "");
-
-        if (name.isEmpty() || startRaw.isEmpty() || stepRaw.isEmpty()) {
-            feedbackLabel.setStyle("-fx-text-fill: #F87171; -fx-font-size: 12px;");
-            feedbackLabel.setText("Vui lòng điền đầy đủ Tên sản phẩm, Giá khởi điểm và Bước giá.");
+    @Override void enter(Object selection) {
+        if (!ClientSessionContext.isSeller()) {
+            show("home");
             return;
         }
-
-        // Đẩy vào danh sách chờ duyệt của AdminController
-        AdminController.addPendingItem(
-            name,
-            categoryBox.getValue(),
-            UserSession.getCurrentUsername(),
-            Long.parseLong(startRaw)
-        );
-
-        feedbackLabel.setStyle("-fx-text-fill: #4ADE80; -fx-font-size: 12px;");
-        feedbackLabel.setText("Đã gửi \"" + name + "\" sang hàng chờ Admin phê duyệt!");
-        handleResetFieldsOnly();
+        item = (Item) selection;
+        Ui.visible(itemForm, item == null);
+        Ui.visible(auctionForm, item != null);
+        if (item == null) {
+            heading.setText("Thêm sản phẩm");
+            category.getItems().setAll(ItemType.values());
+            category.setOnAction(event -> attributes());
+            category.getSelectionModel().selectFirst();
+            attributes();
+        } else {
+            heading.setText("Tạo phiên đấu giá");
+            product.setText(item.getName());
+            basePrice.setText("Giá khởi điểm: " + Ui.money(item.getStartingPrice()));
+            LocalDateTime start = LocalDateTime.now().plusMinutes(10);
+            startDay.setValue(start.toLocalDate());
+            startTime.setText(TIME.format(start));
+            endDay.setValue(start.plusHours(1).toLocalDate());
+            endTime.setText(TIME.format(start.plusHours(1)));
+        }
     }
 
-    @FXML
-    public void handleResetForm() {
-        handleResetFieldsOnly();
-        feedbackLabel.setText("");
+    private void attributes() {
+        first.clear();
+        second.clear();
+        firstLabel.setText(switch (category.getValue()) {
+            case ART -> "Tác giả";
+            case VEHICLE -> "Nhà sản xuất";
+            case ELECTRONICS -> "Thương hiệu";
+        });
+        secondLabel.setText(category.getValue() == ItemType.ART ? "Chất liệu" : "Mẫu");
     }
 
-    private void handleResetFieldsOnly() {
-        itemNameField.clear();
-        startPriceField.clear();
-        stepPriceField.clear();
-        descriptionArea.clear();
-        previewImageView.setImage(null);
-        imagePlaceholderLabel.setVisible(true);
-        imagePathLabel.setText("Chưa có tệp nào được chọn");
+    @FXML private void createItem() {
+        if (!ClientSessionContext.isSeller() || item != null) return;
+        long price = Ui.amount(startingPrice);
+        long hold = Ui.amount(deposit);
+        String title = name.getText().strip();
+        String details = description.getText().strip();
+        String url = imageUrl.getText().strip();
+        String type = category.getValue().name();
+        String one = first.getText().strip();
+        String two = second.getText().strip();
+        if (title.isEmpty() || details.isEmpty() || one.isEmpty() || two.isEmpty()) {
+            error("Vui lòng điền tên, mô tả và các thuộc tính sản phẩm.");
+        } else if (price <= 0 || hold > price || hold <= 0) {
+            error("Tiền cọc phải lớn hơn 0 và không vượt quá giá khởi điểm.");
+        } else if (!url.isEmpty() && !url.matches("https?://[^\\s]+")) {
+            error("Đường dẫn ảnh cần bắt đầu bằng http:// hoặc https://.");
+        } else {
+            run(() -> data(socket.sendCreateItem(type, title, details, price, hold, url, one, two), Item.class),
+                    added -> show("myitems", "Đã thêm " + added.getName() + " vào kho."));
+        }
     }
 
-    @FXML
-    public void handleBackToHome(ActionEvent event) throws Exception {
-        Parent root = FXMLLoader.load(getClass().getResource("/com/N8/views/homeview.fxml"));
-        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        stage.setScene(new Scene(root));
-        stage.centerOnScreen();
+    @FXML private void createAuction() {
+        if (!ClientSessionContext.isSeller() || item == null || item.getStatus() != ItemStatus.AVAILABLE) return;
+        long increment = Ui.amount(step);
+        if (increment <= 0 || startDay.getValue() == null || endDay.getValue() == null) {
+            error("Chọn ngày và nhập bước giá nguyên dương.");
+            return;
+        }
+        try {
+            LocalDateTime start = startDay.getValue().atTime(LocalTime.parse(startTime.getText(), TIME));
+            LocalDateTime end = endDay.getValue().atTime(LocalTime.parse(endTime.getText(), TIME));
+            if (!start.isAfter(LocalDateTime.now()) || !end.isAfter(start)) {
+                error("Chọn thời gian bắt đầu trong tương lai và kết thúc sau khi bắt đầu.");
+                return;
+            }
+            run(() -> data(socket.sendCreateAuction(item.getId(), increment, start, end), Auction.class),
+                    created -> show("myitems", "Đã tạo phiên cho " + created.getItem().getName()));
+        } catch (DateTimeParseException ex) {
+            error("Nhập giờ theo định dạng HH:mm, ví dụ 14:30.");
+        }
     }
+
+    @FXML private void back() { show("myitems"); }
 }

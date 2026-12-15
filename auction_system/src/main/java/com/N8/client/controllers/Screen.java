@@ -1,0 +1,138 @@
+package com.N8.client.controllers;
+
+import com.N8.client.network.ClientSocket;
+import com.N8.domain.result.AuctionResult;
+import javafx.application.Platform;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
+
+abstract class Screen {
+    protected final ClientSocket socket = ClientSessionContext.socket;
+    @FXML protected Parent root;
+    @FXML protected Label feedback;
+    @FXML private SidebarController sidebarController;
+
+    void enter(Object selection) {}
+    void leave() {}
+
+    final void show(String name) {
+        show(name, null);
+    }
+
+    final void show(String name, Object selection) {
+        Scene scene = root.getScene();
+        if (scene == null) return;
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/N8/views/" + name + "view.fxml"));
+            Parent page = loader.load();
+            Screen next = loader.getController();
+            leave();
+            scene.setRoot(page);
+            if (next.sidebarController != null) next.sidebarController.connect(next, name);
+            next.watchWindow();
+            next.enter(selection);
+        } catch (IOException ex) {
+            error("Không mở được màn hình " + name + ".");
+            ex.printStackTrace();
+        }
+    }
+
+    private void watchWindow() {
+        root.getScene().getWindow().setOnHidden(event -> {
+            leave();
+            ClientSessionContext.network.execute(socket::closeConnection);
+        });
+    }
+
+    final void logout() {
+        run(() -> {
+            try {
+                if (socket.isConnected()) socket.sendLogout();
+            } finally {
+                socket.closeConnection();
+            }
+            return null;
+        }, ignored -> endSession(), reason -> endSession());
+    }
+
+    private void endSession() {
+        ClientSessionContext.logout();
+        show("login");
+    }
+
+    final void run(Callable<?> work, Runnable done) {
+        run(work, ignored -> done.run());
+    }
+
+    final <T> void run(Callable<T> work, Consumer<T> done) {
+        run(work, done, this::error);
+    }
+
+    final <T> void run(Callable<T> work, Consumer<T> done, Consumer<String> failure) {
+        if (root.isDisabled()) return;
+        root.setDisable(true);
+        message("Đang xử lý…");
+        async(work, result -> {
+            root.setDisable(false);
+            message("");
+            done.accept(result);
+        }, reason -> {
+            root.setDisable(false);
+            failure.accept(reason);
+        });
+    }
+
+    final <T> void async(Callable<T> work, Consumer<T> done, Consumer<String> failure) {
+        ClientSessionContext.network.execute(() -> {
+            try {
+                T result = work.call();
+                Platform.runLater(() -> {
+                    if (root.getScene() != null) done.accept(result);
+                });
+            } catch (Exception ex) {
+                if (ex instanceof IOException) socket.closeConnection();
+                String reason = ex instanceof IOException
+                        ? "Mất kết nối máy chủ. Vui lòng đăng nhập lại. " + ex.getMessage()
+                        : ex.getMessage();
+                Platform.runLater(() -> {
+                    if (root.getScene() != null) failure.accept(reason);
+                });
+            }
+        });
+    }
+
+    static AuctionResult requireSuccess(AuctionResult result) {
+        if (!result.isSuccess()) throw new IllegalStateException(result.getMessage());
+        return result;
+    }
+
+    static <T> T data(AuctionResult result, Class<T> type) {
+        Object value = requireSuccess(result).getData();
+        if (!type.isInstance(value)) throw new IllegalStateException("Máy chủ trả về dữ liệu không hợp lệ.");
+        return type.cast(value);
+    }
+
+    static <T> List<T> list(AuctionResult result, Class<T> type) {
+        List<?> values = data(result, List.class);
+        return values.stream().map(type::cast).toList();
+    }
+
+    final void message(String text) {
+        feedback.setText(text);
+        feedback.setStyle("");
+        Ui.visible(feedback, text != null && !text.isBlank());
+    }
+
+    final void error(String text) {
+        message(text == null || text.isBlank() ? "Không thể thực hiện yêu cầu." : text);
+        feedback.setStyle("-fx-text-fill: #b42318;");
+    }
+}

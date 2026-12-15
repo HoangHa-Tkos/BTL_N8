@@ -1,192 +1,254 @@
 package com.N8.client.controllers;
 
-import com.N8.client.UserSession;
+import com.N8.domain.entity.auction.Auction;
+import com.N8.domain.entity.auction.Bid;
+import com.N8.domain.entity.user.Bidder;
+import com.N8.domain.enums.AuctionStatus;
+import com.N8.domain.enums.ServerEventType;
+import com.N8.domain.event.ServerEvent;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
-import javafx.event.ActionEvent;
+import javafx.application.Platform;
+import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.fxml.Initializable;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.chart.LineChart;
-import javafx.scene.chart.XYChart;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
-import javafx.scene.image.ImageView;
-import javafx.stage.Stage;
+import javafx.scene.chart.*;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 import javafx.util.Duration;
+import javafx.util.StringConverter;
 
-import java.net.URL;
-import java.text.NumberFormat;
-import java.time.LocalTime;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
-import java.util.ResourceBundle;
+import java.util.*;
+import java.util.function.Consumer;
 
-public class AuctionRoomController implements Initializable {
+public class AuctionRoomController extends Screen {
+    @FXML private Label title, description, seller, initials, leader, state, price, terms, clock, bidMessage;
+    @FXML private StackPane photo;
+    @FXML private VBox bidForm;
+    @FXML private HBox increments;
+    @FXML private TextField amount, autoLimit;
+    @FXML private Button enableAuto;
+    @FXML private TableView<Receipt> history;
+    @FXML private TableColumn<Receipt, String> bidderName, received, bidPrice;
+    @FXML private LineChart<Number, Number> chart;
+    @FXML private NumberAxis timeAxis;
 
-    @FXML private Label roomHeaderLabel;
-    @FXML private Label walletBalanceLabel;
-    @FXML private Label categoryBadgeLabel;
-    @FXML private Label sellerLabel;
-    @FXML private ImageView itemImageView;
-    @FXML private Label itemNameLabel;
-    @FXML private Label itemDescLabel;
-    @FXML private Label statusBadgeLabel;
-    @FXML private Label countdownLabel;
-    @FXML private Label currentPriceLabel;
-    @FXML private Label highestBidderLabel;
-    @FXML private TextField bidAmountField;
-    @FXML private Button placeBidBtn;
-    @FXML private CheckBox autoBidCheck;
-    @FXML private TextField maxAutoBidField;
-    @FXML private Label bidFeedbackLabel;
-    @FXML private LineChart<String, Number> priceChart;
-    @FXML private ListView<String> bidHistoryList;
+    private record Receipt(Bid bid, long milliseconds) {}
+    private record Snapshot(Auction auction, List<Bid> bids) {}
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss")
+            .withZone(ZoneId.systemDefault());
+    private static final DateTimeFormatter PRECISE_TIME = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
+            .withZone(ZoneId.systemDefault());
+    private final Map<String, Long> receipts = new HashMap<>();
+    private final XYChart.Series<Number, Number> series = new XYChart.Series<>();
+    private final Timeline timer = new Timeline(new KeyFrame(Duration.seconds(1), event -> tick()));
+    private final Consumer<ServerEvent> listener = this::onEvent;
+    private Auction auction;
+    private boolean joined, loading, needsRefresh, expired;
+    private long lastReceipt;
 
-    private long currentPrice = 2_450_000_000L;
-    private final long minStep = 50_000_000L;
-    private int remainingSeconds = 180;
-    private Timeline timer;
-    private final XYChart.Series<String, Number> priceSeries = new XYChart.Series<>();
-    private final NumberFormat vndFormat = NumberFormat.getInstance(Locale.of("vi", "VN"));
-    private final DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("HH:mm:ss");
-
-    @Override
-    public void initialize(URL url, ResourceBundle rb) {
-        if (walletBalanceLabel != null) {
-            walletBalanceLabel.setText(formatVND(UserSession.getWalletBalance()));
+    @Override void enter(Object selection) {
+        auction = (Auction) selection;
+        setupHistory();
+        Ui.numeric(amount);
+        Ui.numeric(autoLimit);
+        var item = auction.getItem();
+        Ui.photo(photo, item);
+        title.setText(item.getName());
+        description.setText(item.getDescription());
+        String name = auction.getSeller().getUserName();
+        seller.setText(name);
+        initials.setText(name.substring(0, 1).toUpperCase(Locale.ROOT));
+        terms.setText("Giá khởi điểm: " + Ui.money(item.getStartingPrice())
+                + "   •   Bước giá: " + Ui.money(auction.getBidIncrement()));
+        for (int multiplier : List.of(1, 2, 4)) {
+            if (auction.getBidIncrement() > Long.MAX_VALUE / multiplier) break;
+            long step = multiplier * auction.getBidIncrement();
+            Button quick = Ui.button("+" + Ui.money(step), "secondary", () -> {
+                if (auction.getCurrentPrice() <= Long.MAX_VALUE - step) {
+                    amount.setText(String.valueOf(auction.getCurrentPrice() + step));
+                } else error("Mức giá vượt giới hạn.");
+            });
+            quick.setMinWidth(0);
+            increments.getChildren().add(quick);
         }
-
-        priceChart.getData().add(priceSeries);
-        addChartPoint("21:00:00", 2100);
-        addChartPoint("21:05:12", 2250);
-        addChartPoint("21:10:45", 2450);
-
-        bidHistoryList.getItems().addAll(
-            "[21:10:45] MinhAnh_HN — 2.450.000.000 đ",
-            "[21:05:12] TuanKiet99 — 2.250.000.000 đ",
-            "[21:00:00] GiaBao_SG — 2.100.000.000 đ"
-        );
-        updatePriceDisplay();
-        startCountdown();
-    }
-
-    public void setItemData(String name, String category, String detail, long initialPrice, String localImg, String fallbackUrl) {
-        itemNameLabel.setText(name);
-        categoryBadgeLabel.setText(category.toUpperCase());
-        itemDescLabel.setText(detail);
-        this.currentPrice = initialPrice;
-        updatePriceDisplay();
-        if (itemImageView != null) {
-            itemImageView.setImage(HomeController.loadProductImage(localImg, fallbackUrl));
+        if (ClientSessionContext.user() instanceof Bidder bidder) {
+            enableAuto.setDisable(!bidder.getIsBidAuto());
+            autoLimit.setDisable(!bidder.getIsBidAuto());
+            autoLimit.setPromptText(bidder.getIsBidAuto() ? "Mức tối đa (VNĐ)" : "Bật trong Tài khoản");
         }
-    }
-
-    private void startCountdown() {
-        timer = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
-            if (remainingSeconds > 0) {
-                remainingSeconds--;
-                int hrs = remainingSeconds / 3600;
-                int mins = (remainingSeconds % 3600) / 60;
-                int secs = remainingSeconds % 60;
-                countdownLabel.setText(String.format("%02d:%02d:%02d", hrs, mins, secs));
-            } else {
-                timer.stop();
-                statusBadgeLabel.setText("■ ĐÃ KẾT THÚC");
-                placeBidBtn.setDisable(true);
-                showBidFeedback("Phiên đấu giá đã đóng! Người thắng: " + highestBidderLabel.getText(), false);
-            }
-        }));
+        renderPrice(auction.getHighestBid());
+        tick();
         timer.setCycleCount(Timeline.INDEFINITE);
         timer.play();
+        String id = auction.getId();
+        socket.addEventListener(listener);
+        run(() -> requireSuccess(socket.sendJoinAuction(id)), result -> {
+            joined = true;
+            refresh();
+        });
     }
 
-    @FXML public void handleQuickBid50M(ActionEvent e)  { bidAmountField.setText(String.valueOf(currentPrice + 50_000_000L)); }
-    @FXML public void handleQuickBid100M(ActionEvent e) { bidAmountField.setText(String.valueOf(currentPrice + 100_000_000L)); }
-    @FXML public void handleQuickBid500M(ActionEvent e) { bidAmountField.setText(String.valueOf(currentPrice + 500_000_000L)); }
+    private void onEvent(ServerEvent event) {
+        if (event.getType() == ServerEventType.AUCTION_UPDATED) {
+            Platform.runLater(() -> {
+                if (joined && auction.getId().equals(event.getData())) refresh();
+            });
+        }
+    }
 
-    @FXML
-    public void handlePlaceBid() {
-        String rawInput = bidAmountField.getText().trim().replaceAll("[^0-9]", "");
-        if (rawInput.isEmpty()) {
-            showBidFeedback("Vui lòng nhập mức giá muốn đặt.", true);
+    private void refresh() {
+        if (loading) {
+            needsRefresh = true;
             return;
         }
+        if (!joined) return;
+        loading = true;
+        String id = auction.getId();
+        async(() -> {
+            Auction updated = data(socket.getAuctionDetail(id), Auction.class);
+            return new Snapshot(updated, list(socket.getBidHistory(id), Bid.class));
+        }, snapshot -> {
+            auction = snapshot.auction();
+            renderPrice(auction.getHighestBid());
+            renderHistory(snapshot.bids());
+            tick();
+            Ui.visible(bidForm, ClientSessionContext.isBidder() && !expired);
+            finishRefresh();
+        }, reason -> {
+            error(reason);
+            finishRefresh();
+        });
+    }
 
-        long bidAmount;
-        try {
-            bidAmount = Long.parseLong(rawInput);
-        } catch (NumberFormatException ex) {
-            showBidFeedback("Mức giá nhập vào không hợp lệ.", true);
+    private void finishRefresh() {
+        loading = false;
+        if (needsRefresh) {
+            needsRefresh = false;
+            refresh();
+        }
+    }
+
+    private void tick() {
+        clock.setText(Ui.remaining(auction.getEndTime()));
+        boolean wasExpired = expired;
+        expired = !auction.getEndTime().isAfter(LocalDateTime.now()) || auction.getStatus() != AuctionStatus.RUNNING;
+        state.setText(expired ? "Đã kết thúc" : "Đang diễn ra");
+        bidForm.setDisable(expired);
+        if (expired && !wasExpired && joined) refresh();
+    }
+
+    @FXML private void place() {
+        if (!joined || expired || !ClientSessionContext.isBidder()) return;
+        long value = Ui.amount(amount);
+        if (value <= 0) {
+            error("Vui lòng nhập số tiền nguyên dương hợp lệ.");
             return;
         }
+        String id = auction.getId();
+        bidMessage.setText("");
+        run(() -> data(socket.placeBid(id, value), Bid.class), bid -> {
+            recordTime(bid);
+            renderPrice(bid);
+            ClientSessionContext.readWallet(bid.getBidder());
+            amount.clear();
+            bidMessage.setText("Đã đặt giá " + Ui.money(bid.getAmount()));
+            refresh();
+        }, reason -> {
+            error(reason);
+            refresh();
+        });
+    }
 
-        long minValidBid = this.currentPrice + this.minStep;
-        if (bidAmount < minValidBid) {
-            showBidFeedback("Giá đặt phải lớn hơn hoặc bằng " + formatVND(minValidBid), true);
+    @FXML private void enableAutoBid() {
+        if (!joined || expired || !(ClientSessionContext.user() instanceof Bidder bidder)) return;
+        long limit = Ui.amount(autoLimit);
+        if (!bidder.getIsBidAuto() || limit <= 0 || limit > bidder.getMaxBidLimit()) {
+            error("Mức tự động phải lớn hơn 0 và trong giới hạn của tài khoản.");
             return;
         }
+        String id = auction.getId();
+        run(() -> requireSuccess(socket.sendSetAutoBid(id, limit)), result -> message(result.getMessage()));
+    }
 
-        long currentBalance = UserSession.getWalletBalance();
-        if (currentBalance < bidAmount) {
-            showBidFeedback("Số dư ví không đủ (" + formatVND(currentBalance) + "). Vui lòng vào Ví để nạp thêm!", true);
-            return;
+    @FXML private void disableAutoBid() {
+        if (!joined || expired || !ClientSessionContext.isBidder()) return;
+        String id = auction.getId();
+        run(() -> requireSuccess(socket.sendDisableAutoBid(id)), result -> {
+            autoLimit.clear();
+            message(result.getMessage());
+        });
+    }
+
+    private void renderPrice(Bid bid) {
+        leader.setText(bid == null ? "Chưa có lượt đặt giá" : bid.getBidder().getUserName());
+        price.setText(Ui.money(bid == null ? auction.getCurrentPrice() : bid.getAmount()));
+    }
+
+    private void setupHistory() {
+        history.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        bidderName.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().bid().getBidder().getUserName()));
+        received.setCellValueFactory(row -> new ReadOnlyStringWrapper(TIME.format(Instant.ofEpochMilli(row.getValue().milliseconds()))));
+        bidPrice.setCellValueFactory(row -> new ReadOnlyStringWrapper(Ui.money(row.getValue().bid().getAmount())));
+        chart.getData().add(series);
+        timeAxis.setTickLabelFormatter(new StringConverter<>() {
+            @Override public String toString(Number time) {
+                DateTimeFormatter format = timeAxis.getTickUnit() < 1000 ? PRECISE_TIME : TIME;
+                return format.format(Instant.ofEpochMilli(time.longValue()));
+            }
+            @Override public Number fromString(String input) {
+                throw new UnsupportedOperationException();
+            }
+        });
+    }
+
+    private long recordTime(Bid bid) {
+        // Preserve client receipt times across refreshes and order bids received in one batch.
+        return receipts.computeIfAbsent(bid.getId(), id -> {
+            lastReceipt = Math.max(System.currentTimeMillis(), lastReceipt + 1);
+            return lastReceipt;
+        });
+    }
+
+    private void renderHistory(List<Bid> bids) {
+        List<Receipt> rows = new ArrayList<>();
+        series.getData().clear();
+        for (Bid bid : bids) {
+            long time = recordTime(bid);
+            rows.add(new Receipt(bid, time));
+            series.getData().add(new XYChart.Data<>(time, bid.getAmount()));
         }
-
-        applyNewBid(UserSession.getCurrentUsername(), bidAmount);
-        bidAmountField.clear();
-    }
-
-    private void applyNewBid(String bidderName, long newAmount) {
-        currentPrice = newAmount;
-        highestBidderLabel.setText("Người dẫn đầu: " + bidderName);
-        updatePriceDisplay();
-
-        String now = LocalTime.now().format(timeFmt);
-        bidHistoryList.getItems().add(0, "[" + now + "] " + bidderName + " — " + formatVND(newAmount));
-        addChartPoint(now, newAmount / 1_000_000.0);
-
-        if (remainingSeconds <= 15) {
-            remainingSeconds += 30;
-            showBidFeedback("Anti-sniping kích hoạt! Đã gia hạn thêm +30 giây.", false);
-        } else {
-            showBidFeedback("Đặt giá thành công: " + formatVND(newAmount) + "!", false);
+        if (!rows.isEmpty()) {
+            long first = rows.getFirst().milliseconds();
+            long last = rows.getLast().milliseconds();
+            long step = Math.max(1, (last - first) / 5);
+            timeAxis.setAutoRanging(false);
+            timeAxis.setTickUnit(step);
+            timeAxis.setLowerBound(first - step);
+            timeAxis.setUpperBound(last + step);
         }
+        history.getItems().setAll(rows.reversed());
+        history.sort();
     }
 
-    private void showBidFeedback(String message, boolean isError) {
-        if (bidFeedbackLabel != null) {
-            bidFeedbackLabel.setStyle(isError
-                    ? "-fx-text-fill: #F87171; -fx-font-size: 12px; -fx-font-weight: bold;"
-                    : "-fx-text-fill: #4ADE80; -fx-font-size: 12px; -fx-font-weight: bold;");
-            bidFeedbackLabel.setText(message);
-        }
-    }
+    @FXML private void back() { show("home"); }
 
-    private void addChartPoint(String time, double millions) {
-        priceSeries.getData().add(new XYChart.Data<>(time, millions));
-    }
-
-    private void updatePriceDisplay() {
-        currentPriceLabel.setText(formatVND(currentPrice));
-    }
-
-    private String formatVND(long amount) {
-        return vndFormat.format(amount) + " đ";
-    }
-
-    @FXML
-    public void handleBackToHome(ActionEvent event) throws Exception {
-        if (timer != null) timer.stop();
-        Parent homeRoot = FXMLLoader.load(getClass().getResource("/com/N8/views/homeview.fxml"));
-        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        stage.setScene(new Scene(homeRoot));
-        stage.centerOnScreen();
+    @Override void leave() {
+        timer.stop();
+        socket.removeEventListener(listener);
+        if (!joined) return;
+        joined = false;
+        String id = auction.getId();
+        ClientSessionContext.network.execute(() -> {
+            if (socket.isConnected()) {
+                try {
+                    requireSuccess(socket.sendLeaveAuction(id));
+                } catch (java.io.IOException | IllegalStateException ex) {
+                    if (ex instanceof java.io.IOException) socket.closeConnection();
+                    System.err.println("Không thể rời phiên: " + ex.getMessage());
+                }
+            }
+        });
     }
 }
