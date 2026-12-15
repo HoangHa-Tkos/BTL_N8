@@ -24,7 +24,7 @@ public class ItemDetailController extends Screen {
         Ui.visible(details, true);
         Ui.photo(photo, item);
         name.setText(item.getName());
-        seller.setText(item.getSeller().getUserName());
+        seller.setText(Ui.displayName(item.getSeller()));
         price.setText(Ui.money(item.getFinalPrice()));
         startingPrice.setText("Giá khởi điểm: " + Ui.money(item.getStartingPrice()));
         status.setText(Ui.status(item.getStatus()));

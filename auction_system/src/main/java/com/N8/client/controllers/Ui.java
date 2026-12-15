@@ -1,6 +1,9 @@
 package com.N8.client.controllers;
 
+import com.N8.domain.entity.auction.Auction;
 import com.N8.domain.entity.item.Item;
+import com.N8.domain.entity.user.User;
+import com.N8.domain.enums.AuctionStatus;
 import com.N8.domain.enums.ItemStatus;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -113,6 +116,17 @@ final class Ui {
         } catch (NumberFormatException invalid) {
             return 0;
         }
+    }
+
+    static String displayName(User user) {
+        if (user == null || user.getUserName() == null || user.getUserName().isBlank()) return "—";
+        return user.getUserName();
+    }
+
+    static boolean running(Auction auction, LocalDateTime now) {
+        // getStatus() can change the status of the deserialized auction on the client.
+        return auction.getAucionStatus() == AuctionStatus.RUNNING
+                && !now.isBefore(auction.getStartTime()) && now.isBefore(auction.getEndTime());
     }
 
     static String remaining(LocalDateTime end) {
@@ -237,7 +251,7 @@ final class Ui {
         Label status = label(status(item.getStatus()), "badge");
         Label caption = label(seller ? "Giá khởi điểm" : "Giá cuối cùng", "muted");
         Label amount = label(money(seller ? item.getStartingPrice() : item.getFinalPrice()), "price");
-        Label sellerName = label("Người bán: " + item.getSeller().getUserName(), "muted");
+        Label sellerName = label("Người bán: " + displayName(item.getSeller()), "muted");
         VBox card = card(item, details, seller ? status : sellerName, new Separator(), caption, amount);
         if (!seller && item.getStatus() == ItemStatus.PENDING_PAYMENT) {
             VBox.setMargin(status, new Insets(0, 16, 10, 16));

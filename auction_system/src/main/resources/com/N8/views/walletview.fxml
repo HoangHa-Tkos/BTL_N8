@@ -20,12 +20,12 @@
                 <HBox spacing="18">
                     <VBox styleClass="panel" spacing="12" HBox.hgrow="ALWAYS" prefWidth="380" minWidth="0">
                         <Label text="Số dư khả dụng" styleClass="strong"/>
-                        <Label fx:id="available" styleClass="big-price" wrapText="true"/>
+                        <Label fx:id="available" text="0 ₫" styleClass="big-price" wrapText="true"/>
                         <Label fx:id="availabilityNote" styleClass="note" wrapText="true"/>
                     </VBox>
                     <VBox fx:id="lockedPanel" styleClass="panel" spacing="12" HBox.hgrow="ALWAYS" prefWidth="380" minWidth="0">
                         <Label text="Tiền đang tạm giữ" styleClass="strong"/>
-                        <Label fx:id="locked" styleClass="big-price" wrapText="true"/>
+                        <Label fx:id="locked" text="0 ₫" styleClass="big-price" wrapText="true"/>
                         <Label text="Tiền tạm giữ cho các phiên bạn đang dẫn đầu." styleClass="note" wrapText="true"/>
                     </VBox>
                 </HBox>

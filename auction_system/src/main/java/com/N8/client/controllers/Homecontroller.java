@@ -1,7 +1,6 @@
 package com.N8.client.controllers;
 
 import com.N8.domain.entity.auction.Auction;
-import com.N8.domain.enums.AuctionStatus;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
@@ -35,9 +34,8 @@ public class Homecontroller extends Screen {
     @FXML private void refresh() {
         Ui.visible(empty, false);
         run(() -> list(socket.getAuctions(), Auction.class), auctions -> {
-            running = auctions.stream()
-                    .filter(a -> a.getEndTime().isAfter(LocalDateTime.now()))
-                    .filter(a -> a.getStatus() == AuctionStatus.RUNNING).toList();
+            LocalDateTime now = LocalDateTime.now();
+            running = auctions.stream().filter(a -> Ui.running(a, now)).toList();
             render();
         });
     }
@@ -57,7 +55,7 @@ public class Homecontroller extends Screen {
         String query = search.getText().strip().toLowerCase(Locale.ROOT);
         for (Auction auction : running) {
             if (auction.getItem().getName().toLowerCase(Locale.ROOT).contains(query)
-                    || auction.getSeller().getUserName().toLowerCase(Locale.ROOT).contains(query)) {
+                    || Ui.displayName(auction.getSeller()).toLowerCase(Locale.ROOT).contains(query)) {
                 grid.getChildren().add(card(auction));
             }
         }
@@ -74,7 +72,7 @@ public class Homecontroller extends Screen {
         HBox summary = new HBox(6, Ui.label("Giá hiện tại", "muted"), spacer, clock);
         summary.setAlignment(Pos.CENTER_LEFT);
         VBox card = Ui.card(auction.getItem(), open,
-                Ui.label("Người bán: " + auction.getSeller().getUserName(), "muted"),
+                Ui.label("Người bán: " + Ui.displayName(auction.getSeller()), "muted"),
                 new Separator(), summary, Ui.label(Ui.money(auction.getCurrentPrice()), "price"));
         return card;
     }

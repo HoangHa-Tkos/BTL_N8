@@ -1,6 +1,7 @@
 @import "../css/theme.css";
 
 .page { -fx-padding: 24px; }
+.notice { -fx-padding: 12px 24px; }
 .panel { -fx-padding: 20px; }
 .title { -fx-font-size: 26px; }
 .heading { -fx-font-size: 18px; }

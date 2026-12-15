@@ -18,8 +18,9 @@ public class AccountController extends Screen {
 
     @Override void enter(Object selection) {
         User user = ClientSessionContext.user();
-        name.setText(user.getUserName());
-        initials.setText(user.getUserName().substring(0, 1).toUpperCase(Locale.ROOT));
+        String displayName = Ui.displayName(user);
+        name.setText(displayName);
+        initials.setText(displayName.substring(0, 1).toUpperCase(Locale.ROOT));
         email.setText(user.getEmail());
         phone.setText(user.getPhoneNumber());
         address.setText(user.getAddress());

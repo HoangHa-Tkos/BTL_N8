@@ -48,6 +48,7 @@ abstract class Screen {
     }
 
     private void watchWindow() {
+        if (root.getScene().getWindow() == null) return;
         root.getScene().getWindow().setOnHidden(event -> {
             leave();
             ClientSessionContext.network.execute(socket::closeConnection);
@@ -152,6 +153,9 @@ abstract class Screen {
 
     static <T> List<T> list(AuctionResult result, Class<T> type) {
         List<?> values = data(result, List.class);
+        if (values.stream().anyMatch(value -> !type.isInstance(value))) {
+            throw new ServerFeedback("Máy chủ trả về danh sách không hợp lệ.");
+        }
         return values.stream().map(type::cast).toList();
     }
 

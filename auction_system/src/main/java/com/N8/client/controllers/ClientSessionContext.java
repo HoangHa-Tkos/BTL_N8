@@ -25,7 +25,7 @@ final class ClientSessionContext {
     private ClientSessionContext() {}
 
     static void login(User authenticated) {
-        transfers.clear();
+        logout();
         user = authenticated;
         if (user instanceof Bidder bidder) {
             readWallet(bidder);

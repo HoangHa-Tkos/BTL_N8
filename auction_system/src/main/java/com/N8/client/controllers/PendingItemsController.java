@@ -48,6 +48,11 @@ public class PendingItemsController extends Screen {
         if (!ClientSessionContext.isBidder()) return;
         Item item = auction.getItem();
         long cost = accept ? item.getFinalPrice() : item.getItemDeposit();
+        // A failed payment for insufficient funds forfeits the deposit on the server.
+        if (accept && cost - item.getItemDeposit() > ClientSessionContext.available()) {
+            error("Số dư khả dụng và tiền cọc chưa đủ để thanh toán. Vui lòng nạp thêm tiền.");
+            return;
+        }
         String question = accept ? "Thanh toán " + Ui.money(cost) + " cho " + item.getName() + "?"
                 : "Từ chối thanh toán " + item.getName() + " và mất tiền cọc " + Ui.money(cost) + "?";
         if (!Ui.confirm(question)) return;

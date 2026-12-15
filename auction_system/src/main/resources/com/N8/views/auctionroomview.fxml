@@ -3,6 +3,9 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.chart.*?>
 <BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.AuctionRoomController" fx:id="root" stylesheets="@theme.css" prefWidth="1200" prefHeight="780">
+    <top>
+        <Label fx:id="feedback" styleClass="feedback, notice" wrapText="true" visible="false" managed="false"/>
+    </top>
     <center>
         <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
             <VBox spacing="18" styleClass="page">
@@ -10,7 +13,6 @@
                     <fx:include source="brandlogo.fxml"/>
                     <Button text="←  Quay lại danh sách phiên đấu giá" styleClass="link" onAction="#back"/>
                 </HBox>
-                <Label fx:id="feedback" styleClass="feedback" wrapText="true" visible="false" managed="false"/>
                 <GridPane hgap="22">
                     <columnConstraints>
                         <ColumnConstraints percentWidth="58.33"/>
@@ -48,6 +50,7 @@
                             <Label fx:id="terms" styleClass="muted" wrapText="true"/>
                             <VBox fx:id="bidForm" spacing="12" visible="false" managed="false">
                                 <Separator/>
+                                <Label fx:id="available" styleClass="muted" wrapText="true"/>
                                 <Label text="Mức giá đặt của bạn (VNĐ)" styleClass="strong"/>
                                 <TextField fx:id="amount" promptText="Nhập số tiền" onAction="#place"/>
                                 <GridPane fx:id="increments" hgap="8" styleClass="quick">
