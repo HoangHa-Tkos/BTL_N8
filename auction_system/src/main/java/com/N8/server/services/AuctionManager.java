@@ -502,7 +502,7 @@ public class AuctionManager {
 
 
     // Đăng xuất bằng cách xóa User khỏi danh sách đang đăng nhập.
-    public void removeUser(String username) {
+    public void removeUserByUsername(String username) {
 
         if (username == null || username.isBlank()) {
             return;
