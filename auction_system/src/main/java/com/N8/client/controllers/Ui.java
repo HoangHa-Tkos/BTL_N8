@@ -2,6 +2,7 @@ package com.N8.client.controllers;
 
 import com.N8.domain.entity.item.Item;
 import com.N8.domain.enums.ItemStatus;
+import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.scene.Node;
@@ -71,18 +72,32 @@ final class Ui {
 
     static void dateInput(DatePicker picker) {
         picker.setConverter(DATE_CONVERTER);
-        // Handle Enter before the form's default button can submit.
-        picker.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+        TextField editor = picker.getEditor();
+        editor.focusedProperty().addListener((observable, wasFocused, focused) -> {
+            if (!focused) commitDatePicker(picker);
+        });
+
+        // JavaFX can target either the editor or the picker. Leave calendar keys alone.
+        EventHandler<KeyEvent> enter = event -> {
             if (event.getCode() == KeyCode.ENTER && !picker.isShowing()) {
-                picker.commitValue();
-                picker.cancelEdit();
                 event.consume();
+                commitDatePicker(picker);
             }
+        };
+        editor.addEventFilter(KeyEvent.KEY_PRESSED, enter);
+        picker.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getTarget() == picker) enter.handle(event);
         });
-        // JavaFX commits on focus loss. Refresh the text even when the value is unchanged.
-        picker.focusedProperty().addListener((observable, wasFocused, focused) -> {
-            if (!focused) picker.cancelEdit();
-        });
+    }
+
+    static void commitDatePicker(DatePicker picker) {
+        TextField editor = picker.getEditor();
+        StringConverter<LocalDate> converter = picker.getConverter();
+        String text = editor.getText();
+        LocalDate parsed = converter.fromString(text == null ? "" : text.trim());
+        picker.setValue(parsed);
+        editor.setText(converter.toString(parsed));
+        picker.commitValue();
     }
 
     static void numeric(TextField field) {

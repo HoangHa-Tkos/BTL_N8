@@ -1,6 +1,7 @@
 package com.N8.client.controllers;
 
 import com.N8.domain.entity.user.*;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -20,6 +21,14 @@ public class LoginController extends Screen {
 
     @FXML private void initialize() {
         Ui.dateInput(dob);
+        feedback.textProperty().addListener((observable, previous, text) -> {
+            if (text == null || text.isBlank()) return;
+            Platform.runLater(() -> {
+                if (feedback.isVisible() && root instanceof ScrollPane page) {
+                    page.setVvalue(page.getVmax());
+                }
+            });
+        });
         displayForm(false);
     }
 
@@ -47,6 +56,16 @@ public class LoginController extends Screen {
     }
 
     @FXML private void submitForm() {
+        try {
+            submitCredentials();
+        } catch (Throwable t) {
+            root.setDisable(false);
+            t.printStackTrace();
+            error("Không thể xử lý biểu mẫu. Vui lòng kiểm tra thông tin và thử lại.");
+        }
+    }
+
+    private void submitCredentials() {
         String name = username.getText();
         String secret = password.getText();
         if (name.isBlank() || secret.isBlank()) {
@@ -69,7 +88,7 @@ public class LoginController extends Screen {
         String mail = email.getText().strip();
         String number = phone.getText();
         String location = address.getText().strip();
-        dob.commitValue();
+        Ui.commitDatePicker(dob);
         LocalDate birth = dob.getValue();
         if (!name.matches("(?U)^\\S{7,20}$")) {
             error("Tên đăng nhập phải có 7–20 ký tự và không có khoảng trắng.");
@@ -77,8 +96,10 @@ public class LoginController extends Screen {
             error("Mật khẩu cần 7–15 ký tự, có cả chữ hoa và chữ thường.");
         } else if (!secret.equals(confirmPassword.getText())) {
             error("Mật khẩu xác nhận chưa khớp.");
-        } else if (mail.isBlank() || location.isBlank() || !(bidder.isSelected() || seller.isSelected())) {
-            error("Vui lòng điền email, địa chỉ và chọn vai trò.");
+        } else if (!mail.matches("[^\\s@.]+(?:\\.[^\\s@.]+)*@[^\\s@.]+(?:\\.[^\\s@.]+)+")) {
+            error("Email không hợp lệ. Hãy nhập địa chỉ dạng ten@example.com");
+        } else if (location.isBlank() || !(bidder.isSelected() || seller.isSelected())) {
+            error("Vui lòng nhập địa chỉ và chọn vai trò.");
         } else if (!number.matches("^0\\d{9}$")) {
             error("Số điện thoại cần đúng 10 chữ số, bắt đầu bằng 0.");
         } else if (birth == null) {
@@ -89,7 +110,8 @@ public class LoginController extends Screen {
             String role = bidder.isSelected() ? "bidder" : "seller";
             run(() -> requireSuccess(socket.sendRegister(name, mail, secret, number, location, birth, role)), result -> {
                 displayForm(false);
-                message(result.getMessage());
+                String notice = result.getMessage();
+                message(notice == null || notice.isBlank() ? "Tạo tài khoản thành công. Vui lòng đăng nhập." : notice);
                 password.requestFocus();
             });
         }

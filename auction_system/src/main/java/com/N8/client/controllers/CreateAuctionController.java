@@ -93,8 +93,8 @@ public class CreateAuctionController extends Screen {
 
     @FXML private void createAuction() {
         if (!ClientSessionContext.isSeller() || item == null || item.getStatus() != ItemStatus.AVAILABLE) return;
-        startDay.commitValue();
-        endDay.commitValue();
+        Ui.commitDatePicker(startDay);
+        Ui.commitDatePicker(endDay);
         if (startDay.getValue() == null || endDay.getValue() == null) {
             error("Nhập ngày bắt đầu và kết thúc hợp lệ theo định dạng dd/MM/yyyy.");
             return;

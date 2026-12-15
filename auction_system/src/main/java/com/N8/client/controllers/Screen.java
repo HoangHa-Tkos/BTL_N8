@@ -10,6 +10,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
@@ -95,13 +97,17 @@ abstract class Screen {
             try {
                 T result = work.call();
                 Platform.runLater(() -> {
-                    if (root.getScene() != null) done.accept(result);
+                    if (root.getScene() == null) return;
+                    try {
+                        done.accept(result);
+                    } catch (Throwable t) {
+                        t.printStackTrace();
+                        failure.accept("Không thể xử lý phản hồi của máy chủ. Vui lòng thử lại.");
+                    }
                 });
-            } catch (Exception ex) {
-                if (ex instanceof IOException) socket.closeConnection();
-                String reason = ex instanceof IOException
-                        ? "Mất kết nối máy chủ. Vui lòng đăng nhập lại. " + ex.getMessage()
-                        : ex.getMessage();
+            } catch (Throwable t) {
+                if (t instanceof IOException) socket.closeConnection();
+                String reason = failureMessage(t);
                 Platform.runLater(() -> {
                     if (root.getScene() != null) failure.accept(reason);
                 });
@@ -109,14 +115,38 @@ abstract class Screen {
         });
     }
 
+    private static final class ServerFeedback extends IllegalStateException {
+        ServerFeedback(String message) {
+            super(message);
+        }
+    }
+
+    private static String failureMessage(Throwable t) {
+        if (t instanceof ServerFeedback && t.getMessage() != null && !t.getMessage().isBlank()) {
+            return t.getMessage();
+        }
+        t.printStackTrace();
+        if (t instanceof ConnectException) {
+            return "Không thể kết nối đến máy chủ. Vui lòng thử lại sau.";
+        }
+        if (t instanceof SocketTimeoutException || "Server response timeout".equals(t.getMessage())) {
+            return "Máy chủ phản hồi quá chậm. Vui lòng thử lại.";
+        }
+        if (t instanceof IOException) {
+            return "Mất kết nối máy chủ. Vui lòng kiểm tra kết nối và thử lại.";
+        }
+        return "Không thể thực hiện yêu cầu. Vui lòng thử lại.";
+    }
+
     static AuctionResult requireSuccess(AuctionResult result) {
-        if (!result.isSuccess()) throw new IllegalStateException(result.getMessage());
+        if (result == null) throw new ServerFeedback("Không nhận được phản hồi từ máy chủ. Vui lòng thử lại.");
+        if (!result.isSuccess()) throw new ServerFeedback(result.getMessage());
         return result;
     }
 
     static <T> T data(AuctionResult result, Class<T> type) {
         Object value = requireSuccess(result).getData();
-        if (!type.isInstance(value)) throw new IllegalStateException("Máy chủ trả về dữ liệu không hợp lệ.");
+        if (!type.isInstance(value)) throw new ServerFeedback("Máy chủ trả về dữ liệu không hợp lệ.");
         return type.cast(value);
     }
 

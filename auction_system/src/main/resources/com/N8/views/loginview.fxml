@@ -84,7 +84,8 @@
                         <RadioButton fx:id="seller" text="Người bán" toggleGroup="$roles"/>
                     </HBox>
                 </VBox>
-                <Label fx:id="feedback" styleClass="feedback" wrapText="true"/>
+                <Label fx:id="feedback" styleClass="feedback" wrapText="true" maxWidth="Infinity"
+                       minHeight="-Infinity" visible="false" managed="false"/>
                 <Button fx:id="submit" styleClass="primary" maxWidth="Infinity" defaultButton="true" onAction="#submitForm"/>
                 <Separator/>
                 <HBox alignment="CENTER" spacing="6">
