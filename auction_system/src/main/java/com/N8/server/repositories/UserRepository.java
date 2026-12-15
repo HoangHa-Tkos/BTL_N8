@@ -14,7 +14,7 @@ import java.util.List;
 
 public class UserRepository {
     // Kiểm tra email đã được sử dụng hay chưa
-    public boolean existsByEmail(String email) throws SQLException {
+    public static boolean existsByEmail(String email) throws SQLException {
         String sql = """
                 SELECT 1
                 FROM users
@@ -34,7 +34,7 @@ public class UserRepository {
     }
 
     // Kiểm tra username đã được sử dụng hay chưa
-    public boolean existsByUsername(String username) throws SQLException {
+    public static boolean existsByUsername(String username) throws SQLException {
         String sql = """
                 SELECT 1
                 FROM users
@@ -54,7 +54,7 @@ public class UserRepository {
     }
 
     // Lấy ID tài khoản thông qua email
-    public String findIdByEmail(String email) throws SQLException {
+    public static String findIdByEmail(String email) throws SQLException {
         String sql = """
                 SELECT id
                 FROM users
@@ -77,7 +77,7 @@ public class UserRepository {
     }
 
     // Lấy mật khẩu đã băm để phục vụ xác thực đăng nhập
-    public String findpasswordByEmail(String email) throws SQLException {
+    public static String findpasswordByEmail(String email) throws SQLException {
         String sql = """
                 SELECT password
                 FROM users
@@ -100,7 +100,7 @@ public class UserRepository {
     }
 
     // Lấy vai trò của tài khoản thông qua email
-    public String findRoleByEmail(String email) throws SQLException {
+    public static String findRoleByEmail(String email) throws SQLException {
         String sql = """
                 SELECT role
                 FROM users
@@ -124,7 +124,7 @@ public class UserRepository {
 
     // Tìm thông tin tài khoản bằng username hoặc email.
     // Phục vụ chức năng đăng nhập.
-    public LoginInfo findLoginInfoByUsernameOrEmail(String usernameOrEmail) throws SQLException {
+    public static LoginInfo findLoginInfoByUsernameOrEmail(String usernameOrEmail) throws SQLException {
         if (usernameOrEmail == null || usernameOrEmail.isBlank()) {
             return null;
         }
@@ -160,7 +160,7 @@ public class UserRepository {
 
     // Thêm thông tin chung của User vào bảng users.
     // Dùng chung Connection để có thể nằm trong transaction với bảng bidders hoặc sellers.
-    void insertCommonUser(Connection connection, User user, String password, String role) throws SQLException {
+    static void insertCommonUser(Connection connection, User user, String password, String role) throws SQLException {
         // Kiểm tra các đối tượng bắt buộc phải có.
         if (connection == null || user == null) {
             throw new IllegalArgumentException("Connection hoặc User không hợp lệ.");
@@ -219,7 +219,7 @@ public class UserRepository {
     }
 
     // Lưu tài khoản Admin vì Admin không có bảng thông tin riêng
-    public void saveAdmin(Admin admin, String password) throws SQLException {
+    public static void saveAdmin(Admin admin, String password) throws SQLException {
         if (admin == null) {
             throw new IllegalArgumentException("Admin không được null.");
         }
@@ -241,7 +241,7 @@ public class UserRepository {
     }
 
     // Cập nhật trạng thái hoạt động của tài khoản
-    public boolean updateActive(String userId, boolean isActive) throws SQLException {
+    public static boolean updateActive(String userId, boolean isActive) throws SQLException {
         String sql = """
                 UPDATE users
                 SET is_active = ?
@@ -258,7 +258,7 @@ public class UserRepository {
         }
     }
 
-    public List<String> findIdsByRole(String role) throws SQLException {
+    public static List<String> findIdsByRole(String role) throws SQLException {
         List<String> ids = new ArrayList<>();
 
         String sql = """

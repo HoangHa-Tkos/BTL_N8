@@ -287,7 +287,7 @@ public class ItemRepository {
                 String sellerId = resultSet.getString("seller_id");
 
                 // Tìm Seller thông qua Repository dùng chung Identity Map
-                Seller seller = sellerRepository.findById(sellerId);
+                Seller seller = SellerRepository.findById(sellerId);
 
                 if (seller == null) {
                     throw new SQLException("Không tìm thấy Seller của sản phẩm: " + itemId);

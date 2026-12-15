@@ -73,7 +73,9 @@ public class AuctionPersistenceService {
                 bidRepository.save(connection, auction.getId(), bid);
 
                 // Bước 2: Cập nhật số dư và tiền đang khóa của Bidder.
-                boolean bidderUpdated = bidderRepository.update(connection, bidder);
+                // Sử dụng API static nhưng vẫn truyền Connection hiện tại
+                // để giữ nguyên transaction chung.
+                boolean bidderUpdated = BidderRepository.update(connection, bidder);
 
                 if (!bidderUpdated) {
                     throw new SQLException("Không thể cập nhật thông tin Bidder");

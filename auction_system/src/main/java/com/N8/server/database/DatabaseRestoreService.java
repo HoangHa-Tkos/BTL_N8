@@ -60,10 +60,10 @@ public class DatabaseRestoreService {
 
     // Khôi phục tất cả Bidder
     private void restoreBidders() throws SQLException {
-        List<String> bidderIds = userRepository.findIdsByRole("BIDDER");
+        List<String> bidderIds = UserRepository.findIdsByRole("BIDDER");
 
         for (String bidderId : bidderIds) {
-            Bidder bidder = bidderRepository.findById(bidderId);
+            Bidder bidder = BidderRepository.findById(bidderId);
 
             if (bidder == null) {
                 throw new SQLException("Không thể khôi phục Bidder có ID: " + bidderId);
@@ -73,10 +73,10 @@ public class DatabaseRestoreService {
 
     // Khôi phục tất cả Seller
     private void restoreSellers() throws SQLException {
-        List<String> sellerIds = userRepository.findIdsByRole("SELLER");
+        List<String> sellerIds = UserRepository.findIdsByRole("SELLER");
 
         for (String sellerId : sellerIds) {
-            Seller seller = sellerRepository.findById(sellerId);
+            Seller seller = SellerRepository.findById(sellerId);
 
             if (seller == null) {
                 throw new SQLException("Không thể khôi phục Seller có ID: " + sellerId);

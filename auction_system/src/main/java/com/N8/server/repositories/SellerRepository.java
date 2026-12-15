@@ -14,16 +14,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SellerRepository {
-    private final UserRepository userRepository;
+    // Identity Map dùng chung để quản lý các đối tượng Seller
     private final IdentityMap identityMap;
 
+    // Khởi tạo SellerRepository với IdentityMap dùng chung.
     public SellerRepository(IdentityMap identityMap) {
+
+        if (identityMap == null) {
+            throw new IllegalArgumentException("IdentityMap không được null");
+        }
+
         this.identityMap = identityMap;
-        this.userRepository = new UserRepository();
+
+        // Đăng ký Repository để các phương thức static có thể sử dụng.
+        RepositoryRegistry.registerSellerRepository(this, identityMap);
     }
 
     // Lưu Seller vào bảng users và sellers trong cùng một transaction
-    public void save(Seller seller, String password) throws SQLException {
+    private void saveInternal(Seller seller, String password) throws SQLException {
         if (seller == null) {
             throw new IllegalArgumentException("Seller không được null.");
         }
@@ -33,7 +41,7 @@ public class SellerRepository {
             connection.setAutoCommit(false);
 
             try {
-                userRepository.insertCommonUser(connection, seller, password, "SELLER");
+                UserRepository.insertCommonUser(connection, seller, password, "SELLER");
 
                 String sql = """
                         INSERT INTO sellers (user_id, balance)
@@ -62,21 +70,23 @@ public class SellerRepository {
         identityMap.cacheSeller(seller);
     }
 
+    // Lưu Seller vào Database.
+    public static void save(Seller seller, String password) throws SQLException {
+        RepositoryRegistry.getSellerRepository().saveInternal(seller, password);
+    }
+
     // Cập nhật số dư Seller bằng một Connection riêng.
     // Dùng khi chỉ cần lưu thay đổi của một Seller độc lập.
-    public boolean update(Seller seller) throws SQLException {
+    private boolean updateInternal(Seller seller) throws SQLException {
 
-        if (seller == null || seller.getId() == null
-                || seller.getId().isBlank()) {
-            throw new IllegalArgumentException(
-                    "Seller không hợp lệ."
-            );
+        if (seller == null || seller.getId() == null || seller.getId().isBlank()) {
+            throw new IllegalArgumentException("Seller không hợp lệ");
         }
 
         try (Connection connection = DatabaseConnection.getConnection()) {
 
             // Gọi phương thức update nhận Connection để tránh lặp SQL.
-            return update(connection, seller);
+            return updateInternal(connection, seller);
         }
     }
 
@@ -84,28 +94,18 @@ public class SellerRepository {
     // Cập nhật số dư Seller bằng Connection được truyền từ bên ngoài.
     // Phương thức này không tự commit để có thể kết hợp với
     // những thay đổi khác trong cùng một Transaction.
-    public boolean update(
-            Connection connection,
-            Seller seller
-    ) throws SQLException {
+    private boolean updateInternal(Connection connection, Seller seller) throws SQLException {
 
         if (connection == null) {
-            throw new IllegalArgumentException(
-                    "Connection không được null."
-            );
+            throw new IllegalArgumentException("Connection không được null");
         }
 
-        if (seller == null || seller.getId() == null
-                || seller.getId().isBlank()) {
-            throw new IllegalArgumentException(
-                    "Seller không hợp lệ."
-            );
+        if (seller == null || seller.getId() == null || seller.getId().isBlank()) {
+            throw new IllegalArgumentException("Seller không hợp lệ");
         }
 
         if (seller.getBalance() < 0) {
-            throw new IllegalArgumentException(
-                    "Số dư Seller không được âm."
-            );
+            throw new IllegalArgumentException("Số dư Seller không được âm");
         }
 
         // Chỉ cập nhật thông tin số dư trong bảng sellers.
@@ -116,8 +116,7 @@ public class SellerRepository {
                 WHERE user_id = ?
                 """;
 
-        try (PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setLong(1, seller.getBalance());
             statement.setString(2, seller.getId());
@@ -127,9 +126,20 @@ public class SellerRepository {
         }
     }
 
+    // Cập nhật Seller bằng Connection riêng.
+    public static boolean update(Seller seller) throws SQLException {
+        return RepositoryRegistry.getSellerRepository().updateInternal(seller);
+    }
+
+    // Cập nhật Seller bằng Connection từ bên ngoài.
+    // Không tự commit transaction.
+    public static boolean update(Connection connection, Seller seller) throws SQLException {
+        return RepositoryRegistry.getSellerRepository().updateInternal(connection, seller);
+    }
+
 
     // Tìm Seller theo ID
-    public Seller findById(String sellerId) throws SQLException {
+    private Seller findByIdInternal(String sellerId) throws SQLException {
 
         // Kiểm tra IdentityMap trước
         Seller cachedSeller = identityMap.getSeller(sellerId);
@@ -174,34 +184,44 @@ public class SellerRepository {
         }
     }
 
+    // Tìm Seller theo ID.
+    public static Seller findById(String sellerId) throws SQLException {
+        return RepositoryRegistry.getSellerRepository().findByIdInternal(sellerId);
+    }
+
     // Tìm Seller theo email
-    public Seller findByEmail(String email) throws SQLException {
+    private Seller findByEmailInternal(String email) throws SQLException {
 
         if (email == null || email.isBlank()) {
             return null;
         }
 
         // Tìm ID tài khoản từ email.
-        String sellerId = userRepository.findIdByEmail(email);
+        String sellerId = UserRepository.findIdByEmail(email);
 
         if (sellerId == null) {
             return null;
         }
 
         // Truy xuất Seller bằng ID.
-        return findById(sellerId);
+        return findByIdInternal(sellerId);
+    }
+
+    // Tìm Seller theo email.
+    public static Seller findByEmail(String email) throws SQLException {
+        return RepositoryRegistry.getSellerRepository().findByEmailInternal(email);
     }
 
     // Khôi phục toàn bộ tài khoản Seller
-    public List<Seller> findAll() throws SQLException {
+    private List<Seller> findAllInternal() throws SQLException {
         List<Seller> sellers = new ArrayList<>();
 
         // Lấy danh sách ID của các tài khoản có vai trò SELLER.
-        List<String> ids = userRepository.findIdsByRole("SELLER");
+        List<String> ids = UserRepository.findIdsByRole("SELLER");
 
         for (String id : ids) {
 
-            Seller seller = findById(id);
+            Seller seller = findByIdInternal(id);
 
             // Nếu users có role SELLER nhưng không có bản ghi
             // tương ứng trong sellers thì dữ liệu đang không nhất quán.
@@ -213,5 +233,10 @@ public class SellerRepository {
         }
 
         return sellers;
+    }
+
+    // Khôi phục toàn bộ tài khoản Seller.
+    public static List<Seller> findAll() throws SQLException {
+        return RepositoryRegistry.getSellerRepository().findAllInternal();
     }
 }

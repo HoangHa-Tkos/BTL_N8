@@ -53,7 +53,10 @@ public class BidderItemRepository {
             String bidderId = relationship[0];
             String itemId = relationship[1];
 
-            Bidder bidder = bidderRepository.findById(bidderId);
+            // Khôi phục Bidder thông qua Repository static.
+            Bidder bidder = BidderRepository.findById(bidderId);
+
+            // ItemRepository vẫn sử dụng phương thức instance.
             Item item = itemRepository.findById(itemId);
 
             if (bidder == null) {

@@ -103,7 +103,8 @@ public class BidRepository {
                     String bidderId = resultSet.getString("bidder_id");
 
                     // Khôi phục Bidder trước khi khôi phục Bid
-                    Bidder bidder = bidderRepository.findById(bidderId);
+                    // Sử dụng API static để lấy đúng đối tượng từ IdentityMap chung
+                    Bidder bidder = BidderRepository.findById(bidderId);
 
                     if (bidder == null) {
                         throw new SQLException("Không tìm thấy Bidder của lượt trả giá: " + bidId);

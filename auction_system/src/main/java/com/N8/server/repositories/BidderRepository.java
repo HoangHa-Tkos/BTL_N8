@@ -17,17 +17,26 @@ public class BidderRepository {
     // Identity Map dùng chung để quản lý các đối tượng Bidder
     private final IdentityMap identityMap;
 
-    // Repository xử lý thông tin tài khoản chung trong bảng users
-    private final UserRepository userRepository;
-
-    // Khởi tạo BidderRepository với Identity Map dùng chung
+    // Khởi tạo BidderRepository với IdentityMap dùng chung.
     public BidderRepository(IdentityMap identityMap) {
+        if (identityMap == null) {
+            throw new IllegalArgumentException("IdentityMap không được null");
+        }
+
         this.identityMap = identityMap;
-        this.userRepository = new UserRepository();
+
+        // Đăng ký Repository để các phương thức static có thể sử dụng.
+        RepositoryRegistry.registerBidderRepository(this, identityMap);
     }
 
+    // API static để lưu Bidder.
+    public static void save(Bidder bidder, String password) throws SQLException {
+        RepositoryRegistry.getBidderRepository().saveInternal(bidder, password);
+    }
+
+
     // Lưu Bidder vào cả bảng users và bidders trong cùng một transaction
-    public void save(Bidder bidder, String password) throws SQLException {
+    private void saveInternal(Bidder bidder, String password) throws SQLException {
         if (bidder == null) {
             throw new IllegalArgumentException("Bidder không được null.");
         }
@@ -38,7 +47,7 @@ public class BidderRepository {
 
             try {
                 // Lưu thông tin chung của tài khoản
-                userRepository.insertCommonUser(connection, bidder, password, "BIDDER");
+                UserRepository.insertCommonUser(connection, bidder, password, "BIDDER");
 
                 // Lưu thông tin riêng của Bidder
                 String sql = """
@@ -83,16 +92,14 @@ public class BidderRepository {
 
     // Cập nhật thông tin tài chính của Bidder bằng Connection riêng.
     // Phù hợp khi chỉ cần cập nhật một Bidder độc lập.
-    public boolean update(Bidder bidder) throws SQLException {
+    private boolean updateInternal(Bidder bidder) throws SQLException {
 
         if (bidder == null || bidder.getId() == null) {
-            throw new IllegalArgumentException(
-                    "Bidder không hợp lệ."
-            );
+            throw new IllegalArgumentException("Bidder không hợp lệ");
         }
 
         try (Connection connection = DatabaseConnection.getConnection()) {
-            return update(connection, bidder);
+            return updateInternal(connection, bidder);
         }
     }
 
@@ -100,21 +107,14 @@ public class BidderRepository {
     // Cập nhật Bidder bằng Connection được truyền từ bên ngoài.
     // Không tự commit để có thể kết hợp với việc cập nhật Bid,
     // Auction hoặc Item trong cùng một Transaction.
-    public boolean update(
-            Connection connection,
-            Bidder bidder
-    ) throws SQLException {
+    private boolean updateInternal(Connection connection, Bidder bidder) throws SQLException {
 
         if (connection == null) {
-            throw new IllegalArgumentException(
-                    "Connection không được null."
-            );
+            throw new IllegalArgumentException("Connection không được null");
         }
 
         if (bidder == null || bidder.getId() == null) {
-            throw new IllegalArgumentException(
-                    "Bidder không hợp lệ."
-            );
+            throw new IllegalArgumentException("Bidder không hợp lệ");
         }
 
         // Cập nhật toàn bộ thông tin tài chính của Bidder.
@@ -140,9 +140,18 @@ public class BidderRepository {
         }
     }
 
+    // Cập nhật Bidder bằng Connection riêng.
+    public static boolean update(Bidder bidder) throws SQLException {
+        return RepositoryRegistry.getBidderRepository().updateInternal(bidder);
+    }
+
+    // Cập nhật Bidder bằng Connection từ bên ngoài.
+    public static boolean update(Connection connection, Bidder bidder) throws SQLException {
+        return RepositoryRegistry.getBidderRepository().updateInternal(connection, bidder);
+    }
 
     // Tìm Bidder theo ID và khôi phục thông tin từ hai bảng
-    public Bidder findById(String bidderId) throws SQLException {
+    private Bidder findByIdInternal(String bidderId) throws SQLException {
 
         // Kiểm tra Bidder đã được tải vào bộ nhớ hay chưa
         Bidder cachedBidder = identityMap.getBidder(bidderId);
@@ -214,11 +223,16 @@ public class BidderRepository {
         }
     }
 
+    // Tìm Bidder theo ID thông qua API static.
+    public static Bidder findById(String bidderId) throws SQLException {
+        return RepositoryRegistry.getBidderRepository().findByIdInternal(bidderId);
+    }
+
     // Tìm Bidder theo email
-    public Bidder findByEmail(String email) throws SQLException {
+    private Bidder findByEmailInternal(String email) throws SQLException {
 
         // Tìm ID của Bidder thông qua email
-        String bidderId = userRepository.findIdByEmail(email);
+        String bidderId = UserRepository.findIdByEmail(email);
 
         // Nếu không tìm thấy Bidder thì trả về null
         if (bidderId == null) {
@@ -226,21 +240,26 @@ public class BidderRepository {
         }
 
         // Tìm Bidder bằng ID để sử dụng Identity Map
-        return findById(bidderId);
+        return findByIdInternal(bidderId);
+    }
+
+    // Tìm Bidder theo email.
+    public static Bidder findByEmail(String email) throws SQLException {
+        return RepositoryRegistry.getBidderRepository().findByEmailInternal(email);
     }
 
     // Khôi phục toàn bộ tài khoản Bidder
-    public List<Bidder> findAll() throws SQLException {
+    private List<Bidder> findAllInternal() throws SQLException {
 
         // Danh sách lưu các Bidder tìm được
         List<Bidder> bidders = new ArrayList<>();
 
         // Lấy danh sách ID của các tài khoản có vai trò BIDDER
-        List<String> ids = userRepository.findIdsByRole("BIDDER");
+        List<String> ids = UserRepository.findIdsByRole("BIDDER");
 
         // Khôi phục từng Bidder theo ID
         for (String id : ids) {
-            Bidder bidder = findById(id);
+            Bidder bidder = findByIdInternal(id);
 
             if (bidder != null) {
                 bidders.add(bidder);
@@ -248,5 +267,10 @@ public class BidderRepository {
         }
 
         return bidders;
+    }
+
+    // Khôi phục toàn bộ tài khoản Bidder.
+    public static List<Bidder> findAll() throws SQLException {
+        return RepositoryRegistry.getBidderRepository().findAllInternal();
     }
 }
