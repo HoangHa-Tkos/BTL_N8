@@ -32,8 +32,8 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
 
     // Bật chế độ tự động đặt giá
     public void enableAutoBid(long amount) {
+        setMaxBidLimit(amount);   // kiểm tra trước, số âm thì ném lỗi
         this.isBidAuto = true;
-        setMaxBidLimit(amount);
     }
 
     // Tắt chế độ tự động đặt giá
@@ -114,7 +114,9 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
             rejectPayment(auction);
             throw new InsufficientBalanceException("So du kha dung khong du de thanh toan.");
         }
-        this.unlockFunds(itemDeposit);
+        if (itemDeposit > 0) {
+            this.unlockFunds(itemDeposit);
+        }
 
         this.balance -= finalPrice;
         this.addBidderItem(item);
@@ -132,14 +134,18 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         Item item = auction.getItem();
         Seller seller = item.getSeller();
         long itemDeposit = item.getItemDeposit();
-        this.unlockFunds(itemDeposit);
+        if (itemDeposit > 0) {
+            this.unlockFunds(itemDeposit);
+        }
 
         this.balance -= itemDeposit;
         item.setStatus(ItemStatus.AVAILABLE);
         auction.setAucionStatus(AuctionStatus.CANCELED);
         this.removePendingPaymentItem(auction);
 
-        seller.deposit(itemDeposit);
+        if (itemDeposit > 0) {
+            seller.deposit(itemDeposit);
+        }
     }
 
     

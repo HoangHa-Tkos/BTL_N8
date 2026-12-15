@@ -2,6 +2,7 @@ package com.N8.domain.entity.user;
 
 import com.N8.domain.contract.Payable;
 import com.N8.domain.entity.item.Item;
+import com.N8.domain.exceptions.InsufficientBalanceException;
 
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -20,17 +21,22 @@ public class Seller extends User implements Payable {
     // Rút tiền khỏi tài khoản.
     @Override
     public synchronized void withdraw(long amount) {
-        if (amount > 0 && this.balance >= amount) {
-            this.balance -= amount;
+        if (amount <= 0) {
+            throw new IllegalArgumentException("So tien rut phai lon hon 0.");
         }
+        if (this.balance < amount) {
+            throw new InsufficientBalanceException("So du kha dung khong du.");
+        }
+        this.balance -= amount;
     }
 
     // Nạp tiền vào tài khoản.
     @Override
     public synchronized void deposit(long amount) {
-        if (amount > 0) {
-            this.balance += amount;
+        if (amount <= 0) {
+            throw new IllegalArgumentException("So tien nap phai lon hon 0.");
         }
+        this.balance += amount;
     }
 
     // Tổng số dư tài khoản.

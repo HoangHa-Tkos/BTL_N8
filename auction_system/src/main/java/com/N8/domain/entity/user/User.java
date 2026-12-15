@@ -29,6 +29,9 @@ public abstract class User extends Entity {
         if (!checkCase(password)) {
             throw new IllegalArgumentException("Mat khau phai chua ca chu cai in hoa va in thuong.");
         }
+        if (birthDate == null) {
+            throw new IllegalArgumentException("Ngay sinh khong duoc de trong.");
+        }
         if (ChronoUnit.YEARS.between(birthDate, LocalDate.now()) < 16) {
             throw new IllegalArgumentException("Phai tren 16 tuoi moi duoc dang ky.");
         }

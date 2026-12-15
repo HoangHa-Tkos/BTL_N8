@@ -285,6 +285,7 @@ class AuctionTest {
         Auction auction = runningAuction(now.minusSeconds(1));
 
         assertEquals(AuctionStatus.CANCELED, auction.getStatus());
+        assertEquals(ItemStatus.AVAILABLE, item.getStatus());
     }
 
     // Test phiên hết giờ, có người thắng -> FINISHED,
@@ -361,5 +362,16 @@ class AuctionTest {
 
         assertRejected("Item khong o trang thai AVAILABLE",
                 () -> new Auction(seller, item, INCREMENT, now.plusMinutes(1), now.plusHours(1)));
+    }
+    // Test cọc = 0 vẫn đặt giá được và không khóa tiền
+    @Test
+    void addBid_zeroDeposit_succeeds() {
+        item = new Electronics(seller, "Mouse", "Gaming Mouse", START_PRICE, 0, "Asus", "ROG");
+        Auction auction = runningAuction();
+
+        auction.addBid(new Bid(bidder1, START_PRICE));
+
+        assertEquals(1, auction.getBids().size());
+        assertEquals(0, bidder1.getLockBalance());
     }
 }

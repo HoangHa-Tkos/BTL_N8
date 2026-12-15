@@ -25,7 +25,7 @@ public class Auction extends Entity {
     private AuctionStatus status;
     private final List<Bid> bids = new ArrayList<>();
     private Bid highestBid;                    // Người đang trả giá cao nhất
-    private final List<AuctionObserver> observers = new ArrayList<>();
+    private final transient List<AuctionObserver> observers = new ArrayList<>();
 
     private static final long LAST_SECONDS = 60;
     private static final long EXTENSION_SECONDS = 300;
@@ -108,14 +108,19 @@ public class Auction extends Entity {
         // Kiểm tra tính hợp lệ của Bid
         validateBid(bid, now);
 
-        // Cập nhật thông tin đấu giá
-        bids.add(bid);
-        // Bid đầu tiên chưa có người dẫn trước nên không cần mở khóa cọc
-        if (highestBid != null) {
-            highestBid.getBidder().unlockFunds(item.getItemDeposit());
+        // Khóa cọc người mới trước, lỗi thì phiên chưa bị đổi. Cọc = 0 thì bỏ qua
+        long deposit = item.getItemDeposit();
+        Bidder newLeader = bid.getBidder();
+        Bidder oldLeader = highestBid == null ? null : highestBid.getBidder();
+        if (deposit > 0 && newLeader != oldLeader) {
+            newLeader.lockFunds(deposit);
+            if (oldLeader != null) {
+                oldLeader.unlockFunds(deposit);
+            }
         }
+
+        bids.add(bid);
         highestBid = bid;
-        highestBid.getBidder().lockFunds(item.getItemDeposit());
         currentPrice = bid.getAmount();
 
         // Gia hạn nếu có người đặt giá trong 60 giây cuối
@@ -148,6 +153,7 @@ public class Auction extends Entity {
 
             status = AuctionStatus.FINISHED;
         }else {
+            item.setStatus(ItemStatus.AVAILABLE);
             this.setAucionStatus(AuctionStatus.CANCELED);
         }
     }

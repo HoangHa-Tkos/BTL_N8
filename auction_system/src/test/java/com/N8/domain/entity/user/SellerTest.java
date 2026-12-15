@@ -1,6 +1,7 @@
 package com.N8.domain.entity.user;
 
 import com.N8.domain.entity.item.Item;
+import com.N8.domain.exceptions.InsufficientBalanceException;
 import com.N8.domain.entity.item.Electronics; 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,11 +35,11 @@ class SellerTest {
         assertEquals(2000000, seller.getBalance());
     }
 
-    @Test // Nạp tiền: đảm bảo không thay đổi số dư khi nạp số tiền <= 0.
-    void testDeposit_InvalidAmount_Ignored() {
-        seller.deposit(-500000);
-        seller.deposit(0);
-        assertEquals(0, seller.getBalance(), "Nap tien <= 0 phai khong thay doi so du hien tai");
+    @Test // Nạp số tiền <= 0 -> báo lỗi
+    void testDeposit_InvalidAmount_Throws() {
+        assertThrows(IllegalArgumentException.class, () -> seller.deposit(-500000));
+        assertThrows(IllegalArgumentException.class, () -> seller.deposit(0));
+        assertEquals(0, seller.getBalance());
     }
 
     @Test // Rút tiền: Kiểm tra rút thành công.
@@ -48,18 +49,26 @@ class SellerTest {
         assertEquals(1000000, seller.getBalance());
     }
 
-    @Test // Rút tiền: đảm bảo không thay đổi số dư khi rút số tiền > số dư hiện có.
-    void testWithdraw_InsufficientBalance_Ignored() {
+    @Test // Rút hơn số dư 1 đồng -> báo lỗi
+    void testWithdraw_InsufficientBalance_Throws() {
         seller.deposit(200000);
-        seller.withdraw(500000); // Rút lớn hơn số dư hiện có
-        assertEquals(200000, seller.getBalance(), "Rut tien > so du hien co phai khong thay doi so du hien tai");
+        assertThrows(InsufficientBalanceException.class, () -> seller.withdraw(200001));
+        assertEquals(200000, seller.getBalance());
     }
 
-    @Test // Rút tiền: đảm bảo không thay đổi số dư khi rút số tiền <= 0.
-    void testWithdraw_InvalidAmount_Ignored() {
+    @Test // Rút số tiền <= 0 -> báo lỗi
+    void testWithdraw_InvalidAmount_Throws() {
         seller.deposit(1000000);
-        seller.withdraw(-100000);
+        assertThrows(IllegalArgumentException.class, () -> seller.withdraw(-100000));
+        assertThrows(IllegalArgumentException.class, () -> seller.withdraw(0));
         assertEquals(1000000, seller.getBalance());
+    }
+
+    @Test // Rút đúng bằng số dư -> còn 0
+    void testWithdraw_ExactBalance_Success() {
+        seller.deposit(200000);
+        seller.withdraw(200000);
+        assertEquals(0, seller.getBalance());
     }
 
     @Test // Quản lý sản phẩm: Kiểm tra việc thêm và xóa sản phẩm (Item) khỏi danh sách quản lý của người bán (itemsSellerHave) hoạt động chính xác theo ID sản phẩm.

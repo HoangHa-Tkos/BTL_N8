@@ -113,13 +113,12 @@ class UserTest {
         assertEquals(exact16, user.getBirthDate());
     }
 
-    // birthDate là null -> hiện tại chưa có null-check nên quăng NullPointerException
+    // birthDate null -> báo lỗi 
     @Test
-    void testCreateUser_NullBirthDate_ThrowsNullPointerException() {
-        assertThrows(
-                NullPointerException.class,
-                () -> new TestUser("user_n8", "user.n8@mail.com", "PassWord123", "0912345678", "Ha Noi", null)
-        );
+    void testCreateUser_NullBirthDate_Throws() {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> new TestUser("user_n8", "user.n8@mail.com", "PassWord123", "0912345678", "Ha Noi", null));
+        assertEquals("Ngay sinh khong duoc de trong.", ex.getMessage());
     }
 
     // Cập nhật địa chỉ (setAddress) và số điện thoại (setPhoneNumber)
