@@ -18,6 +18,9 @@ public class AuctionRealtimeObserver implements AuctionObserver {
 
     // Client đăng ký theo dõi Auction
     public void subscribe(String auctionId, ClientHandler client) {
+        if (auctionId == null || client == null) {
+            return;
+        }
         subscribers.computeIfAbsent(auctionId, key -> ConcurrentHashMap.newKeySet()).add(client);
     }
 
@@ -46,6 +49,9 @@ public class AuctionRealtimeObserver implements AuctionObserver {
     // Auction gọi phương thức này khi có Bid mới
     @Override
     public void onBidPlaced(Auction auction) {
+        if (auction == null) {
+            return;
+        }
         Set<ClientHandler> clients = subscribers.get(auction.getId());
 
         if (clients == null) {

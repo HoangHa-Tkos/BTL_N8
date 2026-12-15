@@ -8,6 +8,8 @@ import com.N8.domain.entity.user.Seller;
 import com.N8.domain.entity.user.User;
 import com.N8.domain.enums.AuctionStatus;
 import com.N8.domain.enums.ItemStatus;
+import com.N8.domain.enums.ServerEventType;
+import com.N8.domain.event.ServerEvent;
 import com.N8.domain.result.AuctionResult;
 import com.N8.server.network.ClientHandler;
 
@@ -25,7 +27,7 @@ public class AuctionManager {
     private final Map<String, Auction> auctions = new ConcurrentHashMap<>();
     private final Map<String, ClientHandler> onlineClients = new HashMap<>();
     private final AuctionRealtimeObserver realtimeObserver = new AuctionRealtimeObserver();
-    private final Map<String, Map<String, Long>> autoBids = new ConcurrentHashMap<>(); // auctionId, bidderId, maxAmount
+    private final Map<String, Map<Bidder, Long>> autoBids = new ConcurrentHashMap<>(); // auctionId, bidder, maxAmount
 
     private final AuctionScheduler auctionScheduler = new AuctionScheduler();
     private final Map<String, ScheduledFuture<?>> startTasks = new ConcurrentHashMap<>();
@@ -79,6 +81,7 @@ public class AuctionManager {
             entry.getValue().sendResult(result);
         }
     }
+
 
     public void disconnectAll(){
         for (Map.Entry<String, ClientHandler> entry : onlineClients.entrySet()){
@@ -137,64 +140,76 @@ public class AuctionManager {
             throw new IllegalStateException("Auction is not accepting auto bids");
         }
         if (!bidder.getIsBidAuto()){
-            throw new IllegalArgumentException("Bidder is not enable auto bid")
+            throw new IllegalArgumentException("Bidder is not enable auto bid");
         }
         if (maxAmount > bidder.getMaxBidLimit()) {
             throw new IllegalArgumentException("Maximum amount exceeds bidder's auto bid deposit limit");
         }
 
         String auctionId = auction.getId();
-        String bidderId = bidder.getId();
 
-        Map<String, Long> auctionBids = autoBids.computeIfAbsent(auctionId, key -> new ConcurrentHashMap<>());
-        long oldAmount = auctionBids.getOrDefault(bidderId, 0L);
+        Map<Bidder, Long> registrations = autoBids.computeIfAbsent(auctionId, key -> new ConcurrentHashMap<>());
+        long oldAmount = registrations.getOrDefault(bidder, 0L);
         long totalRegistered = getTotalAutoBidAmount(bidder) - oldAmount;
 
-        if (maxAmount > bidder.getMaxBidLimit() - totalRegistered) {
+        if (totalRegistered < 0 || maxAmount > bidder.getMaxBidLimit() - totalRegistered) {
             throw new IllegalStateException("MaxBidLimit not enough to registerAutoBid");
         }
 
-        autoBids.computeIfAbsent(auctionId, key -> new ConcurrentHashMap<>()).put(bidderId, maxAmount);
+        // Không cho phép hai bidder có cùng mức tối đa
+        for (Map.Entry<Bidder, Long> entry : registrations.entrySet()) {
+            if (!entry.getKey().equals(bidder) && entry.getValue() == maxAmount) {
+                throw new IllegalStateException("This maximum Auto Bid amount is already registered " + "by another bidder");
+            }
+        }
+
+        registrations.put(bidder, maxAmount);
     }
 
     public synchronized long getTotalAutoBidAmount(Bidder bidder) {
         if (bidder == null) {
             throw new IllegalArgumentException("Bidder cannot be null");
         }
-        String bidderId = bidder.getId();
         long total = 0;
-        for (Map<String, Long> auctionBids : autoBids.values()) {
-            Long amount = auctionBids.get(bidderId);
+        for (Map<Bidder, Long> registrations : autoBids.values()) {
+            Long amount = registrations.get(bidder);
             if (amount != null) {
                 total = Math.addExact(total, amount);
             }
         }
+
         return total;
     }
 
-    public synchronized boolean disableAutoBid(String auctionId, String bidderId) {
-        if (auctionId == null || bidderId == null) {
-            return false;
-        }
-        Map<String, Long> bidderAutoBids = autoBids.get(auctionId);
-        if (bidderAutoBids == null) {
+    public synchronized boolean disableAutoBid(String auctionId, Bidder bidder) {
+        if (auctionId == null || bidder == null) {
             return false;
         }
 
-        Long removed = bidderAutoBids.remove(bidderId);
-        // Xóa phiên đấu giá khỏi map nếu không còn ai đăng ký
-        if (bidderAutoBids.isEmpty()) {
-            autoBids.remove(auctionId, bidderAutoBids);
+        Map<Bidder, Long> registrations = autoBids.get(auctionId);
+
+        if (registrations == null) {
+            return false;
         }
+
+        Long removed = registrations.remove(bidder);
+
+        if (registrations.isEmpty()) {
+            autoBids.remove(auctionId, registrations);
+        }
+
         return removed != null;
     }
 
-    public Long getAutoBidLimit(String auctionId, String bidderId) { // lấy bidLimit mà người dùng đặt trong 1 auction
-        Map<String, Long> bidderAutoBids = autoBids.get(auctionId);
-        if (bidderAutoBids == null) {
+    public Long getAutoBidLimit(String auctionId, Bidder bidder) { // lấy bidLimit mà người dùng đặt trong 1 auction
+        if (auctionId == null || bidder == null) {
             return null;
         }
-        return bidderAutoBids.get(bidderId);
+        Map<Bidder, Long> registrations = autoBids.get(auctionId);
+        if (registrations == null) {
+            return null;
+        }
+        return registrations.get(bidder);
     }
 
     public synchronized AuctionResult updateAutoBidSetting(Bidder bidder, boolean enabled, long maxBidLimit) {
@@ -209,24 +224,88 @@ public class AuctionManager {
             bidder.enableAutoBid(maxBidLimit);
         } else {
             bidder.disableAutoBid();
+            // Xóa Bidder khỏi tất cả phiên đấu giá.
+            for (Map.Entry<String, Map<Bidder, Long>> entry : autoBids.entrySet()) {
+                Map<Bidder, Long> registrations = entry.getValue();
+                registrations.remove(bidder);
+                if (registrations.isEmpty()) {
+                    autoBids.remove(entry.getKey(), registrations);
+                }
+            }
         }
         return new AuctionResult(true, enabled ? "Đã bật tự động đấu giá" : "Đã tắt tự động đấu giá", null);
+    }
+    private void runAutoBidding(Auction auction) {
+        if (auction == null || auction.getStatus() != AuctionStatus.RUNNING) {
+            return;
+        }
+        String auctionId = auction.getId();
+        Map<Bidder, Long> registrations = autoBids.get(auctionId);
+        if (registrations == null || registrations.isEmpty()) {
+            return;
+        }
+        Bid currentHighest = auction.getHighestBid();
+        if (currentHighest == null) {
+            return;
+        }
+        Bidder currentLeader = currentHighest.getBidder();
+        Bidder selectedBidder = null;
+        long selectedMaxAmount = 0;
+
+        // Chọn người có mức tối đa cao nhất,
+        // không phải người đang dẫn đầu.
+        for (Map.Entry<Bidder, Long> entry : registrations.entrySet()) {
+            Bidder candidate = entry.getKey();
+            long maxAmount = entry.getValue();
+            if (candidate == null || !candidate.getIsBidAuto() || candidate.equals(currentLeader)) {
+                continue;
+            }
+            if (maxAmount > selectedMaxAmount) {
+                selectedBidder = candidate;
+                selectedMaxAmount = maxAmount;
+            }
+        }
+        if (selectedBidder == null) {
+            return;
+        }
+
+        long increment = auction.getBidIncrement();
+        long currentPrice = auction.getCurrentPrice();
+
+        if (currentPrice > Long.MAX_VALUE - increment) {
+            return;
+        }
+
+        long nextAmount = currentPrice + increment;
+        if (nextAmount > selectedMaxAmount) {
+            return;
+        }
+
+        try {
+            placeBid(auctionId, selectedBidder, nextAmount);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.err.println("Auto Bid failed: " + e.getMessage());
+        }
     }
 
 
     public Map<String, Long> getAuctionAutoBids(String auctionId) {
-        Map<String, Long> bidderAutoBids = autoBids.get(auctionId);
-
-        if (bidderAutoBids == null) {
-            return new HashMap<>();
+        Map<Bidder, Long> registrations = autoBids.get(auctionId);
+        Map<String, Long> result = new HashMap<>();
+        if (registrations == null) {
+            return result;
+        }
+        for (Map.Entry<Bidder, Long> entry : registrations.entrySet()) {
+            Bidder bidder = entry.getKey();
+            result.put(bidder.getId(), entry.getValue());
         }
 
-        return new ConcurrentHashMap<>(bidderAutoBids);
+        return result;
     }
 
 
      //Xóa toàn bộ đăng ký Auto Bid của một phiên đấu giá, gọi khi phiên đấu giá kết thúc hoặc bị hủy.
-    public void clearAuctionAutoBids(String auctionId) {
+    public synchronized void clearAuctionAutoBids(String auctionId) {
         if (auctionId != null) {
             autoBids.remove(auctionId);
         }
@@ -237,21 +316,22 @@ public class AuctionManager {
             throw new IllegalArgumentException("Auction ID and Bidder must not be null");
         }
         Auction auction = auctions.get(auctionId);
+        Bid bid;
         if (auction == null) {
             throw new IllegalArgumentException("Auction not found");
         }
 
         synchronized (auction) {
             LocalDateTime oldEndTime = auction.getEndTime();
-            Bid bid = new Bid(bidder, amount);
+            bid = new Bid(bidder, amount);
             auction.addBid(bid);
             LocalDateTime newEndTime = auction.getEndTime();
             if (!oldEndTime.equals(newEndTime)) {
                 scheduleEndAuction(auction);
             }
-
-            return bid;
         }
+        runAutoBidding(auction);
+        return bid;
     }
 
     public void acceptAuctionResult(String auctionId, Bidder bidder) {
@@ -351,6 +431,7 @@ public class AuctionManager {
         AuctionStatus newStatus = auction.getStatus();
 
         if (oldStatus == AuctionStatus.RUNNING && (newStatus != AuctionStatus.RUNNING || newStatus != AuctionStatus.OPEN) ) {
+            clearAuctionAutoBids(auction.getId());
             // Xử lý nghiệp vụ khi trạng thái thay đổi.
             // Ví dụ: thông báo cho người theo dõi.
             // Khi kết thúc: xử lý kết quả và lưu database.
@@ -358,6 +439,18 @@ public class AuctionManager {
     }
 
     public void shutdownScheduler() {
+        ServerEvent event = new ServerEvent(ServerEventType.SERVER_SHUTDOWN, "Server is shutting down");
+
+        // Gửi thông báo trước khi đóng kết nối
+        for (ClientHandler client : new ArrayList<>(onlineClients.values())) {
+            try {
+                client.sendEvent(event);
+            } catch (IOException e) {
+                System.err.println("Cannot send shutdown event: " + e.getMessage());
+            }
+        }
+
+        // Tắt các tác vụ lập lịch
         auctionScheduler.shutdown();
     }
 
@@ -445,6 +538,20 @@ public class AuctionManager {
         return auctions.get(id);
     }
 
+    // Gửi thông báo lỗi đến một Client cụ thể
+    public void sendServerError(ClientHandler client, String message) {
+        if (client == null) {
+            return;
+        }
+
+        try {
+            ServerEvent event = new ServerEvent(ServerEventType.SERVER_ERROR, message);
+            client.sendEvent(event);
+
+        } catch (IOException e) {
+            System.err.println("Cannot send server error: " + e.getMessage());
+        }
+    }
 
     public List<Auction> getAllAuctions(){
         return new ArrayList<>(auctions.values());
@@ -461,57 +568,22 @@ public class AuctionManager {
      * @param auction phiên đấu giá cần đăng ký
      */
     public void registerAuction(Auction auction) {
-
         if (auction == null || auction.getId() == null) {
-            throw new IllegalArgumentException(
-                    "Auction hoặc ID của Auction không hợp lệ."
-            );
+            throw new IllegalArgumentException("Auction hoặc ID của Auction không hợp lệ.");
         }
-
         // Chỉ thêm Auction nếu ID chưa tồn tại trong bộ nhớ.
         auctions.putIfAbsent(auction.getId(), auction);
     }
 
-    // Thêm người dùng vào danh sách đang đăng nhập.
-    // putIfAbsent giúp tránh ghi đè phiên đăng nhập đã tồn tại.
-    public boolean addUser(User user) {
-
-        if (user == null || user.getUserName() == null || user.getUserName().isBlank()) {
-            return false;
-        }
-
-        // Chuẩn hóa username để "Thanh" và "thanh" được xem là một tài khoản.
-        String username = user.getUserName().trim().toLowerCase(Locale.ROOT);
-
-        // Chỉ thêm nếu username chưa tồn tại trong danh sách.
-        return activeUsers.putIfAbsent(username, user) == null;
-    }
-
-
     // Lấy đối tượng User đang đăng nhập theo username.
     public User getUser(String username) {
-
-        if (username == null || username.isBlank()) {
+        ClientHandler clientHandler = onlineClients.get(username);
+        if (clientHandler == null) {
             return null;
         }
-
-        String key = username.trim().toLowerCase(Locale.ROOT);
-
-        return activeUsers.get(key);
+        return clientHandler.getCurrentUser();
     }
 
-
-    // Đăng xuất bằng cách xóa User khỏi danh sách đang đăng nhập.
-    public void removeUserByUsername(String username) {
-
-        if (username == null || username.isBlank()) {
-            return;
-        }
-
-        String key = username.trim().toLowerCase(Locale.ROOT);
-
-        activeUsers.remove(key);
-    }
 }
 
 
