@@ -2,8 +2,10 @@
 package com.N8.client.network;
 
 import com.N8.domain.enums.RequestType;
+import com.N8.domain.enums.ServerEventType;
 import com.N8.domain.event.ServerEvent;
 import com.N8.domain.request.*;
+import com.N8.domain.result.AuctionDetailData;
 import com.N8.domain.result.AuctionResult;
 
 import java.io.EOFException;
@@ -13,10 +15,7 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 import java.util.function.Consumer;
 
 public class ClientSocket {
@@ -33,6 +32,21 @@ public class ClientSocket {
     private final CopyOnWriteArrayList<Consumer<ServerEvent>> eventListeners = new CopyOnWriteArrayList<>();
     private Thread listenerThread;
     private volatile boolean connected = false;
+
+    // Luồng riêng để lấy thông tin phiên đấu giá
+    private final ExecutorService auctionUpdateExecutor =
+            Executors.newSingleThreadExecutor(r -> {
+                Thread thread = new Thread(
+                        r,
+                        "Auction-Update-Worker"
+                );
+                thread.setDaemon(true);
+                return thread;
+            });
+
+    // Danh sách Listener nhận thông tin phiên đấu giá mới nhất
+    private final CopyOnWriteArrayList<Consumer<AuctionDetailData>> auctionUpdateListeners = new CopyOnWriteArrayList<>();
+
 
 
     public void connect() throws IOException {
@@ -136,7 +150,21 @@ public class ClientSocket {
                 // Phân loại Event
                 if (object instanceof ServerEvent) {
                     ServerEvent event = (ServerEvent) object;
+                    // Thông báo Event cho các Listener đã đăng ký
                     notifyEventListeners(event);
+
+                    // Phân loại và xử lý từng loại Event
+                    switch (event.getType()) {
+                        case AUCTION_UPDATED:
+                            handleAuctionUpdated(event);
+                            break;
+                        case SERVER_ERROR:
+                            handleServerError(event);
+                            break;
+                        case SERVER_SHUTDOWN:
+                            handleServerShutdown(event);
+                            return;
+                    }
                 }
 
                 // Phân loại Response
@@ -177,6 +205,70 @@ public class ClientSocket {
                 System.err.println("Event listener error: " + e.getMessage());
             }
         }
+    }
+
+    private void handleAuctionUpdated(ServerEvent event) {
+        // Chỉ xử lý sự kiện cập nhật phiên đấu giá
+        if (event.getType() != ServerEventType.AUCTION_UPDATED) {
+            return;
+        }
+        // Kiểm tra dữ liệu nhận được có phải auctionId không
+        if (!(event.getData() instanceof String)) {
+            return;
+        }
+        String auctionId = (String) event.getData();
+
+        // Đưa việc lấy thông tin sang luồng riêng
+        auctionUpdateExecutor.submit(() -> {
+            try {
+                // Gửi yêu cầu lấy thông tin phiên đấu giá mới nhất
+                AuctionResult result = getAuctionDetail(auctionId);
+
+                if (result != null && result.isSuccess() && result.getData() instanceof AuctionDetailData) {
+                    AuctionDetailData detail = (AuctionDetailData) result.getData();
+
+                    // Thông báo dữ liệu mới cho các Listener
+                    notifyAuctionUpdateListeners(detail);
+                }
+
+            } catch (IOException e) {
+                System.err.println(
+                        "Cannot get auction detail: " + e.getMessage()
+                );
+            }
+        });
+    }
+
+    private void handleServerError(ServerEvent event) {
+        String errorMessage = String.valueOf(event.getData());
+        System.err.println("SERVER ERROR: " + errorMessage);
+    }
+    private void handleServerShutdown(ServerEvent event) {
+        String message = String.valueOf(event.getData());
+        System.out.println("SERVER SHUTDOWN: " + message);
+    }
+
+    // Đăng ký Listener nhận thông tin phiên đấu giá
+    public void addAuctionUpdateListener(Consumer<AuctionDetailData> listener) {
+        if (listener != null) {
+            auctionUpdateListeners.addIfAbsent(listener);
+        }
+    }
+
+    // Thông báo thông tin phiên đấu giá mới cho các Listener
+    private void notifyAuctionUpdateListeners(AuctionDetailData detail) {
+        for (Consumer<AuctionDetailData> listener : auctionUpdateListeners) {
+            try {
+                listener.accept(detail);
+            } catch (RuntimeException e) {
+                System.err.println("Auction update listener error: " + e.getMessage());
+            }
+        }
+    }
+
+    // Hủy đăng ký Listener
+    public void removeAuctionUpdateListener(Consumer<AuctionDetailData> listener) {
+        auctionUpdateListeners.remove(listener);
     }
 
     // GỬI YÊU CẦU ...
