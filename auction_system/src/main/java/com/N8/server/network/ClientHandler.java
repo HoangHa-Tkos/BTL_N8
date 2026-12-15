@@ -552,7 +552,7 @@ public class ClientHandler implements Runnable {
                             break;
                         }
 
-//                        List<User> users = authenticationService.getAllUsers();
+                        List<User> users = new ArrayList<>();
 
                         List<UserInfo> userInfos = new ArrayList<>();
                         for (User user : users) {
@@ -592,7 +592,7 @@ public class ClientHandler implements Runnable {
                         String userId = (String) request.getData();
 
                         // Tìm tài khoản trong hệ thống
-//                        User targetUser = authenticationService.getUserById(userId);
+                        User targetUser = null;
 
                         if (targetUser == null) {
                             sendResult(new AuctionResult(false, "User not found", null));
