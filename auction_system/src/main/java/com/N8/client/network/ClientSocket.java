@@ -291,7 +291,7 @@ public class ClientSocket {
         return sendRequestAndWait(request);
     }
 
-    public AuctionResult snedLeaveAuction(String auctionId) throws IOException {
+    public AuctionResult sendLeaveAuction(String auctionId) throws IOException {
         AuctionRequest request = new AuctionRequest(
                 RequestType.LEAVE_AUCTION,
                 auctionId
