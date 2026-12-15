@@ -8,13 +8,10 @@
     <StackPane styleClass="login-page">
         <HBox maxWidth="1000" maxHeight="-Infinity" styleClass="login-card">
             <VBox alignment="CENTER_LEFT" spacing="12" prefWidth="390" minWidth="305" styleClass="intro">
-                <StackPane maxWidth="-Infinity" maxHeight="-Infinity"
-                           style="-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 8;">
-                    <ImageView id="brandLogo" fitWidth="80" fitHeight="80" preserveRatio="true"
-                               smooth="true" accessibleText="Logo Trường Đại học Công nghệ">
-                        <image><Image url="@images/LogoUET.jpg"/></image>
-                    </ImageView>
-                </StackPane>
+                <ImageView id="brandLogo" fitWidth="80" fitHeight="80" preserveRatio="true"
+                           smooth="true" accessibleText="Logo Trường Đại học Công nghệ">
+                    <image><Image url="@images/LogoUET.png"/></image>
+                </ImageView>
                 <Label text="8XBID" styleClass="wordmark"/>
                 <Label text="Uy tín hàng đầu" styleClass="tagline"/>
                 <Label fx:id="intro" wrapText="true" styleClass="intro-copy"/>

@@ -8,6 +8,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.stage.Stage;
 
 import java.text.NumberFormat;
 import java.time.Duration;
@@ -75,6 +76,8 @@ final class Ui {
         Alert dialog = new Alert(Alert.AlertType.CONFIRMATION, question, ButtonType.YES, ButtonType.CANCEL);
         dialog.setHeaderText(null);
         dialog.setTitle("Xác nhận");
+        Stage stage = (Stage) dialog.getDialogPane().getScene().getWindow();
+        stage.getIcons().setAll(new Image(Ui.class.getResource("/com/N8/views/images/LogoUET.png").toExternalForm()));
         return dialog.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.YES;
     }
 

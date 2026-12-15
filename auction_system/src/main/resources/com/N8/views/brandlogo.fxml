@@ -6,6 +6,6 @@
            style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 5;">
     <ImageView id="brandLogo" fitWidth="44" fitHeight="44" preserveRatio="true"
                smooth="true" accessibleText="Logo Trường Đại học Công nghệ">
-        <image><Image url="@images/LogoUET.jpg"/></image>
+        <image><Image url="@images/LogoUET.png"/></image>
     </ImageView>
 </StackPane>
