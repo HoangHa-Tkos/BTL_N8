@@ -45,23 +45,28 @@ public class PendingItemsController extends Screen {
     }
 
     private void settle(Auction auction, boolean accept) {
+        settle(this, auction.getId(), auction.getItem(), accept, () -> {
+            pending = pending.stream().filter(other -> !other.getId().equals(auction.getId())).toList();
+            render();
+        });
+    }
+
+    static void settle(Screen page, String id, Item item, boolean accept, Runnable onSuccess) {
         if (!ClientSessionContext.isBidder()) return;
-        Item item = auction.getItem();
         long cost = accept ? item.getFinalPrice() : item.getItemDeposit();
         // A failed payment for insufficient funds forfeits the deposit on the server.
         if (accept && cost - item.getItemDeposit() > ClientSessionContext.available()) {
-            error("Số dư khả dụng và tiền cọc chưa đủ để thanh toán. Vui lòng nạp thêm tiền.");
+            page.error("Số dư khả dụng và tiền cọc chưa đủ để thanh toán. Vui lòng nạp thêm tiền.");
             return;
         }
         String question = accept ? "Thanh toán " + Ui.money(cost) + " cho " + item.getName() + "?"
                 : "Từ chối thanh toán " + item.getName() + " và mất tiền cọc " + Ui.money(cost) + "?";
         if (!Ui.confirm(question)) return;
-        String id = auction.getId();
-        run(() -> requireSuccess(accept ? socket.sendAcceptAuctionResult(id) : socket.sendRejectAuctionResult(id)), result -> {
+        page.run(() -> requireSuccess(accept ? page.socket.sendAcceptAuctionResult(id)
+                : page.socket.sendRejectAuctionResult(id)), result -> {
             ClientSessionContext.settled(item.getItemDeposit(), cost);
-            pending = pending.stream().filter(other -> !other.getId().equals(id)).toList();
-            render();
-            message(accept ? "Đã thanh toán " + Ui.money(cost) : "Đã từ chối thanh toán.");
+            page.message(accept ? "Đã thanh toán " + Ui.money(cost) : "Đã từ chối thanh toán.");
+            onSuccess.run();
         });
     }
 }

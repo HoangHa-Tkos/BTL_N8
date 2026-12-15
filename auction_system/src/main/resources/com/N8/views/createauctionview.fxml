@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.image.ImageView?>
 <BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.CreateAuctionController" fx:id="root" stylesheets="@theme.css" prefWidth="1200" prefHeight="780">
     <left><fx:include fx:id="sidebar" source="sidebar.fxml"/></left>
     <center>
@@ -40,8 +41,24 @@
                             <TextField fx:id="deposit"/>
                         </VBox>
                     </HBox>
-                    <Label text="Đường dẫn ảnh" styleClass="strong"/>
-                    <TextField fx:id="imageUrl" promptText="https://…"/>
+                    <Label text="Ảnh sản phẩm" styleClass="strong"/>
+                    <HBox alignment="CENTER_LEFT" spacing="16">
+                        <StackPane styleClass="photo" minWidth="152" maxWidth="152" minHeight="108" maxHeight="108">
+                            <ImageView fx:id="thumbnail" fitWidth="152" fitHeight="108" preserveRatio="true"
+                                       smooth="true" accessibleText="Ảnh sản phẩm đã chọn"/>
+                            <Label fx:id="imageHint" text="Chưa có ảnh" styleClass="note" maxWidth="134"
+                                   wrapText="true" alignment="CENTER" textAlignment="CENTER"/>
+                        </StackPane>
+                        <VBox spacing="7" minWidth="0" HBox.hgrow="ALWAYS">
+                            <HBox spacing="12" alignment="CENTER_LEFT">
+                                <Button text="Chọn ảnh từ máy" styleClass="secondary" onAction="#chooseImage"/>
+                                <Button fx:id="clearImage" text="Bỏ ảnh" styleClass="link" onAction="#removeImage" disable="true"/>
+                            </HBox>
+                            <Label fx:id="imageName" text="Chưa chọn tệp" styleClass="strong" wrapText="true" minWidth="0"/>
+                            <Label text="PNG, JPG, JPEG hoặc WebP. Máy chủ chỉ nhận đường dẫn trên máy này."
+                                   styleClass="note" wrapText="true"/>
+                        </VBox>
+                    </HBox>
                     <Label text="Mô tả và tình trạng" styleClass="strong"/>
                     <TextArea fx:id="description" wrapText="true" prefRowCount="3"/>
                     <Button text="Thêm sản phẩm" onAction="#createItem" styleClass="primary"/>

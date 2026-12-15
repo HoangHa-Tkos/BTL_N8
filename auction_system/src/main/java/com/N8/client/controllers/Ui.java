@@ -170,19 +170,47 @@ final class Ui {
 
     static void photo(StackPane frame, Item item) {
         Label unavailable = label("Chưa có ảnh", "muted");
-        frame.getChildren().setAll(unavailable);
-        String url = item.getImageURL();
+        ImageView view = new ImageView();
+        view.setPreserveRatio(true);
+        view.fitHeightProperty().bind(frame.heightProperty());
+        view.fitWidthProperty().bind(frame.widthProperty());
+        frame.getChildren().setAll(view, unavailable);
+        loadPhoto(view, unavailable, item.getImageURL(), 980, 720);
+    }
+
+    static void loadPhoto(ImageView view, Label hint, String url, int width, int height) {
+        view.setImage(null);
+        hint.setVisible(true);
+        hint.setText("Chưa có ảnh");
         if (url == null || url.isBlank()) return;
+        hint.setText("Đang tải ảnh…");
         try {
-            Image image = new Image(url, 980, 720, true, true, true);
-            ImageView view = new ImageView(image);
-            view.setPreserveRatio(true);
-            view.fitHeightProperty().bind(frame.heightProperty());
-            view.fitWidthProperty().bind(frame.widthProperty());
-            frame.getChildren().add(view);
-            unavailable.visibleProperty().bind(image.errorProperty().or(image.progressProperty().lessThan(1)));
+            Image image = new Image(url, width, height, true, true, true);
+            view.setImage(image);
+            Runnable finish = () -> {
+                if (view.getImage() != image) return;
+                if (!image.isError()) {
+                    hint.setVisible(false);
+                } else if (url.startsWith("file:/") && url.toLowerCase(Locale.ROOT).endsWith(".webp")) {
+                    WebpPreview.load(url, width, height, preview -> {
+                        if (view.getImage() != image) return;
+                        if (preview == null) {
+                            hint.setText("Không thể xem ảnh WebP trên máy này");
+                        } else {
+                            view.setImage(preview);
+                            hint.setVisible(false);
+                        }
+                    });
+                } else {
+                    hint.setText("Ảnh không khả dụng");
+                }
+            };
+            if (image.getProgress() == 1) finish.run();
+            else image.progressProperty().addListener((observable, old, progress) -> {
+                if (progress.doubleValue() == 1) finish.run();
+            });
         } catch (IllegalArgumentException invalidUrl) {
-            unavailable.setText("Ảnh không khả dụng");
+            hint.setText("Ảnh không khả dụng");
         }
     }
 

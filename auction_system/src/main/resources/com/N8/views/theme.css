@@ -113,3 +113,10 @@
 #available, #locked { -fx-font-size: 24px; }
 #locked { -fx-text-fill: #111827; }
 #quickAmounts .secondary { -fx-font-size: 11px; -fx-padding: 9px 3px; }
+
+.detail-header {
+    -fx-padding: 12px 24px;
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #dfe5ee transparent;
+}
+.detail-fields .label { -fx-wrap-text: true; -fx-min-width: 0; -fx-text-alignment: right; }

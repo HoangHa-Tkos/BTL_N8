@@ -6,9 +6,12 @@ import com.N8.domain.enums.ItemStatus;
 import com.N8.domain.enums.ItemType;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.layout.VBox;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 
+import java.io.File;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -20,9 +23,13 @@ public class CreateAuctionController extends Screen {
     @FXML private StackPane preview;
     @FXML private VBox itemForm, auctionForm;
     @FXML private ComboBox<ItemType> category;
-    @FXML private TextField name, first, second, startingPrice, deposit, imageUrl, step, startTime, endTime;
+    @FXML private TextField name, first, second, startingPrice, deposit, step, startTime, endTime;
     @FXML private TextArea description;
     @FXML private DatePicker startDay, endDay;
+    @FXML private ImageView thumbnail;
+    @FXML private Label imageName, imageHint;
+    @FXML private Button clearImage;
+    private File imageFile;
     private Item item;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm").withResolverStyle(ResolverStyle.STRICT);
 
@@ -69,13 +76,44 @@ public class CreateAuctionController extends Screen {
         secondLabel.setText(category.getValue() == ItemType.ART ? "Chất liệu" : "Mẫu");
     }
 
+    @FXML private void chooseImage() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Chọn ảnh sản phẩm");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                "Ảnh (PNG, JPG, JPEG, WebP)", "*.png", "*.jpg", "*.jpeg", "*.webp",
+                "*.PNG", "*.JPG", "*.JPEG", "*.WEBP"));
+        File selected = chooser.showOpenDialog(root.getScene().getWindow());
+        if (selected != null) selectImage(selected);
+    }
+
+    private void selectImage(File file) {
+        if (!file.isFile() || !file.canRead() || !file.getName().matches("(?i).+\\.(png|jpe?g|webp)")) {
+            error("Hãy chọn một tệp PNG, JPG, JPEG hoặc WebP có thể đọc được.");
+            return;
+        }
+        message("");
+        imageFile = file;
+        imageName.setText(file.getName());
+        clearImage.setDisable(false);
+        Ui.loadPhoto(thumbnail, imageHint, file.toURI().toASCIIString(), 304, 216);
+    }
+
+    @FXML private void removeImage() {
+        imageFile = null;
+        imageName.setText("Chưa chọn tệp");
+        clearImage.setDisable(true);
+        thumbnail.setImage(null);
+        imageHint.setText("Chưa có ảnh");
+        imageHint.setVisible(true);
+        message("");
+    }
+
     @FXML private void createItem() {
         if (!ClientSessionContext.isSeller() || item != null) return;
         long price = Ui.amount(startingPrice);
         long hold = Ui.amount(deposit);
         String title = name.getText().strip();
         String details = description.getText().strip();
-        String url = imageUrl.getText().strip();
         String type = category.getValue().name();
         String one = first.getText().strip();
         String two = second.getText().strip();
@@ -83,9 +121,10 @@ public class CreateAuctionController extends Screen {
             error("Vui lòng điền tên, mô tả và các thuộc tính sản phẩm.");
         } else if (price <= 0 || hold > price || hold <= 0) {
             error("Tiền cọc phải lớn hơn 0 và không vượt quá giá khởi điểm.");
-        } else if (!url.isEmpty() && !url.matches("https?://[^\\s]+")) {
-            error("Đường dẫn ảnh cần bắt đầu bằng http:// hoặc https://.");
+        } else if (imageFile != null && (!imageFile.isFile() || !imageFile.canRead())) {
+            error("Không tìm thấy ảnh đã chọn. Vui lòng chọn lại hoặc bỏ ảnh.");
         } else {
+            String url = imageFile == null ? "" : imageFile.toURI().toASCIIString();
             run(() -> data(socket.sendCreateItem(type, title, details, price, hold, url, one, two), Item.class),
                     added -> show("myitems", "Đã thêm " + added.getName() + " vào kho."));
         }
