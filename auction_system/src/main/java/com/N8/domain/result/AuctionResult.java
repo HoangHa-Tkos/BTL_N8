@@ -1,9 +1,9 @@
-
 package com.N8.domain.result;
 
 import java.io.Serializable;
 
 public class AuctionResult implements Serializable {
+
     private static final long serialVersionUID = 1L;
 
     private final boolean success;

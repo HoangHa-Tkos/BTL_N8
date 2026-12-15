@@ -84,8 +84,9 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     }
 
     // Bật chế độ tự động đặt giá
-    public void enableAutoBid() {
+    public void enableAutoBid(long amount) {
         this.isBidAuto = true;
+        setMaxBidLimit(amount);
     }
 
     // Tắt chế độ tự động đặt giá
@@ -94,7 +95,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     }
 
     // Cập nhật số dư tự động đặt giá
-    public void setMaxBidLimit(long amount) {
+    private void setMaxBidLimit(long amount) {
         if (amount < 0) {
             throw new IllegalArgumentException("Số dư tự động đặt giá không được nhỏ hơn 0.");
         }
@@ -250,9 +251,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     public LinkedHashMap<String, Item> getItemBidderHave() {
         return new LinkedHashMap<>(itemsBidderHave);
     }
-    public LinkedHashMap<String, Auction> getItemsPendingPayment() {
-        return new LinkedHashMap<>(itemsPendingPayment);
+    public LinkedHashMap<String, Auction> getItemsPendingPayment(){
+        return itemsPendingPayment;
     }
-
 }
-
