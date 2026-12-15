@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.StackPane?>
+<StackPane maxWidth="-Infinity" maxHeight="-Infinity"
+           style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 5;">
+    <ImageView id="brandLogo" fitWidth="44" fitHeight="44" preserveRatio="true"
+               smooth="true" accessibleText="Logo Trường Đại học Công nghệ">
+        <image><Image url="@images/LogoUET.jpg"/></image>
+    </ImageView>
+</StackPane>

@@ -5,10 +5,9 @@
     <center>
         <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
             <VBox spacing="18" styleClass="content">
-                <HBox alignment="CENTER_LEFT">
+                <HBox alignment="CENTER_LEFT" spacing="14">
+                    <fx:include source="brandlogo.fxml"/>
                     <Button fx:id="returnButton" styleClass="link" onAction="#back"/>
-                    <Region HBox.hgrow="ALWAYS"/>
-                    <Label text="8XBID" styleClass="brand"/>
                 </HBox>
                 <Label fx:id="feedback" styleClass="feedback" wrapText="true" visible="false" managed="false"/>
                 <HBox spacing="22" fx:id="details" visible="false" managed="false">

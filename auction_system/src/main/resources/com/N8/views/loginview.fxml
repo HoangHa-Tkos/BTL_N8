@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.shape.SVGPath?>
 <ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.LoginController" fx:id="root" stylesheets="@../css/theme.css" prefWidth="1200" prefHeight="780" fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER">
     <fx:define><ToggleGroup fx:id="roles"/></fx:define>
     <StackPane styleClass="login-page">
         <HBox maxWidth="1000" maxHeight="-Infinity" styleClass="login-card">
             <VBox alignment="CENTER_LEFT" spacing="12" prefWidth="390" minWidth="305" styleClass="intro">
-                <SVGPath styleClass="mark" content="M2 24 L24 2 L44 22 L22 44 Z M32 34 L61 63 L54 70 L25 41 M0 69 H33 M4 60 H29"/>
+                <StackPane maxWidth="-Infinity" maxHeight="-Infinity"
+                           style="-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 8;">
+                    <ImageView id="brandLogo" fitWidth="80" fitHeight="80" preserveRatio="true"
+                               smooth="true" accessibleText="Logo Trường Đại học Công nghệ">
+                        <image><Image url="@images/LogoUET.jpg"/></image>
+                    </ImageView>
+                </StackPane>
                 <Label text="8XBID" styleClass="wordmark"/>
                 <Label text="Uy tín hàng đầu" styleClass="tagline"/>
                 <Label fx:id="intro" wrapText="true" styleClass="intro-copy"/>
