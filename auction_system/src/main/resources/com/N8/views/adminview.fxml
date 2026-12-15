@@ -1,28 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.layout.*?>
-<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.AdminController" fx:id="root" stylesheets="@../css/theme.css" prefWidth="1200" prefHeight="780">
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.AdminController" fx:id="root" stylesheets="@theme.css" prefWidth="1200" prefHeight="780">
     <left><fx:include fx:id="sidebar" source="sidebar.fxml"/></left>
     <center>
         <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
-            <VBox spacing="18" styleClass="content">
-                <Label text="Quản trị" styleClass="title"/>
+            <VBox spacing="18" styleClass="page">
+                <HBox alignment="CENTER_LEFT" spacing="16">
+                    <VBox spacing="5" minWidth="0" HBox.hgrow="ALWAYS">
+                        <Label text="Quản trị" styleClass="title"/>
+                        <Label text="Quản lý tài khoản người dùng và các phiên đấu giá." wrapText="true" styleClass="muted"/>
+                    </VBox>
+                    <VBox alignment="CENTER_RIGHT" styleClass="signature" minWidth="-Infinity">
+                        <fx:include source="brandlogo.fxml"/>
+                        <Label text="Uy tín hàng đầu" styleClass="muted"/>
+                    </VBox>
+                </HBox>
                 <HBox spacing="10">
                     <Button fx:id="all" text="Tất cả tài khoản" styleClass="secondary" onAction="#allUsers"/>
                     <Button fx:id="online" text="Đang trực tuyến" styleClass="secondary" onAction="#onlineUsers"/>
                     <Button fx:id="auctions" text="Phiên đấu giá" styleClass="secondary" onAction="#listAuctions"/>
                 </HBox>
-                <TextField fx:id="search" promptText="Tìm theo tên tài khoản, email hoặc vai trò…"/>
+                <StackPane alignment="CENTER_RIGHT" styleClass="search-bar">
+                    <TextField fx:id="search" promptText="Tìm theo tên tài khoản, email hoặc vai trò…"/>
+                    <SVGPath mouseTransparent="true" content="M 14 14 A 7 7 0 1 1 14 4 A 7 7 0 0 1 14 14 L 20 20"/>
+                </StackPane>
                 <Label fx:id="feedback" styleClass="feedback" wrapText="true" visible="false" managed="false"/>
                 <VBox fx:id="accounts" spacing="14" styleClass="panel">
                     <TableView fx:id="users" prefHeight="415">
                         <placeholder><Label text="Không tìm thấy tài khoản." styleClass="muted"/></placeholder>
                         <columns>
-                            <TableColumn fx:id="username" text="Tên tài khoản"/>
-                            <TableColumn fx:id="role" text="Vai trò"/>
-                            <TableColumn fx:id="email" text="Email" prefWidth="210"/>
-                            <TableColumn fx:id="status" text="Trạng thái"/>
-                            <TableColumn fx:id="action" text="Hành động" sortable="false" minWidth="155"/>
+                            <TableColumn fx:id="username" text="Tên tài khoản" minWidth="155" prefWidth="180"/>
+                            <TableColumn fx:id="role" text="Vai trò" minWidth="95" prefWidth="110"/>
+                            <TableColumn fx:id="email" text="Email" minWidth="140" prefWidth="245"/>
+                            <TableColumn fx:id="status" text="Trạng thái" minWidth="118" prefWidth="135"/>
+                            <TableColumn fx:id="action" text="Hành động" sortable="false" minWidth="156" prefWidth="156" maxWidth="156"/>
                         </columns>
                     </TableView>
                 </VBox>

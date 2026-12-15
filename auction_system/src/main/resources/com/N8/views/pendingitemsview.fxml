@@ -1,16 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.layout.*?>
-<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.PendingItemsController" fx:id="root" stylesheets="@../css/theme.css" prefWidth="1200" prefHeight="780">
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.PendingItemsController" fx:id="root" stylesheets="@theme.css" prefWidth="1200" prefHeight="780">
     <left><fx:include fx:id="sidebar" source="sidebar.fxml"/></left>
     <center>
         <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
-            <VBox spacing="18" styleClass="content">
-                <Label text="Chờ thanh toán" styleClass="title"/>
-                <Label text="Các phiên bạn đã thắng và đang chờ thanh toán." styleClass="muted"/>
-                <TextField fx:id="search" promptText="Tìm kiếm sản phẩm chờ thanh toán…"/>
+            <VBox spacing="18" styleClass="page">
+                <HBox alignment="CENTER_LEFT" spacing="16">
+                    <VBox spacing="5" minWidth="0" HBox.hgrow="ALWAYS">
+                        <Label text="Chờ thanh toán" styleClass="title"/>
+                        <Label text="Các phiên đấu giá đã hoàn thành và đang chờ bạn thanh toán." wrapText="true" styleClass="muted"/>
+                    </VBox>
+                    <VBox alignment="CENTER_RIGHT" styleClass="signature" minWidth="-Infinity">
+                        <fx:include source="brandlogo.fxml"/>
+                        <Label text="Uy tín hàng đầu" styleClass="muted"/>
+                    </VBox>
+                </HBox>
+                <StackPane alignment="CENTER_RIGHT" styleClass="search-bar">
+                    <TextField fx:id="search" promptText="Tìm kiếm sản phẩm chờ thanh toán…"/>
+                    <SVGPath mouseTransparent="true" content="M 14 14 A 7 7 0 1 1 14 4 A 7 7 0 0 1 14 14 L 20 20"/>
+                </StackPane>
                 <Label fx:id="feedback" styleClass="feedback" wrapText="true" visible="false" managed="false"/>
-                <VBox fx:id="items" spacing="12"/>
+                <GridPane fx:id="items" hgap="20" vgap="20"/>
             </VBox>
         </ScrollPane>
     </center>

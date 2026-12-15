@@ -27,10 +27,17 @@ public class AdminController extends Screen {
             show("home");
             return;
         }
-        users.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        allUsers();
+    }
+
+    @FXML private void initialize() {
+        select(all);
+        users.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         username.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().getUserName()));
         role.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().getRole()));
         email.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().getEmail()));
+        email.setCellFactory(column -> wrappingCell());
+        username.setCellFactory(column -> wrappingCell());
         status.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().isActive() ? "Hoạt động" : "Đã khóa"));
         action.setCellValueFactory(row -> new ReadOnlyObjectWrapper<>(row.getValue()));
         action.setCellFactory(column -> new TableCell<>() {
@@ -39,12 +46,32 @@ public class AdminController extends Screen {
                 setGraphic(null);
                 if (empty || user == null) return;
                 Button button = Ui.button(user.isActive() ? "Khóa tài khoản" : "Mở khóa", "danger", () -> ban(user));
+                button.setMinWidth(Region.USE_PREF_SIZE);
                 button.setDisable(!user.isActive() || "ADMIN".equalsIgnoreCase(user.getRole()));
                 setGraphic(button);
             }
         });
         search.textProperty().addListener((observable, old, value) -> filter());
-        allUsers();
+    }
+
+    private TableCell<UserInfo, String> wrappingCell() {
+        return new TableCell<>() {
+            private final Label value = wrappingLabel();
+
+            private Label wrappingLabel() {
+                Label label = new Label();
+                label.setWrapText(true);
+                label.prefWidthProperty().bind(widthProperty().subtract(20));
+                label.setMinHeight(Region.USE_PREF_SIZE);
+                return label;
+            }
+
+            @Override protected void updateItem(String text, boolean empty) {
+                super.updateItem(text, empty);
+                value.setText(text);
+                setGraphic(empty ? null : value);
+            }
+        };
     }
 
     @FXML private void allUsers() { loadUsers(false); }
@@ -54,7 +81,7 @@ public class AdminController extends Screen {
         for (Button button : List.of(all, online, auctions)) {
             button.getStyleClass().setAll(button == current ? "primary" : "secondary");
         }
-        Ui.visible(search, current != auctions);
+        Ui.visible(search.getParent(), current != auctions);
         Ui.visible(accounts, current != auctions);
         Ui.visible(rooms, current == auctions);
     }
@@ -83,22 +110,37 @@ public class AdminController extends Screen {
     }
 
     @FXML private void listAuctions() {
-        run(() -> list(socket.getAuctions(), Auction.class), result -> {
-            select(auctions);
-            rooms.getChildren().clear();
-            for (Auction auction : result) {
-                Label title = Ui.label(auction.getItem().getName(), "strong");
-                title.setMaxWidth(Double.MAX_VALUE);
-                HBox.setHgrow(title, Priority.ALWAYS);
-                Button cancel = new Button("Hủy phiên");
-                cancel.setDisable(true);
-                HBox row = new HBox(16, title, Ui.label(auction.getAucionStatus().name(), "muted"),
-                        Ui.label(Ui.money(auction.getCurrentPrice()), "price"), cancel);
-                row.setAlignment(Pos.CENTER_LEFT);
-                row.getStyleClass().add("panel");
-                rooms.getChildren().add(row);
-            }
-            if (result.isEmpty()) rooms.getChildren().add(Ui.label("Chưa có phiên đấu giá.", "muted"));
-        });
+        run(() -> list(socket.getAuctions(), Auction.class), this::renderAuctions);
+    }
+
+    private void renderAuctions(List<Auction> result) {
+        select(auctions);
+        rooms.getChildren().clear();
+        for (Auction auction : result) {
+            Label title = Ui.label(auction.getItem().getName(), "strong");
+            title.setPrefWidth(0);
+            title.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(title, Priority.ALWAYS);
+            Button cancel = new Button("Hủy phiên");
+            cancel.getStyleClass().add("danger");
+            cancel.setMinWidth(Region.USE_PREF_SIZE);
+            cancel.setDisable(true);
+            Label state = Ui.label(switch (auction.getAucionStatus()) {
+                case OPEN -> "Chưa bắt đầu";
+                case RUNNING -> "Đang diễn ra";
+                case FINISHED -> "Đã kết thúc";
+                case PAID -> "Đã thanh toán";
+                case CANCELED -> "Đã hủy";
+            }, "badge");
+            state.setMinWidth(Region.USE_PREF_SIZE);
+            Label price = Ui.label(Ui.money(auction.getCurrentPrice()), "price");
+            price.setMaxWidth(240);
+            price.setMinWidth(Region.USE_PREF_SIZE);
+            HBox row = new HBox(16, title, state, price, cancel);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.getStyleClass().add("panel");
+            rooms.getChildren().add(row);
+        }
+        if (result.isEmpty()) rooms.getChildren().add(Ui.label("Chưa có phiên đấu giá.", "muted"));
     }
 }

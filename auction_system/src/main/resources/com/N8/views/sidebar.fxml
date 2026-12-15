@@ -2,7 +2,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.SVGPath?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.SidebarController" styleClass="sidebar" spacing="8" prefWidth="218" minWidth="218">
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.SidebarController" styleClass="sidebar" stylesheets="@theme.css" spacing="8" prefWidth="218" minWidth="218">
     <fx:include source="brandlogo.fxml"/>
     <Label fx:id="role" styleClass="role"/>
     <Button fx:id="home" text="Trang chủ" styleClass="nav" maxWidth="Infinity">
@@ -25,7 +25,7 @@
     </Button>
     <Region VBox.vgrow="ALWAYS"/>
     <Separator/>
-    <Label fx:id="username" styleClass="strong"/>
+    <Label fx:id="username" wrapText="true" styleClass="strong"/>
     <Button fx:id="logout" text="Đăng xuất" styleClass="nav" maxWidth="Infinity">
         <graphic><SVGPath content="M12 3 H4 V21 H12 M10 12 H22 M17 7 L22 12 L17 17"/></graphic>
     </Button>

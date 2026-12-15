@@ -8,7 +8,7 @@ import javafx.scene.layout.*;
 
 public class ItemDetailController extends Screen {
     @FXML private Button returnButton;
-    @FXML private HBox details;
+    @FXML private GridPane details;
     @FXML private StackPane photo;
     @FXML private Label name, seller, price, startingPrice, status, description, category, first, second;
     private boolean pending;

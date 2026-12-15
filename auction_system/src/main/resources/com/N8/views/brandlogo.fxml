@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.StackPane?>
-<StackPane maxWidth="-Infinity" maxHeight="-Infinity"
-           style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 5;">
-    <ImageView id="brandLogo" fitWidth="44" fitHeight="44" preserveRatio="true"
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<HBox alignment="CENTER_LEFT" spacing="10" styleClass="brand-header" stylesheets="@theme.css">
+    <ImageView id="brandLogo" fitWidth="34" fitHeight="34" preserveRatio="true"
                smooth="true" accessibleText="Logo Trường Đại học Công nghệ">
-        <image><Image url="@images/LogoUET.png"/></image>
+        <image><Image url="@images/LogoUET.png" requestedWidth="68" requestedHeight="68" preserveRatio="true" smooth="true"/></image>
     </ImageView>
-</StackPane>
+    <Label text="8XBID" styleClass="brand"/>
+</HBox>

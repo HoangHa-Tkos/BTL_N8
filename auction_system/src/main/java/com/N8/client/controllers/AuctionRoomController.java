@@ -10,6 +10,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.chart.*;
 import javafx.scene.control.*;
@@ -26,11 +27,12 @@ public class AuctionRoomController extends Screen {
     @FXML private Label title, description, seller, initials, leader, state, price, terms, clock, bidMessage;
     @FXML private StackPane photo;
     @FXML private VBox bidForm;
-    @FXML private HBox increments;
+    @FXML private GridPane increments;
     @FXML private TextField amount, autoLimit;
     @FXML private Button enableAuto;
     @FXML private TableView<Receipt> history;
-    @FXML private TableColumn<Receipt, String> bidderName, received, bidPrice;
+    @FXML private TableColumn<Receipt, String> bidderName, received;
+    @FXML private TableColumn<Receipt, Long> bidPrice;
     @FXML private LineChart<Number, Number> chart;
     @FXML private NumberAxis timeAxis;
 
@@ -49,7 +51,20 @@ public class AuctionRoomController extends Screen {
     private long lastReceipt;
 
     @Override void enter(Object selection) {
-        auction = (Auction) selection;
+        displayAuction((Auction) selection);
+        timer.setCycleCount(Timeline.INDEFINITE);
+        timer.play();
+        String id = auction.getId();
+        socket.addEventListener(listener);
+        run(() -> requireSuccess(socket.sendJoinAuction(id)), result -> {
+            joined = true;
+            refresh();
+        });
+    }
+
+    private void displayAuction(Auction selected) {
+        auction = selected;
+        bidMessage.managedProperty().bind(bidMessage.textProperty().isNotEmpty());
         setupHistory();
         Ui.numeric(amount);
         Ui.numeric(autoLimit);
@@ -61,7 +76,7 @@ public class AuctionRoomController extends Screen {
         seller.setText(name);
         initials.setText(name.substring(0, 1).toUpperCase(Locale.ROOT));
         terms.setText("Giá khởi điểm: " + Ui.money(item.getStartingPrice())
-                + "   •   Bước giá: " + Ui.money(auction.getBidIncrement()));
+                + "\nBước giá: " + Ui.money(auction.getBidIncrement()));
         for (int multiplier : List.of(1, 2, 4)) {
             if (auction.getBidIncrement() > Long.MAX_VALUE / multiplier) break;
             long step = multiplier * auction.getBidIncrement();
@@ -71,7 +86,8 @@ public class AuctionRoomController extends Screen {
                 } else error("Mức giá vượt giới hạn.");
             });
             quick.setMinWidth(0);
-            increments.getChildren().add(quick);
+            quick.setMaxWidth(Double.MAX_VALUE);
+            increments.add(quick, increments.getChildren().size(), 0);
         }
         if (ClientSessionContext.user() instanceof Bidder bidder) {
             enableAuto.setDisable(!bidder.getIsBidAuto());
@@ -80,14 +96,6 @@ public class AuctionRoomController extends Screen {
         }
         renderPrice(auction.getHighestBid());
         tick();
-        timer.setCycleCount(Timeline.INDEFINITE);
-        timer.play();
-        String id = auction.getId();
-        socket.addEventListener(listener);
-        run(() -> requireSuccess(socket.sendJoinAuction(id)), result -> {
-            joined = true;
-            refresh();
-        });
     }
 
     private void onEvent(ServerEvent event) {
@@ -190,7 +198,8 @@ public class AuctionRoomController extends Screen {
         history.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         bidderName.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().bid().getBidder().getUserName()));
         received.setCellValueFactory(row -> new ReadOnlyStringWrapper(TIME.format(Instant.ofEpochMilli(row.getValue().milliseconds()))));
-        bidPrice.setCellValueFactory(row -> new ReadOnlyStringWrapper(Ui.money(row.getValue().bid().getAmount())));
+        bidPrice.setCellValueFactory(row -> new ReadOnlyObjectWrapper<>(row.getValue().bid().getAmount()));
+        bidPrice.setCellFactory(column -> Ui.moneyCell());
         chart.getData().add(series);
         timeAxis.setTickLabelFormatter(new StringConverter<>() {
             @Override public String toString(Number time) {

@@ -7,6 +7,7 @@ import com.N8.domain.enums.ItemType;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.StackPane;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -16,6 +17,7 @@ import java.time.format.ResolverStyle;
 
 public class CreateAuctionController extends Screen {
     @FXML private Label heading, firstLabel, secondLabel, product, basePrice;
+    @FXML private StackPane preview;
     @FXML private VBox itemForm, auctionForm;
     @FXML private ComboBox<ItemType> category;
     @FXML private TextField name, first, second, startingPrice, deposit, imageUrl, step, startTime, endTime;
@@ -40,6 +42,7 @@ public class CreateAuctionController extends Screen {
             attributes();
         } else {
             heading.setText("Tạo phiên đấu giá");
+            Ui.photo(preview, item);
             product.setText(item.getName());
             basePrice.setText("Giá khởi điểm: " + Ui.money(item.getStartingPrice()));
             LocalDateTime start = LocalDateTime.now().plusMinutes(10);

@@ -4,20 +4,23 @@ import com.N8.domain.entity.auction.Auction;
 import com.N8.domain.entity.item.Item;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.GridPane;
 
 import java.util.List;
 import java.util.Locale;
 
 public class PendingItemsController extends Screen {
     @FXML private TextField search;
-    @FXML private VBox items;
+    @FXML private GridPane items;
     private List<Auction> pending = List.of();
+
+    @FXML private void initialize() {
+        Ui.setupGrid(items);
+        search.textProperty().addListener((observable, old, value) -> render());
+    }
 
     @Override void enter(Object selection) {
         if (!ClientSessionContext.isBidder()) return;
-        search.textProperty().addListener((observable, old, value) -> render());
 
         run(() -> list(socket.getPendingPaymentItems(), Auction.class), auctions -> {
             pending = auctions;
@@ -31,14 +34,14 @@ public class PendingItemsController extends Screen {
         for (Auction auction : pending) {
             Item item = auction.getItem();
             if (!item.getName().toLowerCase(Locale.ROOT).contains(query)) continue;
-            HBox row = Ui.itemRow(item, item.getFinalPrice(), () -> show("itemdetail", auction));
-            row.getChildren().addAll(Ui.button("Thanh toán", "primary", () -> settle(auction, true)),
-                    Ui.button("Từ chối", "danger", () -> settle(auction, false)));
-            items.getChildren().add(row);
+            items.getChildren().add(Ui.itemCard(item, () -> show("itemdetail", auction),
+                    Ui.button("Thanh toán", "primary", () -> settle(auction, true)),
+                    Ui.button("Từ chối", "danger", () -> settle(auction, false))));
         }
         if (items.getChildren().isEmpty()) {
             items.getChildren().add(Ui.label("Không có sản phẩm chờ thanh toán phù hợp.", "muted"));
         }
+        Ui.arrange(items);
     }
 
     private void settle(Auction auction, boolean accept) {

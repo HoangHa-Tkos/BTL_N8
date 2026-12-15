@@ -1,35 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.CreateAuctionController" fx:id="root" stylesheets="@../css/theme.css" prefWidth="1200" prefHeight="780">
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.CreateAuctionController" fx:id="root" stylesheets="@theme.css" prefWidth="1200" prefHeight="780">
     <left><fx:include fx:id="sidebar" source="sidebar.fxml"/></left>
     <center>
         <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
-            <VBox spacing="18" styleClass="content">
+            <VBox spacing="18" styleClass="page">
                 <Button text="←  Quay lại kho đồ" onAction="#back" styleClass="link"/>
                 <Label fx:id="heading" styleClass="title"/>
                 <Label fx:id="feedback" styleClass="feedback" wrapText="true" visible="false" managed="false"/>
                 <VBox fx:id="itemForm" spacing="12" styleClass="panel">
-                    <Label text="Tên sản phẩm" styleClass="strong"/>
-                    <TextField fx:id="name" promptText="Nhập tên sản phẩm"/>
-                    <Label text="Danh mục" styleClass="strong"/>
-                    <ComboBox fx:id="category" maxWidth="Infinity"/>
                     <HBox spacing="14">
-                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <VBox spacing="6" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS">
+                            <Label text="Tên sản phẩm" styleClass="strong"/>
+                            <TextField fx:id="name" promptText="Nhập tên sản phẩm"/>
+                        </VBox>
+                        <VBox spacing="6" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS">
+                            <Label text="Danh mục" styleClass="strong"/>
+                            <ComboBox fx:id="category" maxWidth="Infinity"/>
+                        </VBox>
+                    </HBox>
+                    <HBox spacing="14">
+                        <VBox spacing="6" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS">
                             <Label fx:id="firstLabel" styleClass="strong"/>
                             <TextField fx:id="first"/>
                         </VBox>
-                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <VBox spacing="6" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS">
                             <Label fx:id="secondLabel" styleClass="strong"/>
                             <TextField fx:id="second"/>
                         </VBox>
                     </HBox>
                     <HBox spacing="14">
-                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <VBox spacing="6" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS">
                             <Label text="Giá khởi điểm (VNĐ)" styleClass="strong"/>
                             <TextField fx:id="startingPrice"/>
                         </VBox>
-                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <VBox spacing="6" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS">
                             <Label text="Tiền cọc (VNĐ)" styleClass="strong"/>
                             <TextField fx:id="deposit"/>
                         </VBox>
@@ -41,19 +47,24 @@
                     <Button text="Thêm sản phẩm" onAction="#createItem" styleClass="primary"/>
                 </VBox>
                 <VBox fx:id="auctionForm" spacing="14" styleClass="panel">
-                    <Label fx:id="product" styleClass="heading" wrapText="true"/>
-                    <Label fx:id="basePrice" styleClass="price"/>
+                    <HBox spacing="16" alignment="CENTER_LEFT">
+                        <StackPane fx:id="preview" minWidth="130" maxWidth="130" minHeight="94" maxHeight="94" styleClass="photo"/>
+                        <VBox spacing="8" minWidth="0" HBox.hgrow="ALWAYS">
+                            <Label fx:id="product" styleClass="heading" wrapText="true"/>
+                            <Label fx:id="basePrice" styleClass="price" wrapText="true"/>
+                        </VBox>
+                    </HBox>
                     <Label text="Bước giá (VNĐ)" styleClass="strong"/>
                     <TextField fx:id="step"/>
                     <Label text="Thời gian bắt đầu" styleClass="strong"/>
                     <HBox spacing="12">
-                        <DatePicker fx:id="startDay" editable="false"/>
-                        <TextField fx:id="startTime" promptText="HH:mm"/>
+                        <DatePicker fx:id="startDay" editable="false" maxWidth="Infinity" prefWidth="0" HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="startTime" promptText="HH:mm" prefWidth="0" HBox.hgrow="ALWAYS"/>
                     </HBox>
                     <Label text="Thời gian kết thúc" styleClass="strong"/>
                     <HBox spacing="12">
-                        <DatePicker fx:id="endDay" editable="false"/>
-                        <TextField fx:id="endTime" promptText="HH:mm"/>
+                        <DatePicker fx:id="endDay" editable="false" maxWidth="Infinity" prefWidth="0" HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="endTime" promptText="HH:mm" prefWidth="0" HBox.hgrow="ALWAYS"/>
                     </HBox>
                     <Button text="Tạo phiên đấu giá" onAction="#createAuction" styleClass="primary"/>
                 </VBox>

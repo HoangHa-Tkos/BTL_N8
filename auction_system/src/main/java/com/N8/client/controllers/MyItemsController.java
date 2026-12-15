@@ -10,17 +10,23 @@ import java.util.List;
 import java.util.Locale;
 
 public class MyItemsController extends Screen {
-    @FXML private Label heading;
+    @FXML private Label heading, summary;
     @FXML private Button create;
     @FXML private TextField search;
-    @FXML private VBox items;
+    @FXML private GridPane items;
     private List<Item> inventory = List.of();
 
-    @Override void enter(Object selection) {
+    @FXML private void initialize() {
+        Ui.setupGrid(items);
+        search.textProperty().addListener((observable, old, value) -> render());
         boolean seller = ClientSessionContext.isSeller();
         Ui.visible(create, seller);
         heading.setText(seller ? "Sản phẩm của tôi" : "Sản phẩm đã sở hữu");
-        search.textProperty().addListener((observable, old, value) -> render());
+        summary.setText(seller ? "Quản lý sản phẩm và đăng bán đấu giá."
+                : "Các sản phẩm bạn đã thắng đấu giá và hoàn tất thanh toán.");
+    }
+
+    @Override void enter(Object selection) {
         run(() -> list(socket.getItems(), Item.class), data -> {
             inventory = data;
             render();
@@ -33,17 +39,19 @@ public class MyItemsController extends Screen {
         String query = search.getText().strip().toLowerCase(Locale.ROOT);
         for (Item item : inventory) {
             if (!item.getName().toLowerCase(Locale.ROOT).contains(query)) continue;
-            HBox row = Ui.itemRow(item, item.getFinalPrice(), () -> show("itemdetail", item.getId()));
+            Runnable details = () -> show("itemdetail", item.getId());
             if (ClientSessionContext.isSeller()) {
                 Button list = Ui.button("Đăng bán", "primary", () -> show("createauction", item));
                 Button remove = Ui.button("Xóa", "danger", () -> delete(item));
                 list.setDisable(item.getStatus() != ItemStatus.AVAILABLE);
                 remove.setDisable(item.getStatus() != ItemStatus.AVAILABLE);
-                row.getChildren().addAll(list, remove);
+                items.getChildren().add(Ui.itemCard(item, details, list, remove));
+            } else {
+                items.getChildren().add(Ui.itemCard(item, details));
             }
-            items.getChildren().add(row);
         }
         if (items.getChildren().isEmpty()) items.getChildren().add(Ui.label("Không tìm thấy sản phẩm.", "muted"));
+        Ui.arrange(items);
     }
 
     private void delete(Item item) {

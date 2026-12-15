@@ -2,23 +2,27 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.chart.*?>
-<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.AuctionRoomController" fx:id="root" stylesheets="@../css/theme.css" prefWidth="1200" prefHeight="780">
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.AuctionRoomController" fx:id="root" stylesheets="@theme.css" prefWidth="1200" prefHeight="780">
     <center>
         <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
-            <VBox spacing="18" styleClass="content">
+            <VBox spacing="18" styleClass="page">
                 <HBox alignment="CENTER_LEFT" spacing="14">
                     <fx:include source="brandlogo.fxml"/>
                     <Button text="←  Quay lại danh sách phiên đấu giá" styleClass="link" onAction="#back"/>
                 </HBox>
                 <Label fx:id="feedback" styleClass="feedback" wrapText="true" visible="false" managed="false"/>
-                <HBox spacing="22">
-                    <VBox spacing="14" prefWidth="485" minWidth="320" HBox.hgrow="ALWAYS">
-                        <StackPane fx:id="photo" prefHeight="300" minHeight="300" maxHeight="300" minWidth="0" styleClass="photo"/>
+                <GridPane hgap="22">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="58.33"/>
+                        <ColumnConstraints percentWidth="41.67"/>
+                    </columnConstraints>
+                    <VBox spacing="16" minWidth="0">
+                        <StackPane fx:id="photo" prefHeight="370" minHeight="370" maxHeight="370" minWidth="0" styleClass="photo"/>
                         <HBox spacing="14" alignment="CENTER_LEFT" styleClass="panel">
                             <Label fx:id="initials" styleClass="avatar"/>
                             <VBox spacing="4">
                                 <Label text="Người bán" styleClass="muted"/>
-                                <Label fx:id="seller" styleClass="heading"/>
+                                <Label fx:id="seller" wrapText="true" styleClass="heading"/>
                             </VBox>
                         </HBox>
                         <VBox spacing="10" styleClass="panel">
@@ -27,48 +31,56 @@
                             <Label fx:id="description" wrapText="true" styleClass="muted"/>
                         </VBox>
                     </VBox>
-                    <VBox spacing="14" styleClass="panel" prefWidth="535" minWidth="420" HBox.hgrow="ALWAYS">
-                        <VBox spacing="5" styleClass="highlight">
-                            <Label text="Người đấu giá cao nhất" styleClass="strong"/>
-                            <Label fx:id="leader" styleClass="price"/>
-                        </VBox>
-                        <HBox alignment="CENTER_LEFT">
-                            <Label fx:id="state" styleClass="positive"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="clock" styleClass="clock"/>
-                        </HBox>
-                        <Label fx:id="title" styleClass="title" wrapText="true"/>
-                        <Label text="Giá hiện tại" styleClass="muted"/>
-                        <Label fx:id="price" styleClass="big-price"/>
-                        <Label fx:id="terms" styleClass="muted" wrapText="true"/>
-                        <VBox fx:id="bidForm" spacing="12" visible="false" managed="false">
-                            <Separator/>
-                            <Label text="Mức giá đặt của bạn (VNĐ)" styleClass="strong"/>
-                            <TextField fx:id="amount" promptText="Nhập số tiền" onAction="#place"/>
-                            <HBox fx:id="increments" spacing="8"/>
-                            <Button text="Đặt giá" onAction="#place" styleClass="primary" maxWidth="Infinity"/>
-                            <Separator/>
-                            <Label text="Đặt giá tự động trong phiên" styleClass="strong"/>
-                            <HBox alignment="CENTER_LEFT" spacing="8">
-                                <TextField fx:id="autoLimit" HBox.hgrow="ALWAYS" minWidth="100"/>
-                                <Button fx:id="enableAuto" text="Bật" onAction="#enableAutoBid" styleClass="secondary"/>
-                                <Button text="Tắt" onAction="#disableAutoBid" styleClass="secondary"/>
+                    <VBox spacing="16" minWidth="0" GridPane.columnIndex="1">
+                        <VBox spacing="12" styleClass="panel">
+                            <VBox spacing="5" styleClass="highlight">
+                                <Label text="Người đấu giá cao nhất" styleClass="strong"/>
+                                <Label fx:id="leader" wrapText="true" styleClass="price"/>
+                            </VBox>
+                            <HBox alignment="CENTER_LEFT">
+                                <Label fx:id="state" styleClass="badge"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="clock" styleClass="clock"/>
                             </HBox>
+                            <Label fx:id="title" styleClass="title" wrapText="true"/>
+                            <Label text="Giá hiện tại" styleClass="muted"/>
+                            <Label fx:id="price" wrapText="true" styleClass="big-price"/>
+                            <Label fx:id="terms" styleClass="muted" wrapText="true"/>
+                            <VBox fx:id="bidForm" spacing="12" visible="false" managed="false">
+                                <Separator/>
+                                <Label text="Mức giá đặt của bạn (VNĐ)" styleClass="strong"/>
+                                <TextField fx:id="amount" promptText="Nhập số tiền" onAction="#place"/>
+                                <GridPane fx:id="increments" hgap="8" styleClass="quick">
+                                    <columnConstraints>
+                                        <ColumnConstraints percentWidth="33.333"/>
+                                        <ColumnConstraints percentWidth="33.333"/>
+                                        <ColumnConstraints percentWidth="33.334"/>
+                                    </columnConstraints>
+                                </GridPane>
+                                <Button text="Đặt giá" onAction="#place" styleClass="primary" maxWidth="Infinity"/>
+                                <Separator/>
+                                <Label text="Đặt giá tự động trong phiên" styleClass="strong"/>
+                                <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <TextField fx:id="autoLimit" HBox.hgrow="ALWAYS" minWidth="100"/>
+                                    <Button fx:id="enableAuto" text="Bật" onAction="#enableAutoBid" styleClass="secondary"/>
+                                    <Button text="Tắt" onAction="#disableAutoBid" styleClass="secondary"/>
+                                </HBox>
+                            </VBox>
+                            <Label fx:id="bidMessage" wrapText="true" styleClass="feedback"/>
                         </VBox>
-                        <Label fx:id="bidMessage" wrapText="true" styleClass="feedback"/>
+                        <VBox spacing="14" styleClass="panel">
+                            <Label text="Lịch sử đặt giá" styleClass="heading"/>
+                            <TableView fx:id="history" styleClass="bid-history" prefHeight="218">
+                                <placeholder><Label text="Chưa có lượt đặt giá." styleClass="muted"/></placeholder>
+                                <columns>
+                                    <TableColumn fx:id="bidderName" minWidth="117" prefWidth="140" text="Người đặt giá"/>
+                                    <TableColumn fx:id="received" minWidth="86" prefWidth="95" text="Thời gian"/>
+                                    <TableColumn fx:id="bidPrice" minWidth="112" prefWidth="160" styleClass="currency" text="Mức giá"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
                     </VBox>
-                </HBox>
-                <VBox spacing="14" styleClass="panel">
-                    <Label text="Lịch sử đặt giá" styleClass="heading"/>
-                    <TableView fx:id="history" prefHeight="218">
-                        <placeholder><Label text="Chưa có lượt đặt giá." styleClass="muted"/></placeholder>
-                        <columns>
-                            <TableColumn fx:id="bidderName" text="Người đặt giá"/>
-                            <TableColumn fx:id="received" text="Thời gian"/>
-                            <TableColumn fx:id="bidPrice" text="Mức giá"/>
-                        </columns>
-                    </TableView>
-                </VBox>
+                </GridPane>
                 <VBox spacing="14" styleClass="panel">
                     <Label text="Biểu đồ đấu giá" styleClass="heading"/>
                     <LineChart fx:id="chart" legendVisible="false" animated="false" prefHeight="295">

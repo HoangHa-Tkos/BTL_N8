@@ -1,39 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.ItemDetailController" fx:id="root" stylesheets="@../css/theme.css" prefWidth="1200" prefHeight="780">
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.ItemDetailController" fx:id="root" stylesheets="@theme.css" prefWidth="1200" prefHeight="780">
     <center>
         <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
-            <VBox spacing="18" styleClass="content">
+            <VBox spacing="18" styleClass="page">
                 <HBox alignment="CENTER_LEFT" spacing="14">
                     <fx:include source="brandlogo.fxml"/>
                     <Button fx:id="returnButton" styleClass="link" onAction="#back"/>
                 </HBox>
                 <Label fx:id="feedback" styleClass="feedback" wrapText="true" visible="false" managed="false"/>
-                <HBox spacing="22" fx:id="details" visible="false" managed="false">
-                    <VBox spacing="16" prefWidth="480" minWidth="300" HBox.hgrow="ALWAYS">
-                        <StackPane fx:id="photo" styleClass="photo" minWidth="0" minHeight="310" maxHeight="310" prefHeight="310"/>
+                <GridPane hgap="22" fx:id="details" visible="false" managed="false">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="58.33"/>
+                        <ColumnConstraints percentWidth="41.67"/>
+                    </columnConstraints>
+                    <VBox spacing="16" minWidth="0">
+                        <StackPane fx:id="photo" styleClass="photo" minWidth="0" minHeight="370" maxHeight="370" prefHeight="370"/>
                         <VBox spacing="10" styleClass="panel">
                             <Label text="Người bán" styleClass="muted"/>
-                            <Label fx:id="seller" styleClass="heading"/>
+                            <Label fx:id="seller" wrapText="true" styleClass="heading"/>
                             <Separator/>
                             <Label text="Tình trạng" styleClass="strong"/>
                             <Label fx:id="description" wrapText="true"/>
                         </VBox>
                     </VBox>
-                    <VBox spacing="16" prefWidth="480" minWidth="320" styleClass="panel" HBox.hgrow="ALWAYS">
-                        <Label fx:id="status" styleClass="positive"/>
+                    <VBox spacing="16" minWidth="0" styleClass="panel" GridPane.columnIndex="1">
+                        <Label fx:id="status" styleClass="badge"/>
                         <Label fx:id="name" styleClass="title" wrapText="true"/>
                         <Label text="Giá sản phẩm" styleClass="muted"/>
-                        <Label fx:id="price" styleClass="big-price"/>
-                        <Label fx:id="startingPrice" styleClass="muted"/>
+                        <Label fx:id="price" wrapText="true" styleClass="big-price"/>
+                        <Label fx:id="startingPrice" wrapText="true" styleClass="muted"/>
                         <Separator/>
                         <Label text="Thuộc tính chi tiết" styleClass="heading"/>
                         <Label fx:id="category"/>
                         <Label fx:id="first" wrapText="true"/>
                         <Label fx:id="second" wrapText="true"/>
                     </VBox>
-                </HBox>
+                </GridPane>
             </VBox>
         </ScrollPane>
     </center>

@@ -2,11 +2,14 @@ package com.N8.client.controllers;
 
 import com.N8.domain.entity.item.Item;
 import com.N8.domain.enums.ItemStatus;
-import javafx.geometry.Pos;
+import javafx.geometry.Insets;
+import javafx.geometry.Orientation;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
@@ -27,6 +30,15 @@ final class Ui {
 
     static String money(long amount) {
         return VND.format(amount) + " ₫";
+    }
+
+    static <T> TableCell<T, Long> moneyCell() {
+        return new TableCell<>() {
+            @Override protected void updateItem(Long value, boolean empty) {
+                super.updateItem(value, empty);
+                setText(empty || value == null ? null : money(value));
+            }
+        };
     }
 
     static void numeric(TextField field) {
@@ -62,6 +74,8 @@ final class Ui {
     static Label label(String text, String style) {
         Label label = new Label(text);
         label.getStyleClass().add(style);
+        label.setWrapText(true);
+        label.setMinWidth(0);
         return label;
     }
 
@@ -99,20 +113,87 @@ final class Ui {
         }
     }
 
-    static HBox itemRow(Item item, long price, Runnable details) {
-        StackPane image = new StackPane();
+    static void setupGrid(GridPane grid) {
+        grid.widthProperty().addListener((observable, previous, width) -> {
+            if (columns(width.doubleValue()) != grid.getColumnConstraints().size()) arrange(grid);
+        });
+    }
+
+    private static int columns(double width) {
+        return width >= 810 ? 3 : width >= 530 ? 2 : 1;
+    }
+
+    static void arrange(GridPane grid) {
+        int count = columns(grid.getWidth());
+        grid.getColumnConstraints().clear();
+        for (int i = 0; i < count; i++) {
+            ColumnConstraints column = new ColumnConstraints();
+            column.setPercentWidth(100.0 / count);
+            grid.getColumnConstraints().add(column);
+        }
+        for (int i = 0; i < grid.getChildren().size(); i++) {
+            GridPane.setConstraints(grid.getChildren().get(i), i % count, i / count);
+        }
+        visible(grid, !grid.getChildren().isEmpty());
+    }
+
+    static VBox card(Item item, Runnable details, Node... fields) {
+        // Let the grid measure a 4:3 frame before laying out the row.
+        StackPane image = new StackPane() {
+            @Override public Orientation getContentBias() { return Orientation.HORIZONTAL; }
+            @Override protected double computePrefHeight(double width) {
+                return width < 0 ? 180 : width * 0.75;
+            }
+        };
         image.getStyleClass().add("photo");
-        image.setMinSize(100, 80);
-        image.setPrefSize(100, 80);
-        image.setMaxSize(100, 80);
+        image.setMinWidth(0);
+        image.setPrefWidth(0);
+        image.setMinHeight(Region.USE_PREF_SIZE);
+        image.setMaxHeight(Region.USE_PREF_SIZE);
         photo(image, item);
+
         Button title = button(item.getName(), "link", details);
-        VBox info = new VBox(6, title, label(money(price), "price"), label(status(item.getStatus()), "muted"));
-        info.setMinWidth(0);
-        HBox.setHgrow(info, Priority.ALWAYS);
-        HBox row = new HBox(16, image, info);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.getStyleClass().add("panel");
-        return row;
+        title.getStyleClass().add("card-title");
+        title.setOnMouseClicked(MouseEvent::consume);
+        title.setWrapText(true);
+        title.setMinWidth(0);
+        title.setMaxWidth(Double.MAX_VALUE);
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+        VBox info = new VBox(7, title, spacer);
+        info.getChildren().addAll(fields);
+        info.getStyleClass().add("card-info");
+        VBox.setVgrow(info, Priority.ALWAYS);
+        VBox body = new VBox(image, info);
+        body.setMinWidth(0);
+        body.getStyleClass().add("product-card");
+        body.setOnMouseClicked(event -> {
+            if (event.isStillSincePress() && event.getButton() == MouseButton.PRIMARY) details.run();
+        });
+        return body;
+    }
+
+    static VBox itemCard(Item item, Runnable details, Button... actions) {
+        boolean seller = ClientSessionContext.isSeller();
+        Label status = label(status(item.getStatus()), "badge");
+        Label caption = label(seller ? "Giá khởi điểm" : "Giá cuối cùng", "muted");
+        Label amount = label(money(seller ? item.getStartingPrice() : item.getFinalPrice()), "price");
+        Label sellerName = label("Người bán: " + item.getSeller().getUserName(), "muted");
+        VBox card = card(item, details, seller ? status : sellerName, new Separator(), caption, amount);
+        if (!seller && item.getStatus() == ItemStatus.PENDING_PAYMENT) {
+            VBox.setMargin(status, new Insets(0, 16, 10, 16));
+            card.getChildren().add(status);
+        }
+        if (actions.length > 0) {
+            HBox buttons = new HBox(8, actions);
+            buttons.getStyleClass().add("card-actions");
+            for (Button button : actions) {
+                button.setMaxWidth(Double.MAX_VALUE);
+                HBox.setHgrow(button, Priority.ALWAYS);
+            }
+            buttons.setOnMouseClicked(MouseEvent::consume);
+            card.getChildren().add(buttons);
+        }
+        return card;
     }
 }

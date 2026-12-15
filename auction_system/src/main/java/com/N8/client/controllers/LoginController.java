@@ -13,9 +13,9 @@ public class LoginController extends Screen {
     @FXML private PasswordField password, confirmPassword;
     @FXML private DatePicker dob;
     @FXML private RadioButton bidder, seller;
-    @FXML private Label intro, heading, subtitle, hint;
+    @FXML private Label heading, subtitle, hint;
     @FXML private Button submit, toggle;
-    @FXML private VBox personal, registration;
+    @FXML private VBox form, emailBox, confirmBox, personal, registration;
     private boolean registering;
 
     @FXML private void initialize() {
@@ -28,17 +28,18 @@ public class LoginController extends Screen {
 
     private void displayForm(boolean register) {
         registering = register;
+        form.setSpacing(register ? 10 : 18);
+        Ui.visible(emailBox, register);
+        Ui.visible(confirmBox, register);
         Ui.visible(personal, register);
         Ui.visible(registration, register);
         password.clear();
         confirmPassword.clear();
         message("");
-        intro.setText(register ? "Đăng ký để tham gia đấu giá hoặc mở phiên bán hàng trên 8XBID."
-                : "Nền tảng đấu giá trực tuyến minh bạch, an toàn và bảo mật cho mọi phiên giao dịch.");
         heading.setText(register ? "Tạo tài khoản mới" : "Đăng nhập");
         subtitle.setText(register ? "Tên đăng nhập từ 7 đến 20 ký tự, không có khoảng trắng."
                 : "Đăng nhập để truy cập hệ thống đấu giá 8XBID");
-        password.setPromptText(register ? "7–15 ký tự, có chữ hoa và chữ thường" : "Nhập mật khẩu");
+        password.setPromptText(register ? "7–15 ký tự, hoa và thường" : "Nhập mật khẩu");
         submit.setText(register ? "Tạo tài khoản" : "Đăng nhập");
         hint.setText(register ? "Đã có tài khoản?" : "Bạn chưa có tài khoản?");
         toggle.setText(register ? "Đăng nhập" : "Đăng ký ngay");
