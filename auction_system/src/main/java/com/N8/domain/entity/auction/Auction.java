@@ -25,7 +25,7 @@ public class Auction extends Entity {
     private AuctionStatus status;
     private final List<Bid> bids = new ArrayList<>();
     private Bid highestBid;                    // Người đang trả giá cao nhất
-    private final transient List<AuctionObserver> observers = new ArrayList<>();
+    private final List<AuctionObserver> observers = new ArrayList<>();
 
     private static final long LAST_SECONDS = 60;
     private static final long EXTENSION_SECONDS = 300;
