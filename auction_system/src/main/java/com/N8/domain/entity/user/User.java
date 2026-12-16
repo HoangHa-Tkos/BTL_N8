@@ -8,7 +8,7 @@ import java.time.LocalDate;
 public abstract class User extends Entity {
     private final String userName;            // Tên tài khoản
     private final String email;               // Email tài khoản
-    private final transient String password;        // Mật khẩu tài khoản (nhiều nhất 15 kí tự, có in hoa, thường)
+    private final  String password;           // Mật khẩu tài khoản (nhiều nhất 15 kí tự, có in hoa, thường)
     private String phoneNumber;               // Số liên lạc tài khoản
     private String address;                   // Địa chỉ người tạo tài khoản
     private LocalDate birthDate;              // Ngày sinh (phải từ 16 tuổi)

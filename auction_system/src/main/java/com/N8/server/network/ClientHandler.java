@@ -127,6 +127,7 @@ public class ClientHandler implements Runnable {
                         String userId = currentUser.getId();
                         if (auctionManager.removeUser(userId)){
                             currentUser = null;
+                            auctionManager.unsubscribeClient(this);
                             AuctionResult auctionResult = new AuctionResult(true, "Logout successful", null);
                             sendResult(auctionResult);
                         }else {
@@ -231,11 +232,7 @@ public class ClientHandler implements Runnable {
                                     break;
 
                                 default:
-                                    sendResult(new AuctionResult(
-                                            false,
-                                            "Unsupported item type",
-                                            null
-                                    ));
+                                    sendResult(new AuctionResult(false, "Unsupported item type", null));
                                     break;
                             }
 
@@ -257,34 +254,14 @@ public class ClientHandler implements Runnable {
 
                             // Service lưu Database trước rồi mới cập nhật danh sách Seller.
                             itemService.createItem(seller, item);
-
-                            sendResult(new AuctionResult(
-                                    true,
-                                    "Create item successful",
-                                    item
-                            ));
+                            sendResult(new AuctionResult(true, "Create item successful", item));
 
                         } catch (IllegalArgumentException e) {
-
-                            sendResult(new AuctionResult(
-                                    false,
-                                    e.getMessage(),
-                                    null
-                            ));
-
+                            sendResult(new AuctionResult(false, e.getMessage(), null));
                         } catch (SQLException e) {
-
-                            System.err.println(
-                                    "Cannot save Item to Database: " + e.getMessage()
-                            );
-
-                            sendResult(new AuctionResult(
-                                    false,
-                                    "Cannot save item to database",
-                                    null
-                            ));
+                            System.err.println("Cannot save Item to Database: " + e.getMessage());
+                            sendResult(new AuctionResult(false, "Cannot save item to database", null));
                         }
-
                         break;
 
                     }
@@ -337,32 +314,18 @@ public class ClientHandler implements Runnable {
                             boolean deleted = itemService.deleteItem(seller, item);
 
                             if (!deleted) {
-                                sendResult(new AuctionResult(
-                                        false,
-                                        "Sản phẩm không còn tồn tại hoặc không ở trạng thái có thể xóa.",
-                                        null
-                                ));
+                                sendResult(new AuctionResult(false, "Sản phẩm không còn tồn tại hoặc không ở trạng thái có thể xóa.", null));
                                 break;
                             }
 
                             // Bước 2: Chỉ xóa khỏi bộ nhớ sau khi Database xóa thành công.
 
-                            sendResult(new AuctionResult(
-                                    true,
-                                    "Xóa sản phẩm thành công.",
-                                    null
-                            ));
+                            sendResult(new AuctionResult(true, "Xóa sản phẩm thành công.", null));
 
                         } catch (SQLException e) {
-                            System.err.println(
-                                    "Không thể xóa sản phẩm khỏi Database: " + e.getMessage()
-                            );
+                            System.err.println("Không thể xóa sản phẩm khỏi Database: " + e.getMessage());
 
-                            sendResult(new AuctionResult(
-                                    false,
-                                    "Không thể xóa sản phẩm khỏi cơ sở dữ liệu.",
-                                    null
-                            ));
+                            sendResult(new AuctionResult(false, "Không thể xóa sản phẩm khỏi cơ sở dữ liệu.", null));
                         }
 
                         break;
@@ -439,25 +402,16 @@ public class ClientHandler implements Runnable {
 
                     case CREATE_AUCTION: {
                         if (!(currentUser instanceof Seller)) {
-                            sendResult(new AuctionResult(
-                                    false,
-                                    "Chỉ người bán mới được phép tạo phiên đấu giá.",
-                                    null
-                            ));
+                            sendResult(new AuctionResult(false, "Chỉ người bán mới được phép tạo phiên đấu giá.", null));
                             break;
                         }
 
                         if (!(request.getData() instanceof CreateAuctionRequest)) {
-                            sendResult(new AuctionResult(
-                                    false,
-                                    "Thông tin yêu cầu tạo phiên đấu giá không hợp lệ.",
-                                    null
-                            ));
+                            sendResult(new AuctionResult(false, "Thông tin yêu cầu tạo phiên đấu giá không hợp lệ.", null));
                             break;
                         }
 
-                        CreateAuctionRequest createRequest =
-                                (CreateAuctionRequest) request.getData();
+                        CreateAuctionRequest createRequest = (CreateAuctionRequest) request.getData();
 
                         Seller seller = (Seller) currentUser;
 
@@ -466,20 +420,12 @@ public class ClientHandler implements Runnable {
                         );
 
                         if (item == null) {
-                            sendResult(new AuctionResult(
-                                    false,
-                                    "Không tìm thấy sản phẩm trong danh sách của bạn.",
-                                    null
-                            ));
+                            sendResult(new AuctionResult(false, "Không tìm thấy sản phẩm trong danh sách của bạn.", null));
                             break;
                         }
 
                         if (item.getStatus() != ItemStatus.AVAILABLE) {
-                            sendResult(new AuctionResult(
-                                    false,
-                                    "Sản phẩm hiện không ở trạng thái có thể đấu giá.",
-                                    null
-                            ));
+                            sendResult(new AuctionResult(false, "Sản phẩm hiện không ở trạng thái có thể đấu giá.", null));
                             break;
                         }
 
@@ -491,11 +437,7 @@ public class ClientHandler implements Runnable {
                                 || !startTime.isAfter(LocalDateTime.now())
                                 || !endTime.isAfter(startTime)) {
 
-                            sendResult(new AuctionResult(
-                                    false,
-                                    "Thời gian bắt đầu hoặc kết thúc phiên đấu giá không hợp lệ.",
-                                    null
-                            ));
+                            sendResult(new AuctionResult(false, "Thời gian bắt đầu hoặc kết thúc phiên đấu giá không hợp lệ.", null));
                             break;
                         }
 
@@ -509,18 +451,10 @@ public class ClientHandler implements Runnable {
                                     endTime
                             );
 
-                            sendResult(new AuctionResult(
-                                    true,
-                                    "Tạo phiên đấu giá thành công.",
-                                    auction
-                            ));
+                            sendResult(new AuctionResult(true, "Tạo phiên đấu giá thành công.", auction));
 
                         } catch (IllegalArgumentException | IllegalStateException e) {
-                            sendResult(new AuctionResult(
-                                    false,
-                                    e.getMessage(),
-                                    null
-                            ));
+                            sendResult(new AuctionResult(false, e.getMessage(), null));
                         }
 
                         break;
@@ -579,35 +513,22 @@ public class ClientHandler implements Runnable {
                     }
                     case PLACE_BID: {
                         if (!(currentUser instanceof Bidder)) {
-                            sendResult(new AuctionResult(
-                                    false,
-                                    "Only Bidder can place bid",
-                                    null
-                            ));
+                            sendResult(new AuctionResult(false, "Only Bidder can place bid", null));
                             break;
                         }
 
                         if (!(request.getData() instanceof PlaceBidRequest)) {
-                            sendResult(new AuctionResult(
-                                    false,
-                                    "Invalid place bid request",
-                                    null
-                            ));
+                            sendResult(new AuctionResult(false, "Invalid place bid request", null));
                             break;
                         }
 
                         PlaceBidRequest bidRequest = (PlaceBidRequest) request.getData();
 
-                        Auction auction = auctionManager.getAuction(
-                                bidRequest.getAuctionId()
+                        Auction auction = auctionManager.getAuction(bidRequest.getAuctionId()
                         );
 
                         if (auction == null) {
-                            sendResult(new AuctionResult(
-                                    false,
-                                    "Auction not found",
-                                    null
-                            ));
+                            sendResult(new AuctionResult(false, "Auction not found", null));
                             break;
                         }
 
@@ -618,18 +539,10 @@ public class ClientHandler implements Runnable {
                                     bidRequest.getAmount()
                             );
 
-                            sendResult(new AuctionResult(
-                                    true,
-                                    "Place bid successful",
-                                    bid
-                            ));
+                            sendResult(new AuctionResult(true, "Place bid successful", bid));
 
                         } catch (IllegalArgumentException | IllegalStateException e) {
-                            sendResult(new AuctionResult(
-                                    false,
-                                    e.getMessage(),
-                                    null
-                            ));
+                            sendResult(new AuctionResult(false, e.getMessage(), null));
                         }
 
                         break;
@@ -673,15 +586,10 @@ public class ClientHandler implements Runnable {
 
                             Auction auction = auctionManager.getAuction(auctionId);
 
-                            if (auction.getStatus() == AuctionStatus.PAID) {
+                            if (auction.getAucionStatus() == AuctionStatus.PAID) {
                                 sendResult(new AuctionResult(true, "Payment successful", null));
-                            } else if (auction.getStatus() == AuctionStatus.CANCELED) {
-                                sendResult(new AuctionResult(false, "Payment failed", null));
-                            } else if (auction.getStatus() == AuctionStatus.FINISHED) {
-                                sendResult(new AuctionResult(false, "Payment has not been completed", null));
-                            } else {
-                                sendResult(new AuctionResult(false, "Unexpected auction status", null));
                             }
+                            sendResult(new AuctionResult(false, "Payment failed", null));
 
                         } catch (IllegalArgumentException | IllegalStateException e) {
                             sendResult(new AuctionResult(false, e.getMessage(), null));
@@ -800,7 +708,7 @@ public class ClientHandler implements Runnable {
                         try {
                             auctionManager.registerAutoBid(auction, (Bidder) currentUser, maxAmount);
                             sendResult(new AuctionResult(true, "Auto bid enabled successfully", null));
-                        } catch (IllegalArgumentException e) {
+                        } catch (IllegalArgumentException | IllegalStateException e) {
                             sendResult(new AuctionResult(false, e.getMessage(), null));
                         }
 
@@ -836,6 +744,10 @@ public class ClientHandler implements Runnable {
                         break;
                     }
                     case UPDATE_AUTO_BID_SETTING: {
+                        if (!(currentUser instanceof  Bidder)){
+                            sendResult(new AuctionResult(false, "Only Bidder can update auto bid setting", null));
+                            break;
+                        }
                         AutoBidSettingRequest data = (AutoBidSettingRequest) request.getData();
                         AuctionResult result = auctionManager.updateAutoBidSetting(
                                 (Bidder) currentUser,
@@ -856,9 +768,13 @@ public class ClientHandler implements Runnable {
 
         }catch (EOFException e) {
             System.out.println("Client disconnected: " + socket.getInetAddress());
+            e.printStackTrace();
         }catch (IOException | ClassNotFoundException e) {
             System.err.println("Client connection error: " + e.getMessage());
-        }finally{
+        }catch (RuntimeException e){
+            System.err.println("Unexpected error while handling client: " + socket.getInetAddress());
+        }
+        finally{
             if (currentUser != null) {
                 authenticationService.logout(currentUser.getId());
                 currentUser = null;
@@ -907,6 +823,7 @@ public class ClientHandler implements Runnable {
             output.reset(); // Xóa tham chiếu cũ trong bộ nhớ đệm serialization
         }catch (IOException e){
             closeConnection();
+            throw e;
         }
     }
 
