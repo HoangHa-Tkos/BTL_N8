@@ -103,6 +103,9 @@ public class AuctionServer {
         running = false;
         LOGGER.info("Stopping Auction Server...");
 
+        // Thông báo SERVER_SHUTDOWN khi Client vẫn còn kết nối
+        auctionManager.shutdownScheduler();
+
         // Đóng ServerSocket để thoát khỏi accept()
         try {
             if (serverSocket != null && !serverSocket.isClosed()) {
@@ -120,7 +123,6 @@ public class AuctionServer {
         // Dừng các luồng xử lý Client
         threadPool.shutdownNow();
         // Dừng AuctionScheduler
-        auctionManager.shutdownScheduler();
         LOGGER.info("Auction Server stopped.");
     }
 

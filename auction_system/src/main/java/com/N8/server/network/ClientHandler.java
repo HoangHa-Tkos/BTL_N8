@@ -15,12 +15,14 @@ import com.N8.domain.factory.ElectronicsFactory;
 import com.N8.domain.factory.ItemFactory;
 import com.N8.domain.factory.VehicleFactory;
 import com.N8.domain.request.*;
+import com.N8.domain.result.AuctionDetailData;
 import com.N8.domain.result.AuctionResult;
 import com.N8.domain.result.UserInfo;
 import com.N8.server.services.AuctionManager;
 import com.N8.server.services.AuthenticationService;
 import com.N8.server.services.ItemService;
 import java.sql.SQLException;
+import com.N8.domain.exceptions.InvalidGetItemsException;
 
 import java.io.EOFException;
 import java.io.IOException;
@@ -142,24 +144,27 @@ public class ClientHandler implements Runnable {
                         return; // thoát khỏi vòng lặp while
                     }
                     case GET_ITEMS:{
-                        if (currentUser == null) {
-                            sendResult(new AuctionResult(false, "You must login first", null));
+                         try {
+                            if (currentUser == null) {
+                                throw new InvalidGetItemsException("You must login first");
+                            }
+
+                            List<Item> items = new ArrayList<>();
+
+                            if (currentUser instanceof Seller) {
+                                items.addAll(((Seller) currentUser).getItemSellerHave().values());
+                            } else if (currentUser instanceof Bidder) {
+                                items.addAll(((Bidder) currentUser).getItemBidderHave().values());
+                            } else {
+                                throw new InvalidGetItemsException("Only Seller or Bidder can view items");
+                            }
+
+                            sendResult(new AuctionResult(true, "Get items successful", items));
+
+                         } catch (InvalidGetItemsException e) {
+                            sendResult(new AuctionResult(false, e.getMessage(), null));
+                         }
                             break;
-                        }
-                        List<Item> items = new ArrayList<>();
-
-                        if (currentUser instanceof Seller) {
-                            Seller seller = (Seller) currentUser;
-                            items.addAll(seller.getItemSellerHave().values());
-
-                        } else if (currentUser instanceof Bidder) {
-                            Bidder bidder = (Bidder) currentUser;
-
-                            items.addAll(bidder.getItemBidderHave().values());
-                        }
-
-                        sendResult(new AuctionResult(true, "Get items successful", items));
-                        break;
                     }
                     case GET_ITEM_DETAIL:{
                         if (currentUser == null) {
@@ -426,7 +431,8 @@ public class ClientHandler implements Runnable {
                             sendResult(new AuctionResult(false, "Auction not found", null));
                             break;
                         }
-                        sendResult(new AuctionResult(true, "Get auction detail successful", auction));
+                        AuctionDetailData detail = new AuctionDetailData(auction);
+                        sendResult(new AuctionResult(true, "Get auction detail successful", detail));
 
                         break;
                     }
@@ -923,6 +929,7 @@ public class ClientHandler implements Runnable {
 
     // Đóng kết nối
     public void closeConnection() {
+        auctionManager.unsubscribeClient(this);
         try {
             if (socket != null && !socket.isClosed()){
                 socket.close();
