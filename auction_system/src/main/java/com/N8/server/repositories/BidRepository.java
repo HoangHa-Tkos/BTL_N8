@@ -78,6 +78,60 @@ public class BidRepository {
         }
     }
 
+    // Kiểm tra Bid đã được lưu chưa.
+    // Nếu ID tồn tại nhưng dữ liệu khác thì báo lỗi.
+    public boolean existsExact(
+            Connection connection,
+            String auctionId,
+            Bid bid
+    ) throws SQLException {
+
+        if (connection == null || auctionId == null || auctionId.isBlank()
+                || bid == null || bid.getId() == null || bid.getId().isBlank()
+                || bid.getBidder() == null
+                || bid.getBidder().getId() == null
+                || bid.getCreatetime() == null) {
+
+            throw new IllegalArgumentException(
+                    "Thông tin kiểm tra Bid không hợp lệ."
+            );
+        }
+
+        String sql = """
+            SELECT auction_id, bidder_id, amount, create_time
+            FROM bids
+            WHERE id = ?
+            """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, bid.getId());
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                if (!resultSet.next()) {
+                    return false;
+                }
+
+                boolean matches =
+                        auctionId.equals(resultSet.getString("auction_id"))
+                                && bid.getBidder().getId().equals(
+                                resultSet.getString("bidder_id"))
+                                && bid.getAmount() == resultSet.getLong("amount")
+                                && bid.getCreatetime().toString().equals(
+                                resultSet.getString("create_time"));
+
+                if (!matches) {
+                    throw new SQLException(
+                            "ID Bid đã tồn tại nhưng dữ liệu không khớp: "
+                                    + bid.getId()
+                    );
+                }
+
+                return true;
+            }
+        }
+    }
 
     // Đọc toàn bộ lượt trả giá của một phiên đấu giá
     public List<Bid> findByAuctionId(String auctionId) throws SQLException {

@@ -163,10 +163,13 @@ public class Auction extends Entity {
         // Kiểm tra tính hợp lệ của Bid
         validateBid(bid, now);
 
-        // Cập nhật thông tin đấu giá
+        // Khóa tiền trước khi thay đổi trạng thái đấu giá.
+        // Nếu không đủ tiền, Bid sẽ không bị thêm vào lịch sử.
+        bid.getBidder().lockFunds(item.getItemDeposit());
+
+        // Chỉ cập nhật Auction sau khi khóa tiền thành công.
         bids.add(bid);
         highestBid = bid;
-        highestBid.getBidder().lockFunds(item.getItemDeposit());
         currentPrice = bid.getAmount();
 
         // Gia hạn nếu có người đặt giá trong 60 giây cuối

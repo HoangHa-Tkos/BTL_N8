@@ -285,7 +285,102 @@ public class AuctionPersistenceService {
         }
     }
 
+    /**
+     * Lưu một lượt Bid vừa được chấp nhận cùng trạng thái Auction và Bidder.
+     *
+     * Các thao tác được thực hiện trong cùng một Transaction:
+     * - Lưu Bid mới.
+     * - Cập nhật giá và thời gian kết thúc Auction.
+     * - Cập nhật số dư và tiền đang khóa của Bidder.
+     */
+    public void saveSuccessfulBid(Auction auction, Bid bid)
+            throws SQLException {
 
+        if (auction == null || auction.getId() == null
+                || auction.getId().isBlank()
+                || bid == null || bid.getId() == null
+                || bid.getId().isBlank()
+                || bid.getBidder() == null
+                || bid.getBidder().getId() == null) {
+
+            throw new IllegalArgumentException(
+                    "Thông tin Auction hoặc Bid không hợp lệ."
+            );
+        }
+
+        synchronized (auction) {
+
+            // Đảm bảo Bid thực sự thuộc lịch sử của Auction.
+            boolean bidBelongsToAuction = false;
+
+            for (Bid currentBid : auction.getBids()) {
+
+                if (currentBid != null
+                        && bid.getId().equals(currentBid.getId())) {
+
+                    bidBelongsToAuction = true;
+                    break;
+                }
+            }
+
+            if (!bidBelongsToAuction) {
+                throw new IllegalArgumentException(
+                        "Bid không thuộc lịch sử của Auction."
+                );
+            }
+
+            try (Connection connection = DatabaseConnection.getConnection()) {
+
+                connection.setAutoCommit(false);
+
+                try {
+
+                    // Bước 1: Chỉ INSERT nếu Bid chưa tồn tại.
+                    if (!bidRepository.existsExact(
+                            connection,
+                            auction.getId(),
+                            bid
+                    )) {
+                        bidRepository.save(
+                                connection,
+                                auction.getId(),
+                                bid
+                        );
+                    }
+
+                    // Bước 2: Cập nhật giá và thời gian kết thúc Auction.
+                    requireUpdated(
+                            auctionRepository.update(connection, auction),
+                            "Không thể cập nhật Auction sau khi đặt giá."
+                    );
+
+                    // Bước 3: Cập nhật tài chính Bidder.
+                    if (!BidderRepository.update(
+                            connection,
+                            bid.getBidder()
+                    )) {
+                        throw new SQLException(
+                                "Không thể cập nhật thông tin Bidder: "
+                                        + bid.getBidder().getId()
+                        );
+                    }
+
+                    // Bước 4: Xác nhận toàn bộ Transaction.
+                    connection.commit();
+
+                } catch (SQLException | RuntimeException e) {
+
+                    try {
+                        connection.rollback();
+                    } catch (SQLException rollbackException) {
+                        e.addSuppressed(rollbackException);
+                    }
+
+                    throw e;
+                }
+            }
+        }
+    }
 
     /**
      * Lưu toàn bộ dữ liệu của Auction khi phiên đấu giá kết thúc.
@@ -443,13 +538,20 @@ public class AuctionPersistenceService {
                 );
 
                 // BƯỚC 2:
-                // Lưu toàn bộ lịch sử Bid.
+                // Lưu những Bid chưa được ghi nhận trước đó.
                 for (Bid bid : bids) {
-                    bidRepository.save(
+
+                    if (!bidRepository.existsExact(
                             connection,
                             auction.getId(),
                             bid
-                    );
+                    )) {
+                        bidRepository.save(
+                                connection,
+                                auction.getId(),
+                                bid
+                        );
+                    }
                 }
 
                 // BƯỚC 3:

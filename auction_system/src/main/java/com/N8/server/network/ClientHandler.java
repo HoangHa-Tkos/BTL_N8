@@ -19,8 +19,9 @@ import com.N8.domain.result.AuctionResult;
 import com.N8.domain.result.UserInfo;
 import com.N8.server.services.AuctionManager;
 import com.N8.server.services.AuthenticationService;
-import com.N8.server.database.DatabaseBootstrap;
+import com.N8.server.services.ItemService;
 import java.sql.SQLException;
+import com.N8.server.services.AuctionPersistenceService;
 
 
 import java.io.EOFException;
@@ -39,16 +40,25 @@ public class ClientHandler implements Runnable {
     private User currentUser;
     private ObjectInputStream input;
     private ObjectOutputStream output;
-    private final DatabaseBootstrap databaseBootstrap;
+    private final ItemService itemService;
+    private final AuctionPersistenceService auctionPersistenceService;
 
+    public ClientHandler(
+            Socket socket,
+            ItemService itemService,
+            AuctionPersistenceService auctionPersistenceService
+    ) {
+        if (socket == null || itemService == null
+                || auctionPersistenceService == null) {
 
-    public ClientHandler(Socket socket, DatabaseBootstrap databaseBootstrap) {
-        if (socket == null || databaseBootstrap == null) {
-            throw new IllegalArgumentException("Socket hoặc DatabaseBootstrap không hợp lệ.");
+            throw new IllegalArgumentException(
+                    "Thông tin khởi tạo ClientHandler không hợp lệ."
+            );
         }
 
         this.socket = socket;
-        this.databaseBootstrap = databaseBootstrap;
+        this.itemService = itemService;
+        this.auctionPersistenceService = auctionPersistenceService;
     }
 
     @Override
@@ -246,11 +256,8 @@ public class ClientHandler implements Runnable {
 
                             item.setImageURL(itemRequest.getImageURL());
 
-                            // Lưu Item và thông tin chi tiết vào Database.
-                            databaseBootstrap.getItemRepository().save(item);
-
-                            // Chỉ cập nhật danh sách RAM sau khi Database lưu thành công.
-                            seller.addSellerItem(item);
+                            // Service lưu Database trước rồi mới cập nhật danh sách Seller.
+                            itemService.createItem(seller, item);
 
                             sendResult(new AuctionResult(
                                     true,
@@ -327,8 +334,8 @@ public class ClientHandler implements Runnable {
 
                         try {
                             // Bước 1: Xóa sản phẩm trong Database.
-                            boolean deleted =
-                                    databaseBootstrap.getItemRepository().delete(itemId);
+                            // Service xóa Database trước rồi mới cập nhật danh sách Seller.
+                            boolean deleted = itemService.deleteItem(seller, item);
 
                             if (!deleted) {
                                 sendResult(new AuctionResult(
@@ -340,7 +347,6 @@ public class ClientHandler implements Runnable {
                             }
 
                             // Bước 2: Chỉ xóa khỏi bộ nhớ sau khi Database xóa thành công.
-                            seller.removeItem(item);
 
                             sendResult(new AuctionResult(
                                     true,
@@ -494,43 +500,15 @@ public class ClientHandler implements Runnable {
                         }
 
                         try {
-                            Auction auction;
+                            // AuctionManager tự lưu Database trước khi đăng ký Auction.
+                            Auction auction = auctionManager.createAuction(
+                                    seller,
+                                    item,
+                                    createRequest.getBidIncrement(),
+                                    startTime,
+                                    endTime
+                            );
 
-                            synchronized (item) {
-
-                                // Kiểm tra lại trạng thái để tránh hai yêu cầu
-                                // cùng tạo phiên đấu giá cho một sản phẩm.
-                                if (item.getStatus() != ItemStatus.AVAILABLE) {
-                                    sendResult(new AuctionResult(
-                                            false,
-                                            "Sản phẩm đã được sử dụng trong một phiên đấu giá khác.",
-                                            null
-                                    ));
-                                    break;
-                                }
-
-                                // Bước 1: Tạo đối tượng Auction.
-                                // Constructor chuyển trạng thái Item trong RAM
-                                // từ AVAILABLE sang IN_AUCTION.
-                                auction = new Auction(
-                                        seller,
-                                        item,
-                                        createRequest.getBidIncrement(),
-                                        startTime,
-                                        endTime
-                                );
-
-                                // Bước 2: Lưu Auction và cập nhật Item trong
-                                // cùng một Database Transaction.
-                                databaseBootstrap.getAuctionPersistenceService()
-                                        .saveNewAuction(auction);
-
-                                // Bước 3: Chỉ đăng ký Auction vào Server
-                                // sau khi Database đã Commit thành công.
-                                auctionManager.registerNewAuction(auction);
-                            }
-
-                            // Bước 4: Chỉ thông báo thành công sau khi hoàn tất.
                             sendResult(new AuctionResult(
                                     true,
                                     "Tạo phiên đấu giá thành công.",
@@ -612,38 +590,105 @@ public class ClientHandler implements Runnable {
 
                         break;
                     }
-                    case PLACE_BID:{
+                    case PLACE_BID: {
                         if (!(currentUser instanceof Bidder)) {
-                            sendResult(new AuctionResult(false, "Only Bidder can place bid", null));
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Only Bidder can place bid",
+                                    null
+                            ));
                             break;
                         }
+
                         if (!(request.getData() instanceof PlaceBidRequest)) {
-                            sendResult(new AuctionResult(false, "Invalid place bid request", null));
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Invalid place bid request",
+                                    null
+                            ));
                             break;
                         }
 
                         PlaceBidRequest bidRequest = (PlaceBidRequest) request.getData();
-                        Auction auction = auctionManager.getAuction(bidRequest.getAuctionId());
+
+                        Auction auction = auctionManager.getAuction(
+                                bidRequest.getAuctionId()
+                        );
 
                         if (auction == null) {
-                            sendResult(new AuctionResult(false, "Auction not found", null));
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Auction not found",
+                                    null
+                            ));
                             break;
                         }
 
                         try {
-                            Bid bid = auctionManager.placeBid(
-                                    bidRequest.getAuctionId(),
-                                    (Bidder) currentUser,
-                                    bidRequest.getAmount()
-                            );
-                            sendResult(new AuctionResult(true, "Place bid successful", bid));
+                            Bid bid;
+                            String persistenceError = null;
+
+                            // Giữ khóa Auction xuyên suốt quá trình đặt giá và lưu DB.
+                            synchronized (auction) {
+
+                                bid = auctionManager.placeBid(
+                                        bidRequest.getAuctionId(),
+                                        (Bidder) currentUser,
+                                        bidRequest.getAmount()
+                                );
+
+                                try {
+                                    auctionPersistenceService.saveSuccessfulBid(
+                                            auction,
+                                            bid
+                                    );
+
+                                } catch (SQLException
+                                         | IllegalArgumentException
+                                         | IllegalStateException e) {
+
+                                    persistenceError = e.getMessage();
+
+                                    System.err.println(
+                                            "Không thể lưu Bid vào Database: "
+                                                    + persistenceError
+                                    );
+                                }
+                            }
+
+                            if (persistenceError == null) {
+
+                                sendResult(new AuctionResult(
+                                        true,
+                                        "Place bid successful",
+                                        bid
+                                ));
+
+                            } else {
+
+                                // Bid đã được chấp nhận trong RAM.
+                                // Không báo thất bại để tránh Client gửi lại cùng thao tác.
+                                sendResult(new AuctionResult(
+                                        true,
+                                        "Đặt giá đã được chấp nhận nhưng Database "
+                                                + "chưa đồng bộ. Hệ thống sẽ lưu bổ sung "
+                                                + "khi phiên đấu giá kết thúc.",
+                                        bid
+                                ));
+                            }
 
                         } catch (IllegalArgumentException | IllegalStateException e) {
-                            sendResult(new AuctionResult(false, e.getMessage(), null));
+
+                            sendResult(new AuctionResult(
+                                    false,
+                                    e.getMessage(),
+                                    null
+                            ));
                         }
 
                         break;
                     }
+
                     case GET_BID_HISTORY:{
                         if (currentUser == null) {
                             sendResult(new AuctionResult(false, "You must login first", null));
