@@ -9,7 +9,6 @@ import com.N8.server.repositories.AuctionRepository;
 import com.N8.server.repositories.BidRepository;
 import com.N8.server.repositories.BidderItemRepository;
 import com.N8.server.services.AuctionPersistenceService;
-import com.N8.server.services.AuctionManager;
 
 import java.sql.SQLException;
 
@@ -23,17 +22,15 @@ public final class DatabaseBootstrap {
     private static boolean initializationAttempted = false;
     private final ItemRepository itemRepository;
     private final AuctionRepository auctionRepository;
-    private final AuctionPersistenceService auctionPersistenceService;
 
     private final IdentityMap identityMap;
     private final DatabaseRestoreService restoreService;
 
-    private DatabaseBootstrap(IdentityMap identityMap, ItemRepository itemRepository, AuctionRepository auctionRepository, DatabaseRestoreService restoreService, AuctionPersistenceService auctionPersistenceService) {
+    private DatabaseBootstrap(IdentityMap identityMap, ItemRepository itemRepository, AuctionRepository auctionRepository, DatabaseRestoreService restoreService) {
         this.identityMap = identityMap;
         this.itemRepository = itemRepository;
         this.auctionRepository = auctionRepository;
         this.restoreService = restoreService;
-        this.auctionPersistenceService = auctionPersistenceService;
     }
 
     /**
@@ -86,12 +83,10 @@ public final class DatabaseBootstrap {
                         bidderItemRepository
                 );
 
-        // Bước 3: Tiêm Persistence Service vào AuctionManager
-        // trước khi Restore đăng ký các phiên đấu giá.
-        AuctionManager.getInstance()
-                .setAuctionPersistenceService(auctionPersistenceService);
+        // Đăng ký Persistence Service trước khi Server nhận yêu cầu.
+        AuctionPersistenceService.initialize(auctionPersistenceService);
 
-        // Bước 4: Khởi tạo Restore Service.
+        // Bước 3 : Khởi tạo Restore Service.
         DatabaseRestoreService restoreService =
                 new DatabaseRestoreService(
                         new UserRepository(),
@@ -111,8 +106,7 @@ public final class DatabaseBootstrap {
                 identityMap,
                 itemRepository,
                 auctionRepository,
-                restoreService,
-                auctionPersistenceService
+                restoreService
         );
 
         return instance;
@@ -131,8 +125,5 @@ public final class DatabaseBootstrap {
 
     public AuctionRepository getAuctionRepository() {
         return auctionRepository;
-    }
-    public AuctionPersistenceService getAuctionPersistenceService() {
-        return auctionPersistenceService;
     }
 }

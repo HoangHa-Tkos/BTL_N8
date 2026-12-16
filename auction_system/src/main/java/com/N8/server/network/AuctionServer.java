@@ -17,7 +17,7 @@ import java.util.logging.Logger;
 import com.N8.server.database.DatabaseBootstrap;
 import java.sql.SQLException;
 import com.N8.server.services.ItemService;
-import com.N8.server.services.AuctionPersistenceService;
+
 
 public class AuctionServer {
 
@@ -49,9 +49,6 @@ public class AuctionServer {
                 databaseBootstrap.getItemRepository()
         );
 
-        // Lấy Persistence Service đã được DatabaseBootstrap khởi tạo.
-        AuctionPersistenceService auctionPersistenceService =
-                databaseBootstrap.getAuctionPersistenceService();
 
         try {
             serverSocket = new ServerSocket(PORT);
@@ -65,9 +62,9 @@ public class AuctionServer {
                 LOGGER.info("New client connected: " + socket.getInetAddress());
                 ClientHandler handler = new ClientHandler(
                         socket,
-                        itemService,
-                        auctionPersistenceService
-                );                clientHandlers.add(handler);
+                        itemService
+                );
+                clientHandlers.add(handler);
 
                 try {
                     threadPool.execute(() -> {

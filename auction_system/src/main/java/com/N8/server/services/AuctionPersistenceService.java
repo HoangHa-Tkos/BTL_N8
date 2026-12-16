@@ -1,10 +1,10 @@
-
 package com.N8.server.services;
 
 import com.N8.domain.entity.auction.Auction;
 import com.N8.domain.entity.auction.Bid;
 import com.N8.domain.entity.item.Item;
 import com.N8.domain.entity.user.Bidder;
+import com.N8.domain.entity.user.Seller;
 import com.N8.domain.enums.AuctionStatus;
 import com.N8.domain.enums.ItemStatus;
 
@@ -14,7 +14,6 @@ import com.N8.server.repositories.BidderRepository;
 import com.N8.server.repositories.BidRepository;
 import com.N8.server.repositories.ItemRepository;
 import com.N8.server.repositories.BidderItemRepository;
-import com.N8.domain.entity.user.Seller;
 import com.N8.server.repositories.SellerRepository;
 
 import java.sql.Connection;
@@ -26,10 +25,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/// Service điều phối việc lưu trữ dữ liệu Auction
+// Service điều phối việc lưu trữ dữ liệu Auction
 // và các thực thể liên quan.
 // Repository thực hiện SQL, Service quản lý Transaction chung.
 public class AuctionPersistenceService {
+
+    // Instance Persistence Service dùng chung trong toàn bộ Server.
+    private static volatile AuctionPersistenceService instance;
 
     private final BidRepository bidRepository;
     private final AuctionRepository auctionRepository;
@@ -58,6 +60,44 @@ public class AuctionPersistenceService {
         this.bidderItemRepository = bidderItemRepository;
     }
 
+    /**
+     * Đăng ký Persistence Service duy nhất cho Server.
+     * DatabaseBootstrap gọi phương thức này sau khi khởi tạo Repository.
+     */
+    public static synchronized void initialize(
+            AuctionPersistenceService service) {
+
+        if (service == null) {
+            throw new IllegalArgumentException(
+                    "AuctionPersistenceService không được null."
+            );
+        }
+
+        if (instance != null && instance != service) {
+            throw new IllegalStateException(
+                    "AuctionPersistenceService đã được khởi tạo."
+            );
+        }
+
+        instance = service;
+    }
+
+    /**
+     * Lấy Persistence Service dùng chung.
+     */
+    public static AuctionPersistenceService getInstance() {
+
+        AuctionPersistenceService current = instance;
+
+        if (current == null) {
+            throw new IllegalStateException(
+                    "AuctionPersistenceService chưa được khởi tạo."
+            );
+        }
+
+        return current;
+    }
+
     // Đảm bảo câu lệnh UPDATE thực sự thay đổi được bản ghi.
     // Nếu trạng thái trong Database không còn như mong đợi,
     // dừng transaction để tránh lưu dữ liệu không đồng nhất.
@@ -67,8 +107,17 @@ public class AuctionPersistenceService {
         }
     }
 
+    // Ghi nhận lỗi khi không thể đồng bộ dữ liệu xuống Database.
+    private void logPersistenceError(String operation, SQLException e) {
+        System.err.println(
+                "Lỗi Database khi " + operation + ": " + e.getMessage()
+        );
+
+        e.printStackTrace();
+    }
+
     // Đối chiếu chính xác lịch sử Bid trong RAM với dữ liệu đã lưu.
-// So sánh ID, người trả giá, số tiền và thời điểm tạo Bid.
+    // So sánh ID, người trả giá, số tiền và thời điểm tạo Bid.
     private boolean sameBidHistoryInDatabase(Auction auction)
             throws SQLException {
 
@@ -130,8 +179,8 @@ public class AuctionPersistenceService {
     }
 
     // Kiểm tra kết quả của giai đoạn kết thúc Auction đã được commit chưa.
-// Có xét trường hợp Auction đã chuyển tiếp sang PAID hoặc CANCELED
-// do xử lý thanh toán sau đó.
+    // Có xét trường hợp Auction đã chuyển tiếp sang PAID hoặc CANCELED
+    // do xử lý thanh toán sau đó.
     private boolean auctionResultAlreadyPersisted(Auction auction)
             throws SQLException {
 
@@ -605,7 +654,6 @@ public class AuctionPersistenceService {
                 }
 
                 throw e;
-
             }
 
         } catch (SQLException | RuntimeException e) {
@@ -719,7 +767,6 @@ public class AuctionPersistenceService {
                         ),
                         "Không thể chuyển Item từ PENDING_PAYMENT sang SOLD."
                 );
-
 
                 // Bước 3: Lưu số dư và tiền khóa của Bidder.
                 if (!BidderRepository.update(connection, bidder)) {
@@ -881,6 +928,88 @@ public class AuctionPersistenceService {
 
                 throw e;
             }
+        }
+    }
+
+    // Các phương thức wrapper: xử lý SQLException tại tầng Service.
+
+    public void saveNewAuctionSafely(Auction auction) {
+        try {
+            saveNewAuction(auction);
+        } catch (SQLException e) {
+            logPersistenceError("lưu Auction mới", e);
+        }
+    }
+
+    public void saveSuccessfulBidSafely(Auction auction, Bid bid) {
+        try {
+            saveSuccessfulBid(auction, bid);
+        } catch (SQLException e) {
+            logPersistenceError("lưu Bid thành công", e);
+        }
+    }
+
+    public void persistAuctionAfterRunningSafely(Auction auction) {
+        try {
+            persistAuctionAfterRunning(auction);
+        } catch (SQLException e) {
+            logPersistenceError("lưu kết quả Auction", e);
+        }
+    }
+
+    public void saveSuccessfulPaymentSafely(Bidder bidder, Auction auction) {
+        try {
+            saveSuccessfulPayment(bidder, auction);
+        } catch (SQLException e) {
+            logPersistenceError("lưu thanh toán thành công", e);
+        }
+    }
+
+    public void saveRejectedPaymentSafely(Bidder bidder, Auction auction) {
+        try {
+            saveRejectedPayment(bidder, auction);
+        } catch (SQLException e) {
+            logPersistenceError("lưu từ chối thanh toán", e);
+        }
+    }
+
+    public void updateBidderSafely(Bidder bidder) {
+        if (bidder == null) {
+            throw new IllegalArgumentException("Bidder không hợp lệ.");
+        }
+
+        try {
+            boolean updated = BidderRepository.update(bidder);
+
+            if (!updated) {
+                logPersistenceError(
+                        "cập nhật Bidder",
+                        new SQLException("Không tìm thấy bản ghi Bidder: " + bidder.getId())
+                );
+            }
+
+        } catch (SQLException e) {
+            logPersistenceError("cập nhật Bidder", e);
+        }
+    }
+
+    public void updateSellerSafely(Seller seller) {
+        if (seller == null) {
+            throw new IllegalArgumentException("Seller không hợp lệ.");
+        }
+
+        try {
+            boolean updated = SellerRepository.update(seller);
+
+            if (!updated) {
+                logPersistenceError(
+                        "cập nhật Seller",
+                        new SQLException("Không tìm thấy bản ghi Seller: " + seller.getId())
+                );
+            }
+
+        } catch (SQLException e) {
+            logPersistenceError("cập nhật Seller", e);
         }
     }
 }

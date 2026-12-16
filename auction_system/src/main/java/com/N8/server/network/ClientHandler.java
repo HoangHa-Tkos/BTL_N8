@@ -21,8 +21,6 @@ import com.N8.server.services.AuctionManager;
 import com.N8.server.services.AuthenticationService;
 import com.N8.server.services.ItemService;
 import java.sql.SQLException;
-import com.N8.server.services.AuctionPersistenceService;
-
 
 import java.io.EOFException;
 import java.io.IOException;
@@ -41,16 +39,13 @@ public class ClientHandler implements Runnable {
     private ObjectInputStream input;
     private ObjectOutputStream output;
     private final ItemService itemService;
-    private final AuctionPersistenceService auctionPersistenceService;
+
 
     public ClientHandler(
             Socket socket,
-            ItemService itemService,
-            AuctionPersistenceService auctionPersistenceService
+            ItemService itemService
     ) {
-        if (socket == null || itemService == null
-                || auctionPersistenceService == null) {
-
+        if (socket == null || itemService == null) {
             throw new IllegalArgumentException(
                     "Thông tin khởi tạo ClientHandler không hợp lệ."
             );
@@ -58,7 +53,6 @@ public class ClientHandler implements Runnable {
 
         this.socket = socket;
         this.itemService = itemService;
-        this.auctionPersistenceService = auctionPersistenceService;
     }
 
     @Override
@@ -499,8 +493,8 @@ public class ClientHandler implements Runnable {
                             break;
                         }
 
+
                         try {
-                            // AuctionManager tự lưu Database trước khi đăng ký Auction.
                             Auction auction = auctionManager.createAuction(
                                     seller,
                                     item,
@@ -515,20 +509,7 @@ public class ClientHandler implements Runnable {
                                     auction
                             ));
 
-                        } catch (SQLException e) {
-
-                            System.err.println(
-                                    "Không thể lưu Auction vào Database: " + e.getMessage()
-                            );
-
-                            sendResult(new AuctionResult(
-                                    false,
-                                    "Không thể tạo phiên đấu giá do lỗi Database.",
-                                    null
-                            ));
-
                         } catch (IllegalArgumentException | IllegalStateException e) {
-
                             sendResult(new AuctionResult(
                                     false,
                                     e.getMessage(),
@@ -625,60 +606,19 @@ public class ClientHandler implements Runnable {
                         }
 
                         try {
-                            Bid bid;
-                            String persistenceError = null;
+                            Bid bid = auctionManager.placeBid(
+                                    bidRequest.getAuctionId(),
+                                    (Bidder) currentUser,
+                                    bidRequest.getAmount()
+                            );
 
-                            // Giữ khóa Auction xuyên suốt quá trình đặt giá và lưu DB.
-                            synchronized (auction) {
-
-                                bid = auctionManager.placeBid(
-                                        bidRequest.getAuctionId(),
-                                        (Bidder) currentUser,
-                                        bidRequest.getAmount()
-                                );
-
-                                try {
-                                    auctionPersistenceService.saveSuccessfulBid(
-                                            auction,
-                                            bid
-                                    );
-
-                                } catch (SQLException
-                                         | IllegalArgumentException
-                                         | IllegalStateException e) {
-
-                                    persistenceError = e.getMessage();
-
-                                    System.err.println(
-                                            "Không thể lưu Bid vào Database: "
-                                                    + persistenceError
-                                    );
-                                }
-                            }
-
-                            if (persistenceError == null) {
-
-                                sendResult(new AuctionResult(
-                                        true,
-                                        "Place bid successful",
-                                        bid
-                                ));
-
-                            } else {
-
-                                // Bid đã được chấp nhận trong RAM.
-                                // Không báo thất bại để tránh Client gửi lại cùng thao tác.
-                                sendResult(new AuctionResult(
-                                        true,
-                                        "Đặt giá đã được chấp nhận nhưng Database "
-                                                + "chưa đồng bộ. Hệ thống sẽ lưu bổ sung "
-                                                + "khi phiên đấu giá kết thúc.",
-                                        bid
-                                ));
-                            }
+                            sendResult(new AuctionResult(
+                                    true,
+                                    "Place bid successful",
+                                    bid
+                            ));
 
                         } catch (IllegalArgumentException | IllegalStateException e) {
-
                             sendResult(new AuctionResult(
                                     false,
                                     e.getMessage(),
@@ -880,8 +820,7 @@ public class ClientHandler implements Runnable {
                             break;
                         }
 
-                        boolean disabled = auctionManager.disableAutoBid(auctionId, currentUser.getId());
-
+                        boolean disabled = auctionManager.disableAutoBid(auctionId, (Bidder) currentUser);
                         if (disabled) {
                             sendResult(new AuctionResult(true, "Auto bid disabled successfully", null));
                         } else {
