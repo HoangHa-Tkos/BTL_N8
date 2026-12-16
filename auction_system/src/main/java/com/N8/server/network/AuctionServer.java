@@ -50,6 +50,7 @@ public class AuctionServer {
                         try {
                             handler.run();
                         } finally {
+                            LOGGER.info("client close" + socket.getInetAddress());
                             clientHandlers.remove(handler);
                         }
                     });

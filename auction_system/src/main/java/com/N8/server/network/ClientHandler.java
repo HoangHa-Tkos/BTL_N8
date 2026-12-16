@@ -553,20 +553,20 @@ public class ClientHandler implements Runnable {
                         break;
                     }
                     case GET_USERS:{
-                        if (!(currentUser instanceof Admin)) {
-                            sendResult(new AuctionResult(false, "Only Admin can view all users", null));
-                            break;
-                        }
-
-                        List<User> users = authenticationService.getAllUsers();
-
-                        List<UserInfo> userInfos = new ArrayList<>();
-                        for (User user : users) {
-                            userInfos.add(new UserInfo(user));
-                        }
-
-                        sendResult(new AuctionResult(true, "Get users successful", userInfos));
-                        break;
+//                        if (!(currentUser instanceof Admin)) {
+//                            sendResult(new AuctionResult(false, "Only Admin can view all users", null));
+//                            break;
+//                        }
+//
+//                        List<User> users = authenticationService.getAllUsers();
+//
+//                        List<UserInfo> userInfos = new ArrayList<>();
+//                        for (User user : users) {
+//                            userInfos.add(new UserInfo(user));
+//                        }
+//
+//                        sendResult(new AuctionResult(true, "Get users successful", userInfos));
+//                        break;
                     }
                     case GET_ONLINE_USERS:{
                         if (!(currentUser instanceof Admin)) {
@@ -585,38 +585,38 @@ public class ClientHandler implements Runnable {
                         break;
                     }
                     case BAN_USER:{
-                        if (!(currentUser instanceof Admin)) {
-                            sendResult(new AuctionResult(false, "Only Admin can ban users", null));
-                            break;
-                        }
-
-                        if (!(request.getData() instanceof String)) {
-                            sendResult(new AuctionResult(false, "Invalid user ID", null));
-                            break;
-                        }
-
-                        String userId = (String) request.getData();
-
-                        // Tìm tài khoản trong hệ thống
-                        User targetUser = authenticationService.getUserById(userId);
-
-                        if (targetUser == null) {
-                            sendResult(new AuctionResult(false, "User not found", null));
-                            break;
-                        }
-
-                        try {
-                            Admin admin = (Admin) currentUser;
-                            admin.banUser(targetUser);
-                            // Ngắt kết nối nếu tài khoản đang online
-                            auctionManager.disconnectUser(userId);
-
-                            sendResult(new AuctionResult(true, "Ban user successful", userId));
-
-                        } catch (IllegalArgumentException e) {
-                            sendResult(new AuctionResult(false, e.getMessage(), null));
-                        }
-                        break;
+//                        if (!(currentUser instanceof Admin)) {
+//                            sendResult(new AuctionResult(false, "Only Admin can ban users", null));
+//                            break;
+//                        }
+//
+//                        if (!(request.getData() instanceof String)) {
+//                            sendResult(new AuctionResult(false, "Invalid user ID", null));
+//                            break;
+//                        }
+//
+//                        String userId = (String) request.getData();
+//
+//                        // Tìm tài khoản trong hệ thống
+//                        User targetUser = authenticationService.getUserById(userId);
+//
+//                        if (targetUser == null) {
+//                            sendResult(new AuctionResult(false, "User not found", null));
+//                            break;
+//                        }
+//
+//                        try {
+//                            Admin admin = (Admin) currentUser;
+//                            admin.banUser(targetUser);
+//                            // Ngắt kết nối nếu tài khoản đang online
+//                            auctionManager.disconnectUser(userId);
+//
+//                            sendResult(new AuctionResult(true, "Ban user successful", userId));
+//
+//                        } catch (IllegalArgumentException e) {
+//                            sendResult(new AuctionResult(false, e.getMessage(), null));
+//                        }
+//                        break;
                     }
                     case SET_AUTO_BID:{
                         if (!(currentUser instanceof Bidder)) {
@@ -668,7 +668,7 @@ public class ClientHandler implements Runnable {
                             break;
                         }
 
-                        boolean disabled = auctionManager.disableAutoBid(auctionId, currentUser.getId());
+                        boolean disabled = auctionManager.disableAutoBid(auctionId, (Bidder) currentUser);
 
                         if (disabled) {
                             sendResult(new AuctionResult(true, "Auto bid disabled successfully", null));

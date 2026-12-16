@@ -155,9 +155,9 @@ public class AuthenticationService {
 
             // Thêm User vào danh sách đang đăng nhập.
             // Không cho phép ghi đè phiên đăng nhập đã tồn tại.
-            if (!auctionManager.addUser(user)) {
-                return new AuctionResult(false, "Tài khoản đang có phiên đăng nhập", null);
-            }
+//            if (!auctionManager.addUser(user)) {
+//                return new AuctionResult(false, "Tài khoản đang có phiên đăng nhập", null);
+//            }
 
             // Trả trực tiếp đối tượng User vừa được khôi phục.
             return new AuctionResult(true, "Đăng nhập thành công", user);
