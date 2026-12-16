@@ -11,6 +11,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class UserRepository {
     // Kiểm tra email đã được sử dụng hay chưa
@@ -216,6 +218,99 @@ public class UserRepository {
             // Thực hiện thêm dữ liệu.
             statement.executeUpdate();
         }
+    }
+    // Khôi phục Admin từ bảng users.
+    // Admin không có bảng riêng và không nằm trong IdentityMap.
+    public static Admin findAdminById(String id) throws SQLException {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+
+        String sql = """
+            SELECT
+                id,
+                create_time,
+                username,
+                email,
+                password,
+                phone_number,
+                address,
+                birth_date,
+                is_active
+            FROM users
+            WHERE id = ? AND role = 'ADMIN'
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, id);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    return null;
+                }
+
+                return new Admin(
+                        resultSet.getString("id"),
+                        LocalDateTime.parse(resultSet.getString("create_time")),
+                        resultSet.getString("username"),
+                        resultSet.getString("email"),
+                        resultSet.getString("password"),
+                        resultSet.getString("phone_number"),
+                        resultSet.getString("address"),
+                        LocalDate.parse(resultSet.getString("birth_date")),
+                        resultSet.getInt("is_active") == 1
+                );
+            }
+        }
+    }
+
+    // Lấy vai trò của tài khoản thông qua ID
+    public static String findRoleById(String id) throws SQLException {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+
+        String sql = """
+            SELECT role
+            FROM users
+            WHERE id = ?
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, id);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getString("role");
+                }
+                return null;
+            }
+        }
+    }
+
+    // Lấy ID của tất cả tài khoản (mọi vai trò)
+    public static List<String> findAllIds() throws SQLException {
+        List<String> ids = new ArrayList<>();
+
+        String sql = """
+            SELECT id
+            FROM users
+            ORDER BY id
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+                ids.add(resultSet.getString("id"));
+            }
+        }
+        return ids;
     }
 
     // Lưu tài khoản Admin vì Admin không có bảng thông tin riêng

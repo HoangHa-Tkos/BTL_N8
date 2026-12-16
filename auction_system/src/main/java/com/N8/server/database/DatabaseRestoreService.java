@@ -19,6 +19,7 @@ import com.N8.server.services.AuctionManager;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.ArrayList;
 
 public class DatabaseRestoreService {
     private final UserRepository userRepository;
@@ -49,13 +50,30 @@ public class DatabaseRestoreService {
 
         restoreAttempted = true;
 
+        // Bước 1: Khôi phục người dùng trước.
         restoreBidders();
         restoreSellers();
+
+        // Bước 2: Khôi phục sản phẩm.
         restoreItems();
-        restoreAuctions();
-        restoreBids();
-        restorePendingPayments();
+
+        // Bước 3: Khôi phục Auction nhưng chưa đăng ký vào AuctionManager.
+        List<Auction> restoredAuctions = restoreAuctions();
+
+        // Bước 4: Khôi phục lịch sử trả giá.
+        restoreBids(restoredAuctions);
+
+        // Bước 5: Khôi phục các phiên đang chờ thanh toán.
+        restorePendingPayments(restoredAuctions);
+
+        // Bước 6: Khôi phục quan hệ sở hữu Bidder - Item.
         bidderItemRepository.restoreAll();
+
+        // Bước 7: Chỉ đăng ký Auction sau khi toàn bộ dữ liệu liên quan
+        // đã được khôi phục hoàn chỉnh.
+        for (Auction auction : restoredAuctions) {
+            AuctionManager.getInstance().registerAuction(auction);
+        }
     }
 
     // Khôi phục tất cả Bidder
@@ -119,61 +137,76 @@ public class DatabaseRestoreService {
      *
      * @throws SQLException nếu không thể khôi phục Auction
      */
-    private void restoreAuctions() throws SQLException {
+    // Khôi phục tất cả phiên đấu giá từ database.
+    private List<Auction> restoreAuctions() throws SQLException {
+        List<Auction> restoredAuctions = new ArrayList<>();
 
-        // Lấy danh sách ID của tất cả phiên đấu giá.
         List<String> auctionIds = auctionRepository.findAllIds();
 
         for (String auctionId : auctionIds) {
-
-            // Khôi phục đối tượng Auction từ database.
             Auction auction = auctionRepository.findById(auctionId);
 
-            // Dừng quá trình khôi phục nếu dữ liệu không hợp lệ.
             if (auction == null) {
                 throw new SQLException("Không thể khôi phục Auction có ID: " + auctionId);
             }
 
-            // Đăng ký Auction đã khôi phục vào bộ quản lý chung.
-            AuctionManager.getInstance().registerAuction(auction);
+            restoredAuctions.add(auction);
         }
+
+        return restoredAuctions;
     }
 
 
-    // Khôi phục lịch sử đặt giá của từng phiên đấu giá
-    private void restoreBids() throws SQLException {
-        List<String> auctionIds = auctionRepository.findAllIds();
-
-        for (String auctionId : auctionIds) {
-            Auction auction = auctionRepository.findById(auctionId);
-
-            if (auction == null) {
-                throw new SQLException("Không tìm thấy Auction có ID: " + auctionId);
-            }
-
+    // Khôi phục lịch sử đặt giá của từng phiên đấu giá.
+    private void restoreBids(List<Auction> auctions) throws SQLException {
+        for (Auction auction : auctions) {
             bidRepository.restoreBids(auction);
         }
     }
 
-    // Khôi phục danh sách phiên đấu giá đang chờ người thắng thanh toán
-    private void restorePendingPayments() throws SQLException {
-        List<String> auctionIds = auctionRepository.findAllIds();
+    // Khôi phục danh sách Auction đang chờ người thắng thanh toán.
+    private void restorePendingPayments(List<Auction> auctions)
+            throws SQLException {
 
-        for (String auctionId : auctionIds) {
-            Auction auction = auctionRepository.findById(auctionId);
+        for (Auction auction : auctions) {
 
-            if (auction == null) {
-                throw new SQLException("Không tìm thấy Auction có ID: " + auctionId);
+            if (auction.getAucionStatus() != AuctionStatus.FINISHED) {
+                continue;
             }
 
-            if (auction.getAucionStatus() == AuctionStatus.FINISHED) {
-                Bid highestBid = auction.getHighestBid();
+            Bid highestBid = auction.getHighestBid();
+            Item item = auction.getItem();
 
-                if (highestBid != null) {
-                    Bidder winner = highestBid.getBidder();
-                    winner.restorePendingPaymentItem(auction);
-                }
+            // Auction FINISHED bắt buộc phải có người thắng.
+            if (highestBid == null
+                    || highestBid.getBidder() == null) {
+                throw new SQLException(
+                        "Auction đã kết thúc nhưng không có người thắng: "
+                                + auction.getId()
+                );
             }
+
+            // Kiểm tra trạng thái sản phẩm đang chờ thanh toán.
+            if (item == null
+                    || item.getStatus() != ItemStatus.PENDING_PAYMENT) {
+                throw new SQLException(
+                        "Trạng thái Item không hợp lệ khi khôi phục thanh toán: "
+                                + auction.getId()
+                );
+            }
+
+            // Kiểm tra tính nhất quán về giá.
+            if (highestBid.getAmount() != auction.getCurrentPrice()
+                    || item.getFinalPrice() != auction.getCurrentPrice()) {
+                throw new SQLException(
+                        "Giá thanh toán không nhất quán: "
+                                + auction.getId()
+                );
+            }
+
+            // Đưa Auction vào danh sách chờ thanh toán của người thắng.
+            Bidder winner = highestBid.getBidder();
+            winner.restorePendingPaymentItem(auction);
         }
     }
 }

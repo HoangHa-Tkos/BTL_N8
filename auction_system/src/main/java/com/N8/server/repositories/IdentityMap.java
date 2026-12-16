@@ -116,6 +116,16 @@ public class IdentityMap {
         return item;
     }
 
+    // Xóa Item khỏi IdentityMap sau khi đã xóa thành công trong Database.
+    public synchronized Item removeItem(String id) {
+
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+
+        return items.remove(id);
+    }
+
 
     //Lấy Auction đã tồn tại trong bộ nhớ.
     public synchronized Auction getAuction(String id) {

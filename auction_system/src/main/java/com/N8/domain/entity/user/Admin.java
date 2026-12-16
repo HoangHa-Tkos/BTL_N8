@@ -1,11 +1,18 @@
 package com.N8.domain.entity.user;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 
 public class Admin extends User {
 
     public Admin(String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate) {
         super(userName, email, password, phoneNumber, address, birthDate);
+    }
+
+    // Constructor dùng khi khôi phục Admin từ database.
+    public Admin(String id, LocalDateTime createtime, String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate, boolean isActive) {
+        super(id, createtime, userName, email, password, phoneNumber, address, birthDate, isActive);
     }
 
     // Kiểm tra người dùng

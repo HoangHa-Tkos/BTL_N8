@@ -2,6 +2,8 @@ package com.N8.domain.enums;
 
 public enum ServerEventType {
     AUCTION_UPDATED,
-    SERVER_ERROR,
-    SERVER_SHUTDOWN
+    ONLINE_USERS_UPDATED,
+    USER_BANNED,
+    SERVER_SHUTDOWN,
+    SERVER_ERROR
 }
