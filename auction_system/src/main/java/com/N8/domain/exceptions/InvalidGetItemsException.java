@@ -1,4 +1,4 @@
-package com.N8.server.exceptions;
+package com.N8.domain.exceptions;
 
 import java.io.Serializable;
 

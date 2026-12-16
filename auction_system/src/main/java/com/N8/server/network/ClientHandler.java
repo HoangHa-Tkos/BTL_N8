@@ -20,7 +20,7 @@ import com.N8.domain.result.AuctionResult;
 import com.N8.domain.result.UserInfo;
 import com.N8.server.services.AuctionManager;
 import com.N8.server.services.AuthenticationService;
-import com.N8.server.exceptions.InvalidGetItemsException;
+import com.N8.domain.exceptions.InvalidGetItemsException;
 
 import java.io.EOFException;
 import java.io.IOException;
