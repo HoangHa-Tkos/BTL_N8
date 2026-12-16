@@ -155,6 +155,139 @@ public class ItemRepository {
         identityMap.cacheItem(item);
     }
 
+    /**
+     * Xóa một Item khỏi Database.
+     *
+     * Chỉ cho phép xóa Item đang ở trạng thái AVAILABLE.
+     *
+     * Các bước:
+     * 1. Kiểm tra Item tồn tại và trạng thái hợp lệ.
+     * 2. Xác định bảng chi tiết theo item_type.
+     * 3. Xóa thông tin chi tiết của Item.
+     * 4. Xóa Item trong bảng items.
+     * 5. Commit transaction.
+     * 6. Xóa Item khỏi IdentityMap.
+     *
+     * Nếu thao tác thất bại, toàn bộ transaction được rollback.
+     *
+     * @param itemId ID của Item cần xóa
+     * @return true nếu xóa thành công, false nếu không tìm thấy
+     *         hoặc Item không ở trạng thái AVAILABLE
+     * @throws SQLException nếu thao tác Database thất bại
+     */
+    public boolean delete(String itemId) throws SQLException {
+
+        if (itemId == null || itemId.isBlank()) {
+            throw new IllegalArgumentException("Item ID không hợp lệ.");
+        }
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+
+            connection.setAutoCommit(false);
+
+            try {
+
+                // Bước 1: Kiểm tra Item tồn tại và lấy loại sản phẩm.
+                String itemType;
+
+                String selectSql = """
+                    SELECT item_type, status
+                    FROM items
+                    WHERE id = ?
+                    """;
+
+                try (PreparedStatement statement = connection.prepareStatement(selectSql)) {
+
+                    statement.setString(1, itemId);
+
+                    try (ResultSet resultSet = statement.executeQuery()) {
+
+                        // Không tìm thấy Item.
+                        if (!resultSet.next()) {
+                            connection.rollback();
+                            return false;
+                        }
+
+                        // Chỉ được xóa Item chưa tham gia đấu giá.
+                        String status = resultSet.getString("status");
+
+                        if (!ItemStatus.AVAILABLE.name().equals(status)) {
+                            connection.rollback();
+                            return false;
+                        }
+
+                        itemType = resultSet.getString("item_type");
+                    }
+                }
+
+                // Bước 2: Xác định bảng chứa thông tin chi tiết.
+                String detailTable = switch (itemType) {
+                    case "ART" -> "art_details";
+                    case "ELECTRONICS" -> "electronics_details";
+                    case "VEHICLE" -> "vehicle_details";
+
+                    default -> throw new SQLException("Loại Item không hợp lệ: " + itemType);
+                };
+
+                // Bước 3: Xóa thông tin chi tiết trước.
+                String deleteDetailSql = "DELETE FROM " + detailTable + " WHERE item_id = ?";
+
+                try (PreparedStatement statement = connection.prepareStatement(deleteDetailSql)) {
+
+                    statement.setString(1, itemId);
+
+                    int detailRows = statement.executeUpdate();
+
+                    // Mỗi Item phải có đúng một bản ghi chi tiết tương ứng.
+                    if (detailRows != 1) {
+                        throw new SQLException("Không tìm thấy đúng một bản ghi chi tiết " + "cho Item: " + itemId);
+                    }
+                }
+
+                // Bước 4: Xóa Item khỏi bảng chính.
+                // Kiểm tra lại trạng thái để tránh xóa Item đã thay đổi
+                // trạng thái trong quá trình xử lý.
+                String deleteItemSql = """
+                    DELETE FROM items
+                    WHERE id = ?
+                      AND status = ?
+                    """;
+
+                try (PreparedStatement statement = connection.prepareStatement(deleteItemSql)) {
+
+                    statement.setString(1, itemId);
+                    statement.setString(2, ItemStatus.AVAILABLE.name());
+
+                    int deletedRows = statement.executeUpdate();
+
+                    if (deletedRows != 1) {
+                        throw new SQLException("Không thể xóa Item hoặc trạng thái Item " + "đã thay đổi: " + itemId);
+                    }
+                }
+
+                // Bước 5: Xác nhận transaction.
+                connection.commit();
+
+            } catch (SQLException | RuntimeException e) {
+
+                // Nếu bất kỳ thao tác nào thất bại,
+                // khôi phục toàn bộ dữ liệu đã thay đổi.
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    e.addSuppressed(rollbackException);
+                }
+
+                throw e;
+            }
+        }
+
+        // Bước 6: Chỉ xóa khỏi IdentityMap sau khi Database commit thành công.
+        identityMap.removeItem(itemId);
+
+        return true;
+    }
+
 
     // Cập nhật trạng thái và giá cuối cùng của Item.
     // Phù hợp khi chỉ cần cập nhật một sản phẩm độc lập.
@@ -167,8 +300,7 @@ public class ItemRepository {
             );
         }
 
-        try (Connection connection =
-                     DatabaseConnection.getConnection()) {
+        try (Connection connection = DatabaseConnection.getConnection()) {
 
             // Tái sử dụng phương thức update nhận Connection
             // để tránh viết lặp lại câu lệnh SQL.
@@ -180,34 +312,22 @@ public class ItemRepository {
     // Cập nhật Item bằng Connection được truyền từ bên ngoài.
     // Không tự commit để có thể kết hợp với các Repository khác
     // trong cùng một Transaction.
-    public boolean update(
-            Connection connection,
-            Item item
-    ) throws SQLException {
+    public boolean update(Connection connection, Item item) throws SQLException {
 
         if (connection == null) {
-            throw new IllegalArgumentException(
-                    "Connection không được null."
-            );
+            throw new IllegalArgumentException("Connection không được null.");
         }
 
-        if (item == null || item.getId() == null
-                || item.getId().isBlank()) {
-            throw new IllegalArgumentException(
-                    "Item không hợp lệ."
-            );
+        if (item == null || item.getId() == null || item.getId().isBlank()) {
+            throw new IllegalArgumentException("Item không hợp lệ.");
         }
 
         if (item.getStatus() == null) {
-            throw new IllegalArgumentException(
-                    "Trạng thái Item không được null."
-            );
+            throw new IllegalArgumentException("Trạng thái Item không được null.");
         }
 
         if (item.getFinalPrice() < item.getStartingPrice()) {
-            throw new IllegalArgumentException(
-                    "Giá cuối cùng không được thấp hơn giá khởi điểm."
-            );
+            throw new IllegalArgumentException("Giá cuối cùng không được thấp hơn giá khởi điểm.");
         }
 
         // Cập nhật giá cuối cùng và trạng thái của sản phẩm.
@@ -218,8 +338,7 @@ public class ItemRepository {
                 WHERE id = ?
                 """;
 
-        try (PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setLong(1, item.getFinalPrice());
             statement.setString(2, item.getStatus().name());
@@ -227,6 +346,69 @@ public class ItemRepository {
 
             // Trả về true nếu tìm thấy và cập nhật được sản phẩm.
             return statement.executeUpdate() > 0;
+        }
+    }
+
+    /**
+     * Cập nhật Item khi trạng thái hiện tại trong Database
+     * đúng với trạng thái mong đợi.
+     *
+     * Phương thức không tự commit hoặc rollback.
+     *
+     * @param connection Kết nối thuộc transaction hiện tại
+     * @param item Item chứa thông tin cần cập nhật
+     * @param expectedStatus Trạng thái mà Item phải có trong Database
+     * @return true nếu cập nhật đúng một bản ghi,
+     *         false nếu Item không tồn tại hoặc trạng thái đã thay đổi
+     */
+    public boolean updateIfStatus(
+            Connection connection,
+            Item item,
+            ItemStatus expectedStatus
+    ) throws SQLException {
+
+        if (connection == null) {
+            throw new IllegalArgumentException(
+                    "Kết nối Database không được để trống."
+            );
+        }
+
+        if (item == null || item.getId() == null
+                || item.getId().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Thông tin sản phẩm không hợp lệ."
+            );
+        }
+
+        if (expectedStatus == null || item.getStatus() == null) {
+            throw new IllegalArgumentException(
+                    "Trạng thái sản phẩm không hợp lệ."
+            );
+        }
+
+        if (item.getFinalPrice() < item.getStartingPrice()) {
+            throw new IllegalArgumentException(
+                    "Giá cuối cùng không được thấp hơn giá khởi điểm."
+            );
+        }
+
+        String sql = """
+            UPDATE items
+            SET final_price = ?,
+                status = ?
+            WHERE id = ?
+              AND status = ?
+            """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, item.getFinalPrice());
+            statement.setString(2, item.getStatus().name());
+            statement.setString(3, item.getId());
+            statement.setString(4, expectedStatus.name());
+
+            return statement.executeUpdate() == 1;
         }
     }
 
@@ -341,6 +523,47 @@ public class ItemRepository {
 
                 // Đưa Item vào Identity Map và nhận lại đối tượng duy nhất
                 return identityMap.cacheItem(item);
+            }
+        }
+    }
+
+    // Đọc trạng thái Item trực tiếp từ Database.
+// Không lấy đối tượng từ IdentityMap để tránh đọc trạng thái RAM cũ.
+    public ItemStatus findStatusInDatabase(String itemId)
+            throws SQLException {
+
+        if (itemId == null || itemId.isBlank()) {
+            throw new IllegalArgumentException("Item ID không hợp lệ.");
+        }
+
+        String sql = """
+            SELECT status
+            FROM items
+            WHERE id = ?
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, itemId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                if (!resultSet.next()) {
+                    return null;
+                }
+
+                try {
+                    return ItemStatus.valueOf(
+                            resultSet.getString("status")
+                    );
+                } catch (IllegalArgumentException e) {
+                    throw new SQLException(
+                            "Trạng thái Item trong Database không hợp lệ: "
+                                    + itemId,
+                            e
+                    );
+                }
             }
         }
     }

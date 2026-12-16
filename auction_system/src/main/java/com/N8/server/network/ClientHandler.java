@@ -19,6 +19,9 @@ import com.N8.domain.result.AuctionResult;
 import com.N8.domain.result.UserInfo;
 import com.N8.server.services.AuctionManager;
 import com.N8.server.services.AuthenticationService;
+import com.N8.server.database.DatabaseBootstrap;
+import java.sql.SQLException;
+
 
 import java.io.EOFException;
 import java.io.IOException;
@@ -36,10 +39,16 @@ public class ClientHandler implements Runnable {
     private User currentUser;
     private ObjectInputStream input;
     private ObjectOutputStream output;
+    private final DatabaseBootstrap databaseBootstrap;
 
 
-    public ClientHandler(Socket socket) {
+    public ClientHandler(Socket socket, DatabaseBootstrap databaseBootstrap) {
+        if (socket == null || databaseBootstrap == null) {
+            throw new IllegalArgumentException("Socket hoặc DatabaseBootstrap không hợp lệ.");
+        }
+
         this.socket = socket;
+        this.databaseBootstrap = databaseBootstrap;
     }
 
     @Override
@@ -122,7 +131,7 @@ public class ClientHandler implements Runnable {
                     }
                     case DISCONNECT:{
                         if (currentUser != null) {
-                            authenticationService.logout(currentUser.getUserName());
+                            authenticationService.logout(currentUser.getId());
                             currentUser = null;
                         }
                         closeConnection();
@@ -197,7 +206,8 @@ public class ClientHandler implements Runnable {
 
                         try {
                             ItemFactory factory = null;
-                            // Chọn Factory theo loại sản phẩm
+
+                            // Chọn Factory theo loại sản phẩm.
                             switch (itemRequest.getItemType().toUpperCase()) {
                                 case "ART":
                                     factory = new ArtFactory();
@@ -212,9 +222,14 @@ public class ClientHandler implements Runnable {
                                     break;
 
                                 default:
-                                    sendResult(new AuctionResult(false, "Unsupported item type", null));
+                                    sendResult(new AuctionResult(
+                                            false,
+                                            "Unsupported item type",
+                                            null
+                                    ));
                                     break;
                             }
+
                             if (factory == null) {
                                 break;
                             }
@@ -228,21 +243,62 @@ public class ClientHandler implements Runnable {
                                     itemRequest.getSpecificAttribute1(),
                                     itemRequest.getSpecificAttribute2()
                             );
+
                             item.setImageURL(itemRequest.getImageURL());
 
-                            // Thêm vào danh sách sản phẩm của Seller
+                            // Lưu Item và thông tin chi tiết vào Database.
+                            databaseBootstrap.getItemRepository().save(item);
+
+                            // Chỉ cập nhật danh sách RAM sau khi Database lưu thành công.
                             seller.addSellerItem(item);
 
-                            sendResult(new AuctionResult(true, "Create item successful", item));
+                            sendResult(new AuctionResult(
+                                    true,
+                                    "Create item successful",
+                                    item
+                            ));
 
                         } catch (IllegalArgumentException e) {
-                            sendResult(new AuctionResult(false, e.getMessage(), null));
+
+                            sendResult(new AuctionResult(
+                                    false,
+                                    e.getMessage(),
+                                    null
+                            ));
+
+                        } catch (SQLException e) {
+
+                            System.err.println(
+                                    "Cannot save Item to Database: " + e.getMessage()
+                            );
+
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Cannot save item to database",
+                                    null
+                            ));
                         }
 
+                        break;
+
                     }
-                    case DELETE_ITEM:{
+
+                    case DELETE_ITEM: {
                         if (!(currentUser instanceof Seller)) {
-                            sendResult(new AuctionResult(false, "Only Seller can delete items", null));
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Chỉ người bán mới được phép xóa sản phẩm.",
+                                    null
+                            ));
+                            break;
+                        }
+
+                        if (!(request.getData() instanceof String)) {
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Mã sản phẩm không hợp lệ.",
+                                    null
+                            ));
                             break;
                         }
 
@@ -252,19 +308,61 @@ public class ClientHandler implements Runnable {
                         Item item = seller.getItemSellerHave().get(itemId);
 
                         if (item == null) {
-                            sendResult(new AuctionResult(false, "Item not found", null));
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Không tìm thấy sản phẩm.",
+                                    null
+                            ));
                             break;
                         }
 
                         if (item.getStatus() != ItemStatus.AVAILABLE) {
-                            sendResult(new AuctionResult(false, "Only items that have not entered an auction can be deleted", null));
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Chỉ được xóa sản phẩm chưa tham gia phiên đấu giá.",
+                                    null
+                            ));
                             break;
                         }
-                        seller.removeItem(item);
-                        sendResult(new AuctionResult(true, "Delete item successful", null));
+
+                        try {
+                            // Bước 1: Xóa sản phẩm trong Database.
+                            boolean deleted =
+                                    databaseBootstrap.getItemRepository().delete(itemId);
+
+                            if (!deleted) {
+                                sendResult(new AuctionResult(
+                                        false,
+                                        "Sản phẩm không còn tồn tại hoặc không ở trạng thái có thể xóa.",
+                                        null
+                                ));
+                                break;
+                            }
+
+                            // Bước 2: Chỉ xóa khỏi bộ nhớ sau khi Database xóa thành công.
+                            seller.removeItem(item);
+
+                            sendResult(new AuctionResult(
+                                    true,
+                                    "Xóa sản phẩm thành công.",
+                                    null
+                            ));
+
+                        } catch (SQLException e) {
+                            System.err.println(
+                                    "Không thể xóa sản phẩm khỏi Database: " + e.getMessage()
+                            );
+
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Không thể xóa sản phẩm khỏi cơ sở dữ liệu.",
+                                    null
+                            ));
+                        }
 
                         break;
                     }
+
                     case DEPOSIT:{
                         if (currentUser == null) {
                             sendResult(new AuctionResult(false, "You must login first", null));
@@ -332,62 +430,137 @@ public class ClientHandler implements Runnable {
 
                         break;
                     }
-                    case CREATE_AUCTION:{
+
+                    case CREATE_AUCTION: {
                         if (!(currentUser instanceof Seller)) {
-                            sendResult(new AuctionResult(false, "Only Seller can create auction", null));
-                            break;
-                        }
-                        if (!(request.getData() instanceof CreateAuctionRequest)) {
-                            sendResult(new AuctionResult(false, "Invalid create auction request", null
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Chỉ người bán mới được phép tạo phiên đấu giá.",
+                                    null
                             ));
                             break;
                         }
-                        CreateAuctionRequest createRequest = (CreateAuctionRequest) request.getData();
-                        Seller seller = (Seller) currentUser;
-                        Item item = seller.getItemSellerHave().get(createRequest.getItemId());
 
-                        if (item == null) {
-                            sendResult(new AuctionResult(false, "Item not found in your inventory", null));
+                        if (!(request.getData() instanceof CreateAuctionRequest)) {
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Thông tin yêu cầu tạo phiên đấu giá không hợp lệ.",
+                                    null
+                            ));
                             break;
                         }
+
+                        CreateAuctionRequest createRequest =
+                                (CreateAuctionRequest) request.getData();
+
+                        Seller seller = (Seller) currentUser;
+
+                        Item item = seller.getItemSellerHave().get(
+                                createRequest.getItemId()
+                        );
+
+                        if (item == null) {
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Không tìm thấy sản phẩm trong danh sách của bạn.",
+                                    null
+                            ));
+                            break;
+                        }
+
                         if (item.getStatus() != ItemStatus.AVAILABLE) {
-                            sendResult(new AuctionResult(false, "Item is not available for auction", null));
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Sản phẩm hiện không ở trạng thái có thể đấu giá.",
+                                    null
+                            ));
                             break;
                         }
 
                         LocalDateTime startTime = createRequest.getStartTime();
                         LocalDateTime endTime = createRequest.getEndTime();
 
-                        if (startTime == null || endTime == null || !startTime.isAfter(LocalDateTime.now()) || !endTime.isAfter(startTime)) {
-                            sendResult(new AuctionResult(false, "Invalid auction time", null));
+                        if (startTime == null
+                                || endTime == null
+                                || !startTime.isAfter(LocalDateTime.now())
+                                || !endTime.isAfter(startTime)) {
+
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Thời gian bắt đầu hoặc kết thúc phiên đấu giá không hợp lệ.",
+                                    null
+                            ));
                             break;
                         }
 
-                        // Tạo Auction
                         try {
                             Auction auction;
 
                             synchronized (item) {
+
+                                // Kiểm tra lại trạng thái để tránh hai yêu cầu
+                                // cùng tạo phiên đấu giá cho một sản phẩm.
                                 if (item.getStatus() != ItemStatus.AVAILABLE) {
-                                    sendResult(new AuctionResult(false, "Item is already in an auction", null));
+                                    sendResult(new AuctionResult(
+                                            false,
+                                            "Sản phẩm đã được sử dụng trong một phiên đấu giá khác.",
+                                            null
+                                    ));
                                     break;
                                 }
-                                auction = auctionManager.createAuction(
+
+                                // Bước 1: Tạo đối tượng Auction.
+                                // Constructor chuyển trạng thái Item trong RAM
+                                // từ AVAILABLE sang IN_AUCTION.
+                                auction = new Auction(
                                         seller,
                                         item,
                                         createRequest.getBidIncrement(),
                                         startTime,
                                         endTime
                                 );
-                            }
-                            sendResult(new AuctionResult(true, "Create auction successful", auction));
 
-                        } catch (IllegalArgumentException e) {
-                            sendResult(new AuctionResult(false, e.getMessage(), null));
+                                // Bước 2: Lưu Auction và cập nhật Item trong
+                                // cùng một Database Transaction.
+                                databaseBootstrap.getAuctionPersistenceService()
+                                        .saveNewAuction(auction);
+
+                                // Bước 3: Chỉ đăng ký Auction vào Server
+                                // sau khi Database đã Commit thành công.
+                                auctionManager.registerNewAuction(auction);
+                            }
+
+                            // Bước 4: Chỉ thông báo thành công sau khi hoàn tất.
+                            sendResult(new AuctionResult(
+                                    true,
+                                    "Tạo phiên đấu giá thành công.",
+                                    auction
+                            ));
+
+                        } catch (SQLException e) {
+
+                            System.err.println(
+                                    "Không thể lưu Auction vào Database: " + e.getMessage()
+                            );
+
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Không thể tạo phiên đấu giá do lỗi Database.",
+                                    null
+                            ));
+
+                        } catch (IllegalArgumentException | IllegalStateException e) {
+
+                            sendResult(new AuctionResult(
+                                    false,
+                                    e.getMessage(),
+                                    null
+                            ));
                         }
 
                         break;
-                    }case JOIN_AUCTION:{
+                    }
+                    case JOIN_AUCTION:{
                         if (currentUser == null) {sendResult(new AuctionResult(false, "You must login first", null));
                             break;
                         }
@@ -552,7 +725,7 @@ public class ClientHandler implements Runnable {
                             break;
                         }
 
-//                        List<User> users = authenticationService.getAllUsers();
+                        List<User> users = authenticationService.getAllUsers();
 
                         List<UserInfo> userInfos = new ArrayList<>();
                         for (User user : users) {
@@ -592,7 +765,7 @@ public class ClientHandler implements Runnable {
                         String userId = (String) request.getData();
 
                         // Tìm tài khoản trong hệ thống
-//                        User targetUser = authenticationService.getUserById(userId);
+                        User targetUser = authenticationService.getUserById(userId);
 
                         if (targetUser == null) {
                             sendResult(new AuctionResult(false, "User not found", null));

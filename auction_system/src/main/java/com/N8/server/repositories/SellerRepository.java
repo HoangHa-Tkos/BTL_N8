@@ -37,18 +37,25 @@ public class SellerRepository {
         }
 
         try (Connection connection = DatabaseConnection.getConnection()) {
-            boolean oldAutoCommit = connection.getAutoCommit();
+
             connection.setAutoCommit(false);
 
             try {
-                UserRepository.insertCommonUser(connection, seller, password, "SELLER");
+                UserRepository.insertCommonUser(
+                        connection,
+                        seller,
+                        password,
+                        "SELLER"
+                );
 
                 String sql = """
-                        INSERT INTO sellers (user_id, balance)
-                        VALUES (?, ?)
-                        """;
+                INSERT INTO sellers (user_id, balance)
+                VALUES (?, ?)
+                """;
 
-                try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                try (PreparedStatement statement =
+                             connection.prepareStatement(sql)) {
+
                     statement.setString(1, seller.getId());
                     statement.setLong(2, seller.getBalance());
 
@@ -58,11 +65,14 @@ public class SellerRepository {
                 connection.commit();
 
             } catch (SQLException | RuntimeException e) {
-                connection.rollback();
-                throw e;
 
-            } finally {
-                connection.setAutoCommit(oldAutoCommit);
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    e.addSuppressed(rollbackException);
+                }
+
+                throw e;
             }
         }
 
@@ -75,54 +85,55 @@ public class SellerRepository {
         RepositoryRegistry.getSellerRepository().saveInternal(seller, password);
     }
 
-    // Cập nhật số dư Seller bằng một Connection riêng.
-    // Dùng khi chỉ cần lưu thay đổi của một Seller độc lập.
+    // Cập nhật số dư Seller bằng Connection riêng.
+// Phù hợp khi chỉ cần cập nhật một Seller độc lập.
     private boolean updateInternal(Seller seller) throws SQLException {
 
-        if (seller == null || seller.getId() == null || seller.getId().isBlank()) {
-            throw new IllegalArgumentException("Seller không hợp lệ");
+        if (seller == null
+                || seller.getId() == null
+                || seller.getId().isBlank()) {
+            throw new IllegalArgumentException("Seller không hợp lệ.");
         }
 
         try (Connection connection = DatabaseConnection.getConnection()) {
-
-            // Gọi phương thức update nhận Connection để tránh lặp SQL.
             return updateInternal(connection, seller);
         }
     }
 
 
-    // Cập nhật số dư Seller bằng Connection được truyền từ bên ngoài.
-    // Phương thức này không tự commit để có thể kết hợp với
-    // những thay đổi khác trong cùng một Transaction.
-    private boolean updateInternal(Connection connection, Seller seller) throws SQLException {
+    // Cập nhật Seller bằng Connection được truyền từ bên ngoài.
+// Không tự commit hoặc rollback để có thể kết hợp với
+// các Repository khác trong cùng một transaction.
+    private boolean updateInternal(
+            Connection connection,
+            Seller seller
+    ) throws SQLException {
 
         if (connection == null) {
-            throw new IllegalArgumentException("Connection không được null");
+            throw new IllegalArgumentException("Connection không được null.");
         }
 
-        if (seller == null || seller.getId() == null || seller.getId().isBlank()) {
-            throw new IllegalArgumentException("Seller không hợp lệ");
+        if (seller == null
+                || seller.getId() == null
+                || seller.getId().isBlank()) {
+            throw new IllegalArgumentException("Seller không hợp lệ.");
         }
 
         if (seller.getBalance() < 0) {
-            throw new IllegalArgumentException("Số dư Seller không được âm");
+            throw new IllegalArgumentException("Số dư Seller không được âm.");
         }
 
-        // Chỉ cập nhật thông tin số dư trong bảng sellers.
-        // Thông tin chung của Seller trong bảng users không thay đổi.
         String sql = """
-                UPDATE sellers
-                SET balance = ?
-                WHERE user_id = ?
-                """;
+            UPDATE sellers
+            SET balance = ?
+            WHERE user_id = ?
+            """;
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
-
             statement.setLong(1, seller.getBalance());
             statement.setString(2, seller.getId());
 
-            // Trả về true nếu tìm thấy và cập nhật được bản ghi.
-            return statement.executeUpdate() > 0;
+            return statement.executeUpdate() == 1;
         }
     }
 

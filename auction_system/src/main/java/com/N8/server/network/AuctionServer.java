@@ -14,6 +14,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import com.N8.server.database.DatabaseBootstrap;
+import java.sql.SQLException;
 
 public class AuctionServer {
 
@@ -30,7 +32,17 @@ public class AuctionServer {
 
     public void start() {
 
-        // load all form database
+        final DatabaseBootstrap databaseBootstrap;
+
+        try {
+            databaseBootstrap = DatabaseBootstrap.start();
+
+        } catch (SQLException | RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "Cannot initialize Database. Server will not start.", e);
+            return;
+        }
+
+        AuctionManager.getInstance().setAuctionPersistenceService(databaseBootstrap.getAuctionPersistenceService());
 
         try {
             serverSocket = new ServerSocket(PORT);
@@ -42,7 +54,7 @@ public class AuctionServer {
                 Socket socket = serverSocket.accept();
 
                 LOGGER.info("New client connected: " + socket.getInetAddress());
-                ClientHandler handler = new ClientHandler(socket);
+                ClientHandler handler = new ClientHandler(socket, databaseBootstrap);
                 clientHandlers.add(handler);
 
                 try {
