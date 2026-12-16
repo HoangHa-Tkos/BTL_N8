@@ -62,6 +62,69 @@ public class Auction extends Entity {
 
     }
 
+    // Constructor khôi phục phiên đấu giá từ Database
+    public Auction(String id, LocalDateTime createtime, Seller seller, Item item, long bidIncrement, long currentPrice, LocalDateTime startTime, LocalDateTime endTime, AuctionStatus status) {
+        super(id, createtime);
+
+        if (seller == null || item == null) {
+            throw new IllegalArgumentException("Seller và Item không được null");
+        }
+
+        if (!item.getSeller().getId().equals(seller.getId())) {
+            throw new IllegalArgumentException("Item không thuộc quyền sở hữu của Seller");
+        }
+
+        if (bidIncrement <= 0) {
+            throw new IllegalArgumentException("Bước giá phải lớn hơn 0");
+        }
+
+        if (currentPrice < item.getStartingPrice()) {
+            throw new IllegalArgumentException("Giá hiện tại không được thấp hơn giá khởi điểm");
+        }
+
+        if (startTime == null || endTime == null || !endTime.isAfter(startTime)) {
+            throw new IllegalArgumentException("Thời gian phiên đấu giá không hợp lệ");
+        }
+
+        if (status == null) {
+            throw new IllegalArgumentException("Trạng thái phiên đấu giá không được null");
+        }
+
+        this.seller = seller;
+        this.item = item;
+        this.bidIncrement = bidIncrement;
+        this.currentPrice = currentPrice;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.status = status;
+
+        // Không thay đổi trạng thái Item và không khóa tiền ở đây.
+        // Những dữ liệu này đã được khôi phục riêng từ Database.
+    }
+
+    // Khôi phục một lượt trả giá đã tồn tại trong Database
+    public synchronized void restoreBid(Bid bid) {
+        if (bid == null) {
+            throw new IllegalArgumentException("Bid không được null");
+        }
+
+        if (bid.getAmount() > currentPrice) {
+            throw new IllegalArgumentException("Giá Bid lớn hơn giá hiện tại của phiên đấu giá");
+        }
+
+        for (Bid existingBid : bids) {
+            if (existingBid.getId().equals(bid.getId())) {
+                throw new IllegalArgumentException("Bid đã tồn tại trong phiên đấu giá");
+            }
+        }
+
+        bids.add(bid);
+
+        if (highestBid == null || bid.getAmount() > highestBid.getAmount()) {
+            highestBid = bid;
+        }
+    }
+
     private void validateBid(Bid bid, LocalDateTime now) {
         refreshStatus(now);
 

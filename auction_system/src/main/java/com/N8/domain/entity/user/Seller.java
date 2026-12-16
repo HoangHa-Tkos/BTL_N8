@@ -4,8 +4,9 @@ import com.N8.domain.contract.Payable;
 import com.N8.domain.entity.item.Item;
 import com.N8.domain.exceptions.InsufficientBalanceException;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
+import java.time.LocalDate;
 
 public class Seller extends User implements Payable {
 
@@ -16,6 +17,27 @@ public class Seller extends User implements Payable {
         super(userName, email, password, phoneNumber, address, birthDate);
         this.balance = 0;
         this.itemsSellerHave = new LinkedHashMap<>();
+    }
+
+    // constructor khôi phục
+    public Seller(String id, LocalDateTime createtime, String userName, String email, String passwordHash, String phoneNumber, String address, LocalDate birthDate, boolean isActive, long balance) {
+        super(id, createtime, userName, email, passwordHash, phoneNumber, address, birthDate, isActive);
+
+        if (balance < 0) {
+            throw new IllegalArgumentException("Số dư không hợp lệ.");
+        }
+
+        this.balance = balance;
+        this.itemsSellerHave = new LinkedHashMap<>();
+    }
+
+    // Thêm sản phẩm đã được khôi phục từ database.
+    public void restoreSellerItem(Item item) {
+        if (item == null) {
+            throw new IllegalArgumentException("Item không được null.");
+        }
+
+        itemsSellerHave.put(item.getId(), item);
     }
 
     // Rút tiền khỏi tài khoản.
@@ -60,6 +82,6 @@ public class Seller extends User implements Payable {
     }
 
     public LinkedHashMap<String, Item> getItemSellerHave() {
-        return itemsSellerHave;
+        return new LinkedHashMap<>(itemsSellerHave);
     }
 }

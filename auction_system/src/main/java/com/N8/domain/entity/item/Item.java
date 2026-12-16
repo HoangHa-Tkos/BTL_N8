@@ -4,7 +4,7 @@ import com.N8.domain.entity.Entity;
 import com.N8.domain.entity.user.Seller;
 import com.N8.domain.enums.ItemStatus;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public abstract class Item extends Entity {
     private final Seller seller;                // Người đăng bán
@@ -38,6 +38,40 @@ public abstract class Item extends Entity {
         this.finalPrice = startingPrice;
         this.itemDeposit = itemDeposit;
         status = ItemStatus.AVAILABLE;
+    }
+
+    // Constructor dùng để khôi phục sản phẩm từ database.
+    protected Item(String id, LocalDateTime createtime, Seller seller, String name, String description, String imageURL, long startingPrice, long finalPrice, long itemDeposit, ItemStatus status) {
+        super(id, createtime);
+
+        if (seller == null) {
+            throw new IllegalArgumentException("Seller không được null.");
+        }
+
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Tên sản phẩm không hợp lệ.");
+        }
+
+        if (startingPrice <= 0 || finalPrice < startingPrice) {
+            throw new IllegalArgumentException("Giá sản phẩm không hợp lệ.");
+        }
+
+        if (itemDeposit < 0 || itemDeposit > startingPrice) {
+            throw new IllegalArgumentException("Tiền cọc không hợp lệ.");
+        }
+
+        if (status == null) {
+            throw new IllegalArgumentException("Trạng thái sản phẩm không hợp lệ.");
+        }
+
+        this.seller = seller;
+        this.name = name;
+        this.description = description;
+        this.imageURL = imageURL;
+        this.startingPrice = startingPrice;
+        this.finalPrice = finalPrice;
+        this.itemDeposit = itemDeposit;
+        this.status = status;
     }
 
     // geter/ setter

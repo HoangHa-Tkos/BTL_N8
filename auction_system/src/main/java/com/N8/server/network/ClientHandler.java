@@ -15,6 +15,7 @@ import com.N8.domain.factory.ElectronicsFactory;
 import com.N8.domain.factory.ItemFactory;
 import com.N8.domain.factory.VehicleFactory;
 import com.N8.domain.request.*;
+import com.N8.domain.result.AuctionDetailData;
 import com.N8.domain.result.AuctionResult;
 import com.N8.domain.result.UserInfo;
 import com.N8.server.services.AuctionManager;
@@ -332,7 +333,8 @@ public class ClientHandler implements Runnable {
                             sendResult(new AuctionResult(false, "Auction not found", null));
                             break;
                         }
-                        sendResult(new AuctionResult(true, "Get auction detail successful", auction));
+                        AuctionDetailData detail = new AuctionDetailData(auction);
+                        sendResult(new AuctionResult(true, "Get auction detail successful", detail));
 
                         break;
                     }
@@ -556,7 +558,7 @@ public class ClientHandler implements Runnable {
                             break;
                         }
 
-//                        List<User> users = authenticationService.getAllUsers();
+                        List<User> users = authenticationService.getAllUsers();
 
                         List<UserInfo> userInfos = new ArrayList<>();
                         for (User user : users) {
@@ -596,7 +598,7 @@ public class ClientHandler implements Runnable {
                         String userId = (String) request.getData();
 
                         // Tìm tài khoản trong hệ thống
-//                        User targetUser = authenticationService.getUserById(userId);
+                        User targetUser = authenticationService.getUserById(userId);
 
                         if (targetUser == null) {
                             sendResult(new AuctionResult(false, "User not found", null));
@@ -770,6 +772,7 @@ public class ClientHandler implements Runnable {
 
     // Đóng kết nối
     public void closeConnection() {
+        auctionManager.unsubscribeClient(this);
         try {
             if (socket != null && !socket.isClosed()){
                 socket.close();
