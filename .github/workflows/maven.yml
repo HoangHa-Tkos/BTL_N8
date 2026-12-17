@@ -20,7 +20,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: BTL_N8/auction_system
+        working-directory: auction_system
 
     steps:
       - name: Checkout repository
@@ -32,7 +32,7 @@ jobs:
           java-version: '25'
           distribution: temurin
           cache: maven
-          cache-dependency-path: BTL_N8/auction_system/pom.xml
+          cache-dependency-path: auction_system/pom.xml
 
       - name: Show Java and Maven versions
         run: |
