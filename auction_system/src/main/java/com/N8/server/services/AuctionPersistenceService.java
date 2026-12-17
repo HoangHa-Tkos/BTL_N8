@@ -116,6 +116,16 @@ public class AuctionPersistenceService {
         e.printStackTrace();
     }
 
+    private IllegalStateException persistenceFailure(String operation, SQLException e) {
+        logPersistenceError(operation, e);
+
+        return new IllegalStateException(
+                "Không thể " + operation
+                        + " trong Database. Thao tác chưa được xác nhận.",
+                e
+        );
+    }
+
     // Đối chiếu chính xác lịch sử Bid trong RAM với dữ liệu đã lưu.
     // So sánh ID, người trả giá, số tiền và thời điểm tạo Bid.
     private boolean sameBidHistoryInDatabase(Auction auction)
@@ -553,7 +563,7 @@ public class AuctionPersistenceService {
             // Theo Auction.finishAuction() hiện tại,
             // phiên bị CANCELED khi không có người tham gia trả giá.
             if (highestBid != null
-                    || item.getStatus() != ItemStatus.IN_AUCTION) {
+                    || item.getStatus() != ItemStatus.AVAILABLE) {
 
                 throw new IllegalStateException(
                         "Trạng thái sản phẩm của phiên đấu giá không hợp lệ."
@@ -931,13 +941,14 @@ public class AuctionPersistenceService {
         }
     }
 
-    // Các phương thức wrapper: xử lý SQLException tại tầng Service.
+    // Các wrapper không nuốt lỗi Database.
+// Nếu ghi thất bại, đẩy lỗi lên tầng gọi để không trả thành công giả.
 
     public void saveNewAuctionSafely(Auction auction) {
         try {
             saveNewAuction(auction);
         } catch (SQLException e) {
-            logPersistenceError("lưu Auction mới", e);
+            throw persistenceFailure("lưu Auction mới", e);
         }
     }
 
@@ -945,7 +956,7 @@ public class AuctionPersistenceService {
         try {
             saveSuccessfulBid(auction, bid);
         } catch (SQLException e) {
-            logPersistenceError("lưu Bid thành công", e);
+            throw persistenceFailure("lưu Bid thành công", e);
         }
     }
 
@@ -953,7 +964,7 @@ public class AuctionPersistenceService {
         try {
             persistAuctionAfterRunning(auction);
         } catch (SQLException e) {
-            logPersistenceError("lưu kết quả Auction", e);
+            throw persistenceFailure("lưu kết quả Auction", e);
         }
     }
 
@@ -961,7 +972,7 @@ public class AuctionPersistenceService {
         try {
             saveSuccessfulPayment(bidder, auction);
         } catch (SQLException e) {
-            logPersistenceError("lưu thanh toán thành công", e);
+            throw persistenceFailure("lưu thanh toán thành công", e);
         }
     }
 
@@ -969,7 +980,7 @@ public class AuctionPersistenceService {
         try {
             saveRejectedPayment(bidder, auction);
         } catch (SQLException e) {
-            logPersistenceError("lưu từ chối thanh toán", e);
+            throw persistenceFailure("lưu từ chối thanh toán", e);
         }
     }
 
@@ -979,17 +990,16 @@ public class AuctionPersistenceService {
         }
 
         try {
-            boolean updated = BidderRepository.update(bidder);
-
-            if (!updated) {
-                logPersistenceError(
+            if (!BidderRepository.update(bidder)) {
+                throw persistenceFailure(
                         "cập nhật Bidder",
-                        new SQLException("Không tìm thấy bản ghi Bidder: " + bidder.getId())
+                        new SQLException(
+                                "Không tìm thấy bản ghi Bidder: " + bidder.getId()
+                        )
                 );
             }
-
         } catch (SQLException e) {
-            logPersistenceError("cập nhật Bidder", e);
+            throw persistenceFailure("cập nhật Bidder", e);
         }
     }
 
@@ -999,17 +1009,16 @@ public class AuctionPersistenceService {
         }
 
         try {
-            boolean updated = SellerRepository.update(seller);
-
-            if (!updated) {
-                logPersistenceError(
+            if (!SellerRepository.update(seller)) {
+                throw persistenceFailure(
                         "cập nhật Seller",
-                        new SQLException("Không tìm thấy bản ghi Seller: " + seller.getId())
+                        new SQLException(
+                                "Không tìm thấy bản ghi Seller: " + seller.getId()
+                        )
                 );
             }
-
         } catch (SQLException e) {
-            logPersistenceError("cập nhật Seller", e);
+            throw persistenceFailure("cập nhật Seller", e);
         }
     }
 }

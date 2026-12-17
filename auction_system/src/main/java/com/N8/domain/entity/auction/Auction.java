@@ -207,9 +207,10 @@ public class Auction extends Entity {
     }
 
     private void finishAuction() {
-        if (status != AuctionStatus.RUNNING){
+        if (status != AuctionStatus.RUNNING) {
             return;
         }
+
         if (highestBid != null) {
             Bidder winner = highestBid.getBidder();
             winner.addPendingPaymentItem(this);
@@ -218,7 +219,7 @@ public class Auction extends Entity {
             item.setStatus(ItemStatus.PENDING_PAYMENT);
 
             status = AuctionStatus.FINISHED;
-        }else {
+        } else {
             item.setStatus(ItemStatus.AVAILABLE);
             this.setAucionStatus(AuctionStatus.CANCELED);
         }

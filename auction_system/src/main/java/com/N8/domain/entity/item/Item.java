@@ -110,10 +110,12 @@ public abstract class Item extends Entity {
     }
 
     public void setFinalPrice(long price) {
-        if (price >= finalPrice) {
+        if (price >= startingPrice) {
             this.finalPrice = price;
         } else {
-            throw new IllegalArgumentException("Gia dat phai cao hon gia khoi diem.");
+            throw new IllegalArgumentException(
+                    "Gia dat phai cao hon gia khoi diem."
+            );
         }
     }
 

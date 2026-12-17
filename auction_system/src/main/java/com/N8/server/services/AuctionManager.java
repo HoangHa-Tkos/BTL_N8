@@ -92,12 +92,13 @@ public class AuctionManager {
     public Auction createAuction(Seller seller, Item item, long bidIncrement,
                                  LocalDateTime startTime, LocalDateTime endTime){
         Auction auction = new Auction(seller, item, bidIncrement, startTime, endTime);
+
+        // Chỉ đưa phiên đấu giá vào hệ thống sau khi lưu DB thành công.
+        AuctionPersistenceService.getInstance().saveNewAuctionSafely(auction);
+
         auctions.put(auction.getId(), auction);
         auction.addObserver(realtimeObserver);
         scheduleAuction(auction);
-
-        // Lưu phiên đấu giá mới và cập nhật trạng thái Item trong Database.
-        AuctionPersistenceService.getInstance().saveNewAuctionSafely(auction);
 
         return auction;
     }
@@ -371,9 +372,27 @@ public class AuctionManager {
                 throw new IllegalStateException("Item is not pending payment");
             }
 
-            bidder.confirmPayment(auction);
+            try {
+                bidder.confirmPayment(auction);
+            } catch (RuntimeException paymentException) {
+                // confirmPayment có thể tự chuyển Auction sang CANCELED
+                // khi người thắng không đủ tiền thanh toán.
+                if (auction.getAucionStatus() == AuctionStatus.CANCELED
+                        && auction.getItem().getStatus() == ItemStatus.AVAILABLE) {
 
-            // Lưu kết quả thanh toán vào Database.
+                    try {
+                        AuctionPersistenceService.getInstance()
+                                .saveRejectedPaymentSafely(bidder, auction);
+                    } catch (RuntimeException persistenceException) {
+                        persistenceException.addSuppressed(paymentException);
+                        throw persistenceException;
+                    }
+                }
+
+                throw paymentException;
+            }
+
+            // Chỉ lưu thanh toán thành công khi nghiệp vụ đã thực sự thành công.
             AuctionPersistenceService.getInstance().saveSuccessfulPaymentSafely(bidder, auction);
         }
     }
@@ -452,7 +471,7 @@ public class AuctionManager {
             auction.refreshStatus(LocalDateTime.now());
             AuctionStatus newStatus = auction.getAucionStatus();
 
-            if (oldStatus == AuctionStatus.RUNNING && newStatus == AuctionStatus.FINISHED ) {
+            if (oldStatus == AuctionStatus.RUNNING && (newStatus == AuctionStatus.FINISHED || newStatus == AuctionStatus.CANCELED)) {
                 clearAuctionAutoBids(auction.getId());
                 // Lưu kết quả phiên đấu giá vào Database.
                 AuctionPersistenceService.getInstance().persistAuctionAfterRunningSafely(auction);
