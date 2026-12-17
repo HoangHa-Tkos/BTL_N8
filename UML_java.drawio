@@ -1,20 +1,23 @@
 <mxfile host="Electron">
   <diagram name="Trang-1" id="ini2vXw6q8-UWnlqgxAP">
-    <mxGraphModel dx="3255" dy="1848" grid="1" gridSize="11" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="4411" pageHeight="6358" math="0" shadow="0">
+    <mxGraphModel dx="16275" dy="9238" grid="1" gridSize="11" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="4411" pageHeight="6358" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
+        <mxCell id="LAYER-ServerNetworkLayer" parent="1" style="shape=rect;whiteSpace=wrap;html=1;rounded=0;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1;movable=1;resizable=1;connectable=1;rotatable=1;deletable=1;editable=1;locked=0;" value="" vertex="1">
+          <mxGeometry height="371" width="990" x="44" y="2013.5" as="geometry" />
+        </mxCell>
         <mxCell id="LAYER-AuctionLayer" parent="1" style="shape=rect;whiteSpace=wrap;html=1;rounded=0;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1;movable=0;resizable=1;connectable=0;" value="" vertex="1">
           <mxGeometry height="932" width="575" x="3409.2" y="6297.2" as="geometry" />
         </mxCell>
         <mxCell id="LAYER-ClientLayer" parent="1" style="shape=rect;whiteSpace=wrap;html=1;rounded=0;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1;movable=0;resizable=1;connectable=0;" value="" vertex="1">
-          <mxGeometry height="1325" width="368" x="1665.2" y="4506.7" as="geometry" />
+          <mxGeometry height="1325" width="368" x="355" y="2395.5" as="geometry" />
         </mxCell>
         <mxCell id="LAYER-DatabaseLayer" parent="1" style="shape=rect;whiteSpace=wrap;html=1;rounded=0;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1;movable=0;resizable=1;connectable=0;" value="" vertex="1">
           <mxGeometry height="471" width="3069" x="327.2" y="7350.7" as="geometry" />
         </mxCell>
         <mxCell id="LAYER-DomainSupportLayer" parent="1" style="shape=rect;whiteSpace=wrap;html=1;rounded=0;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1;movable=0;resizable=1;connectable=0;" value="" vertex="1">
-          <mxGeometry height="257" width="3305" x="2042.2" y="1726.7" as="geometry" />
+          <mxGeometry height="257" width="1805.2" x="3542" y="1726.7" as="geometry" />
         </mxCell>
         <mxCell id="LAYER-EntityLayer" parent="1" style="shape=rect;whiteSpace=wrap;html=1;rounded=0;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1;movable=0;resizable=1;connectable=0;" value="" vertex="1">
           <mxGeometry height="230" width="293" x="5355.2" y="4242.2" as="geometry" />
@@ -23,25 +26,22 @@
           <mxGeometry height="882.5" width="2363.2" x="2607" y="55.2" as="geometry" />
         </mxCell>
         <mxCell id="LAYER-RepositoryLayer" parent="1" style="shape=rect;whiteSpace=wrap;html=1;rounded=0;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1;movable=0;resizable=1;connectable=0;" value="" vertex="1">
-          <mxGeometry height="1670" width="1334" x="2067.2" y="9007.2" as="geometry" />
+          <mxGeometry height="1617" width="1408" x="2035" y="8987" as="geometry" />
         </mxCell>
         <mxCell id="LAYER-RequestLayer" parent="1" style="shape=rect;whiteSpace=wrap;html=1;rounded=0;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1;movable=0;resizable=1;connectable=0;" value="" vertex="1">
-          <mxGeometry height="2501" width="2712" x="75.2" y="1994.7" as="geometry" />
+          <mxGeometry height="2501" width="763" x="2024.2" y="1994.7" as="geometry" />
         </mxCell>
         <mxCell id="LAYER-ResultEventLayer" parent="1" style="shape=rect;whiteSpace=wrap;html=1;rounded=0;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1;movable=0;resizable=1;connectable=0;" value="" vertex="1">
-          <mxGeometry height="1115" width="2652" x="75.2" y="5842.7" as="geometry" />
-        </mxCell>
-        <mxCell id="LAYER-ServerNetworkLayer" parent="1" style="shape=rect;whiteSpace=wrap;html=1;rounded=0;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1;movable=0;resizable=1;connectable=0;" value="" vertex="1">
-          <mxGeometry height="371" width="1963" x="55.2" y="6968.7" as="geometry" />
+          <mxGeometry height="833" width="852" x="2546" y="6297.2" as="geometry" />
         </mxCell>
         <mxCell id="LAYER-ServiceLayer" parent="1" style="shape=rect;whiteSpace=wrap;html=1;rounded=0;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1;movable=0;resizable=1;connectable=0;" value="" vertex="1">
           <mxGeometry height="1128.5" width="1731" x="1021.2" y="7832.7" as="geometry" />
         </mxCell>
         <mxCell id="LAYER-UserLayer" parent="1" style="shape=rect;whiteSpace=wrap;html=1;rounded=0;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1;movable=0;resizable=1;connectable=0;" value="" vertex="1">
-          <mxGeometry height="767" width="1324" x="4003.2" y="948.7" as="geometry" />
+          <mxGeometry height="767" width="1345.2" x="3993" y="948.7" as="geometry" />
         </mxCell>
         <mxCell id="PYY5DI8GIm9x6IXGRo7G-104" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="Auction" vertex="1">
-          <mxGeometry height="886" width="250" x="3418.2" y="6334.2" as="geometry">
+          <mxGeometry height="689.8" width="250" x="3418.2" y="6334.2" as="geometry">
             <mxRectangle height="30" width="100" x="350" y="380" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
@@ -52,7 +52,7 @@
           <mxGeometry height="8" width="250" y="294" as="geometry" />
         </mxCell>
         <mxCell id="PYY5DI8GIm9x6IXGRo7G-106" parent="PYY5DI8GIm9x6IXGRo7G-104" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;+ Auction(Seller, Item, long, LocalDateTime, LocalDateTime)&lt;/div&gt;&lt;div&gt;+ Auction(String, LocalDateTime, Seller, Item, long, long, LocalDateTime, LocalDateTime, AuctionStatus)&lt;/div&gt;&lt;div&gt;+ addBid(Bid) : void {synchronized}&lt;/div&gt;&lt;div&gt;+ addObserver(AuctionObserver) : void {synchronized}&lt;/div&gt;&lt;div&gt;- finishAuction() : void&lt;/div&gt;&lt;div&gt;+ getAucionStatus() : AuctionStatus&lt;/div&gt;&lt;div&gt;+ getBidIncrement() : long&lt;/div&gt;&lt;div&gt;+ getBids() : List&amp;lt;Bid&amp;gt; {synchronized}&lt;/div&gt;&lt;div&gt;+ getCurrentPrice() : long {synchronized}&lt;/div&gt;&lt;div&gt;+ getEndTime() : LocalDateTime {synchronized}&lt;/div&gt;&lt;div&gt;+ getHighestBid() : Bid {synchronized}&lt;/div&gt;&lt;div&gt;+ getItem() : Item&lt;/div&gt;&lt;div&gt;+ getSeller() : Seller&lt;/div&gt;&lt;div&gt;+ getStartTime() : LocalDateTime&lt;/div&gt;&lt;div&gt;+ getStatus() : AuctionStatus {synchronized}&lt;/div&gt;&lt;div&gt;- notifyObservers(Bid) : void&lt;/div&gt;&lt;div&gt;+ refreshStatus(LocalDateTime) : void&lt;/div&gt;&lt;div&gt;+ removeObserver(AuctionObserver) : void {synchronized}&lt;/div&gt;&lt;div&gt;+ restoreBid(Bid) : void {synchronized}&lt;/div&gt;&lt;div&gt;+ setAucionStatus(AuctionStatus) : void&lt;/div&gt;&lt;div&gt;- validateBid(Bid, LocalDateTime) : void&lt;/div&gt;" vertex="1">
-          <mxGeometry height="584" width="250" y="302" as="geometry" />
+          <mxGeometry height="387.8" width="250" y="302" as="geometry" />
         </mxCell>
         <mxCell id="PYY5DI8GIm9x6IXGRo7G-107" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value=" Bid" vertex="1">
           <mxGeometry height="184" width="250" x="3715.2" y="6472.2" as="geometry">
@@ -236,8 +236,18 @@
         <mxCell id="UEulaLGRYQKorlR54_Zz-25" parent="UEulaLGRYQKorlR54_Zz-23" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;+ createItem(Seller, String, String, long, long, String, String) : Item {abstract}&lt;/div&gt;&lt;div&gt;+ restoreItem(String, LocalDateTime, Seller, String, String, String, long, long, long, ItemStatus, String, String) : Item {abstract}&lt;/div&gt;" vertex="1">
           <mxGeometry height="152" width="210" y="68" as="geometry" />
         </mxCell>
+        <mxCell id="G-i_oCRE-WfFjTG7Si7U-7" edge="1" parent="1" source="UEulaLGRYQKorlR54_Zz-56" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;dashed=1;dashPattern=8 8;endArrow=open;endFill=0;" target="PYY5DI8GIm9x6IXGRo7G-64">
+          <mxGeometry relative="1" x="-0.0004" as="geometry">
+            <Array as="points">
+              <mxPoint x="3388" y="446" />
+              <mxPoint x="3388" y="388" />
+              <mxPoint x="3933" y="388" />
+              <mxPoint x="3933" y="448.2" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
         <mxCell id="UEulaLGRYQKorlR54_Zz-56" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="ArtFactory" vertex="1">
-          <mxGeometry height="202" width="210" x="3069" y="128.2" as="geometry">
+          <mxGeometry height="202" width="210" x="3069" y="395.45" as="geometry">
             <mxRectangle height="30" width="100" x="350" y="380" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
@@ -251,7 +261,7 @@
           <mxGeometry height="134" width="210" y="68" as="geometry" />
         </mxCell>
         <mxCell id="UEulaLGRYQKorlR54_Zz-59" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="ElectronicsFactory" vertex="1">
-          <mxGeometry height="202" width="210" x="3069" y="395.45" as="geometry">
+          <mxGeometry height="202" width="210" x="3069" y="121" as="geometry">
             <mxRectangle height="30" width="100" x="350" y="380" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
@@ -263,6 +273,9 @@
         </mxCell>
         <mxCell id="UEulaLGRYQKorlR54_Zz-61" parent="UEulaLGRYQKorlR54_Zz-59" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;+ createItem(Seller, String, String, long, long, String, String) : Item&lt;/div&gt;&lt;div&gt;+ restoreItem(String, LocalDateTime, Seller, String, String, String, long, long, long, ItemStatus, String, String) : Item&lt;/div&gt;" vertex="1">
           <mxGeometry height="134" width="210" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="G-i_oCRE-WfFjTG7Si7U-8" edge="1" parent="1" source="UEulaLGRYQKorlR54_Zz-77" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;dashed=1;dashPattern=8 8;endArrow=open;endFill=0;" target="PYY5DI8GIm9x6IXGRo7G-74">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="UEulaLGRYQKorlR54_Zz-77" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="VehicleFactory" vertex="1">
           <mxGeometry height="202" width="210" x="3069" y="693" as="geometry">
@@ -335,7 +348,7 @@
           <mxGeometry height="170" width="210" y="86" as="geometry" />
         </mxCell>
         <mxCell id="UML-ClientSocket" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="ClientSocket" vertex="1">
-          <mxGeometry height="1282" width="350" x="1674.2" y="4542.2" as="geometry" />
+          <mxGeometry height="1282" width="350" x="364" y="2430.5" as="geometry" />
         </mxCell>
         <mxCell id="UML-ClientSocket-A" parent="UML-ClientSocket" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;- DEFAULT_HOST : String {static, final}&lt;/div&gt;&lt;div&gt;- DEFAULT_PORT : int {static, final}&lt;/div&gt;&lt;div&gt;- RESPONSE_TIMEOUT : long {static, final}&lt;/div&gt;&lt;div&gt;- socket : Socket&lt;/div&gt;&lt;div&gt;- output : ObjectOutputStream&lt;/div&gt;&lt;div&gt;- input : ObjectInputStream&lt;/div&gt;&lt;div&gt;- responseQueue : BlockingQueue&amp;lt;AuctionResult&amp;gt; {final}&lt;/div&gt;&lt;div&gt;- eventListeners : CopyOnWriteArrayList&amp;lt;Consumer&amp;lt;ServerEvent&amp;gt;&amp;gt; {final}&lt;/div&gt;&lt;div&gt;- listenerThread : Thread&lt;/div&gt;&lt;div&gt;- connected : boolean {volatile}&lt;/div&gt;&lt;div&gt;- auctionUpdateExecutor : ExecutorService {final}&lt;/div&gt;&lt;div&gt;- auctionUpdateListeners : CopyOnWriteArrayList&amp;lt;Consumer&amp;lt;AuctionDetailData&amp;gt;&amp;gt; {final}&lt;/div&gt;" vertex="1">
           <mxGeometry height="260" width="350" y="34" as="geometry" />
@@ -347,7 +360,7 @@
           <mxGeometry height="980" width="350" y="302" as="geometry" />
         </mxCell>
         <mxCell id="UML-AuctionServer" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="AuctionServer" vertex="1">
-          <mxGeometry height="328" width="250" x="64.2" y="7004.2" as="geometry" />
+          <mxGeometry height="328" width="250" x="75.2" y="2035" as="geometry" />
         </mxCell>
         <mxCell id="UML-AuctionServer-A" parent="UML-AuctionServer" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;- PORT : int {static, final}&lt;/div&gt;&lt;div&gt;- MAX_CLIENTS : int {static, final}&lt;/div&gt;&lt;div&gt;- serverSocket : ServerSocket&lt;/div&gt;&lt;div&gt;- threadPool : ExecutorService {final}&lt;/div&gt;&lt;div&gt;- clientHandlers : Set&amp;lt;ClientHandler&amp;gt; {final}&lt;/div&gt;&lt;div&gt;- auctionManager : AuctionManager {final}&lt;/div&gt;&lt;div&gt;- LOGGER : logging.Logger {static, final}&lt;/div&gt;&lt;div&gt;- running : boolean {volatile}&lt;/div&gt;" vertex="1">
           <mxGeometry height="206" width="250" y="34" as="geometry" />
@@ -359,7 +372,7 @@
           <mxGeometry height="80" width="250" y="248" as="geometry" />
         </mxCell>
         <mxCell id="UML-ClientHandler" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="ClientHandler" vertex="1">
-          <mxGeometry height="328" width="320" x="1689.2" y="7004.2" as="geometry" />
+          <mxGeometry height="328" width="320" x="666.2" y="2035" as="geometry" />
         </mxCell>
         <mxCell id="UML-ClientHandler-A" parent="UML-ClientHandler" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;- socket : Socket {final}&lt;/div&gt;&lt;div&gt;- auctionManager : AuctionManager {final}&lt;/div&gt;&lt;div&gt;- authenticationService : AuthenticationService {final}&lt;/div&gt;&lt;div&gt;- currentUser : User&lt;/div&gt;&lt;div&gt;- input : ObjectInputStream&lt;/div&gt;&lt;div&gt;- output : ObjectOutputStream&lt;/div&gt;&lt;div&gt;- itemService : ItemService {final}&lt;/div&gt;" vertex="1">
           <mxGeometry height="152" width="320" y="34" as="geometry" />
@@ -428,18 +441,6 @@
           <mxGeometry height="8" width="210" y="114" as="geometry" />
         </mxCell>
         <mxCell id="UML-AuctionRequest-O" parent="UML-AuctionRequest" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;+ AuctionRequest(RequestType, Object)&lt;/div&gt;&lt;div&gt;+ getData() : Object&lt;/div&gt;&lt;div&gt;+ getType() : RequestType&lt;/div&gt;" vertex="1">
-          <mxGeometry height="80" width="210" y="122" as="geometry" />
-        </mxCell>
-        <mxCell id="UML-AuctionResponseRequest" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="AuctionResponseRequest" vertex="1">
-          <mxGeometry height="202" width="210" x="84.2" y="3158.2" as="geometry" />
-        </mxCell>
-        <mxCell id="UML-AuctionResponseRequest-A" parent="UML-AuctionResponseRequest" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;- serialVersionUID : long {static, final}&lt;/div&gt;&lt;div&gt;- auctionId : String {final}&lt;/div&gt;&lt;div&gt;- accepted : boolean {final}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="80" width="210" y="34" as="geometry" />
-        </mxCell>
-        <mxCell id="UML-AuctionResponseRequest-UML-SEPARATOR" parent="UML-AuctionResponseRequest" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#9673A6;" value="" vertex="1">
-          <mxGeometry height="8" width="210" y="114" as="geometry" />
-        </mxCell>
-        <mxCell id="UML-AuctionResponseRequest-O" parent="UML-AuctionResponseRequest" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;+ AuctionResponseRequest(String, boolean)&lt;/div&gt;&lt;div&gt;+ getAuctionId() : String&lt;/div&gt;&lt;div&gt;+ isAccepted() : boolean&lt;/div&gt;" vertex="1">
           <mxGeometry height="80" width="210" y="122" as="geometry" />
         </mxCell>
         <mxCell id="UML-AutoBidRequest" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="AutoBidRequest" vertex="1">
@@ -539,7 +540,7 @@
           <mxGeometry height="188" width="210" y="212" as="geometry" />
         </mxCell>
         <mxCell id="UML-AuctionResult" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="AuctionResult" vertex="1">
-          <mxGeometry height="238" width="210" x="2101.2" y="6712.2" as="geometry" />
+          <mxGeometry height="238" width="210" x="3119" y="6710.2" as="geometry" />
         </mxCell>
         <mxCell id="UML-AuctionResult-A" parent="UML-AuctionResult" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;- serialVersionUID : long {static, final}&lt;/div&gt;&lt;div&gt;- success : boolean {final}&lt;/div&gt;&lt;div&gt;- message : String {final}&lt;/div&gt;&lt;div&gt;- data : Object {final}&lt;/div&gt;" vertex="1">
           <mxGeometry height="98" width="210" y="34" as="geometry" />
@@ -551,7 +552,7 @@
           <mxGeometry height="98" width="210" y="140" as="geometry" />
         </mxCell>
         <mxCell id="UML-AuctionDetailData" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="AuctionDetailData" vertex="1">
-          <mxGeometry height="580" width="260" x="2076.2" y="5878.2" as="geometry" />
+          <mxGeometry height="580" width="260" x="2555" y="6334.2" as="geometry" />
         </mxCell>
         <mxCell id="UML-AuctionDetailData-A" parent="UML-AuctionDetailData" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;- serialVersionUID : long {static, final}&lt;/div&gt;&lt;div&gt;- auctionId : String {final}&lt;/div&gt;&lt;div&gt;- itemName : String {final}&lt;/div&gt;&lt;div&gt;- sellerName : String {final}&lt;/div&gt;&lt;div&gt;- startingPrice : long {final}&lt;/div&gt;&lt;div&gt;- currentPrice : long {final}&lt;/div&gt;&lt;div&gt;- bidIncrement : long {final}&lt;/div&gt;&lt;div&gt;- highestBidderName : String {final}&lt;/div&gt;&lt;div&gt;- highestBidAmount : long {final}&lt;/div&gt;&lt;div&gt;- startTime : LocalDateTime {final}&lt;/div&gt;&lt;div&gt;- endTime : LocalDateTime {final}&lt;/div&gt;&lt;div&gt;- status : AuctionStatus {final}&lt;/div&gt;&lt;div&gt;- bidHistory : List&amp;lt;AuctionDetailData.BidInfo&amp;gt; {final}&lt;/div&gt;" vertex="1">
           <mxGeometry height="278" width="260" y="34" as="geometry" />
@@ -563,7 +564,7 @@
           <mxGeometry height="260" width="260" y="320" as="geometry" />
         </mxCell>
         <mxCell id="UML-UserInfo" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="UserInfo" vertex="1">
-          <mxGeometry height="292" width="210" x="84.2" y="6268.2" as="geometry" />
+          <mxGeometry height="292" width="210" x="2837" y="6576.2" as="geometry" />
         </mxCell>
         <mxCell id="UML-UserInfo-A" parent="UML-UserInfo" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;- serialVersionUID : long {static, final}&lt;/div&gt;&lt;div&gt;- id : String {final}&lt;/div&gt;&lt;div&gt;- userName : String {final}&lt;/div&gt;&lt;div&gt;- email : String {final}&lt;/div&gt;&lt;div&gt;- role : String {final}&lt;/div&gt;&lt;div&gt;- active : boolean {final}&lt;/div&gt;" vertex="1">
           <mxGeometry height="134" width="210" y="34" as="geometry" />
@@ -575,7 +576,7 @@
           <mxGeometry height="116" width="210" y="176" as="geometry" />
         </mxCell>
         <mxCell id="UML-ServerEvent" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="ServerEvent" vertex="1">
-          <mxGeometry height="202" width="220" x="2096.2" y="6484.2" as="geometry" />
+          <mxGeometry height="202" width="220" x="3119" y="6334.2" as="geometry" />
         </mxCell>
         <mxCell id="UML-ServerEvent-A" parent="UML-ServerEvent" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;- serialVersionUID : long {static, final}&lt;/div&gt;&lt;div&gt;- type : ServerEventType {final}&lt;/div&gt;&lt;div&gt;- data : Object {final}&lt;/div&gt;" vertex="1">
           <mxGeometry height="80" width="220" y="34" as="geometry" />
@@ -587,7 +588,7 @@
           <mxGeometry height="80" width="220" y="122" as="geometry" />
         </mxCell>
         <mxCell id="UML-BidInfo" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="&amp;lt;&amp;lt;static nested class&amp;gt;&amp;gt;&lt;div&gt;BidInfo&lt;/div&gt;" vertex="1">
-          <mxGeometry height="220" width="260" x="2453.2" y="5878.2" as="geometry" />
+          <mxGeometry height="220" width="260" x="2837" y="6334.2" as="geometry" />
         </mxCell>
         <mxCell id="UML-BidInfo-A" parent="UML-BidInfo" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;- serialVersionUID : long {static, final}&lt;/div&gt;&lt;div&gt;- bidderName : String {final}&lt;/div&gt;&lt;div&gt;- amount : long {final}&lt;/div&gt;&lt;div&gt;- createdTime : LocalDateTime {final}&lt;/div&gt;" vertex="1">
           <mxGeometry height="98" width="260" y="34" as="geometry" />
@@ -779,7 +780,7 @@
           <mxGeometry height="26" width="390" y="212" as="geometry" />
         </mxCell>
         <mxCell id="UML-ServerEventType" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;div&gt;ServerEventType&lt;/div&gt;" vertex="1">
-          <mxGeometry height="130" width="270" x="2448.2" y="6124.2" as="geometry" />
+          <mxGeometry height="130" width="270" x="3119" y="6558.2" as="geometry" />
         </mxCell>
         <mxCell id="UML-ServerEventType-A" parent="UML-ServerEventType" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;AUCTION_UPDATED / ONLINE_USERS_UPDATED / USER_BANNED&lt;/div&gt;&lt;div&gt;SERVER_SHUTDOWN / SERVER_ERROR&lt;/div&gt;" vertex="1">
           <mxGeometry height="62" width="270" y="34" as="geometry" />
@@ -791,7 +792,7 @@
           <mxGeometry height="26" width="270" y="104" as="geometry" />
         </mxCell>
         <mxCell id="UML-AccountBannedException" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="&amp;lt;&amp;lt;exception&amp;gt;&amp;gt;&lt;div&gt;AccountBannedException&lt;/div&gt;" vertex="1">
-          <mxGeometry height="94" width="310" x="4017.2" y="1882.2" as="geometry" />
+          <mxGeometry height="94" width="310" x="4354.73" y="1882.2" as="geometry" />
         </mxCell>
         <mxCell id="UML-AccountBannedException-A" parent="UML-AccountBannedException" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&amp;nbsp;" vertex="1">
           <mxGeometry height="26" width="310" y="34" as="geometry" />
@@ -803,7 +804,7 @@
           <mxGeometry height="26" width="310" y="68" as="geometry" />
         </mxCell>
         <mxCell id="UML-AuctionClosedException" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="&amp;lt;&amp;lt;exception&amp;gt;&amp;gt;&lt;div&gt;AuctionClosedException&lt;/div&gt;" vertex="1">
-          <mxGeometry height="94" width="300" x="3690.2" y="1882.2" as="geometry" />
+          <mxGeometry height="94" width="300" x="4022.2" y="1882.2" as="geometry" />
         </mxCell>
         <mxCell id="UML-AuctionClosedException-A" parent="UML-AuctionClosedException" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&amp;nbsp;" vertex="1">
           <mxGeometry height="26" width="300" y="34" as="geometry" />
@@ -827,7 +828,7 @@
           <mxGeometry height="26" width="330" y="68" as="geometry" />
         </mxCell>
         <mxCell id="UML-InvalidBidException" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="&amp;lt;&amp;lt;exception&amp;gt;&amp;gt;&lt;div&gt;InvalidBidException&lt;/div&gt;" vertex="1">
-          <mxGeometry height="94" width="270" x="4037.2" y="1762.2" as="geometry" />
+          <mxGeometry height="94" width="270" x="4374.73" y="1762.2" as="geometry" />
         </mxCell>
         <mxCell id="UML-InvalidBidException-A" parent="UML-InvalidBidException" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&amp;nbsp;" vertex="1">
           <mxGeometry height="26" width="270" y="34" as="geometry" />
@@ -839,7 +840,7 @@
           <mxGeometry height="26" width="270" y="68" as="geometry" />
         </mxCell>
         <mxCell id="UML-InvalidGetItemsException" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="&amp;lt;&amp;lt;exception&amp;gt;&amp;gt;&lt;div&gt;InvalidGetItemsException&lt;/div&gt;" vertex="1">
-          <mxGeometry height="94" width="310" x="2051.2" y="1882.2" as="geometry" />
+          <mxGeometry height="94" width="310" x="3641" y="1870" as="geometry" />
         </mxCell>
         <mxCell id="UML-InvalidGetItemsException-A" parent="UML-InvalidGetItemsException" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&lt;div&gt;- serialVersionUID : long {static, final}&lt;/div&gt;" vertex="1">
           <mxGeometry height="26" width="310" y="34" as="geometry" />
@@ -851,7 +852,7 @@
           <mxGeometry height="26" width="310" y="68" as="geometry" />
         </mxCell>
         <mxCell id="UML-AuctionObserver" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;AuctionObserver&lt;/div&gt;" vertex="1">
-          <mxGeometry height="94" width="270" x="3705.2" y="7118.2" as="geometry" />
+          <mxGeometry height="94" width="270" x="3705.2" y="6930" as="geometry" />
         </mxCell>
         <mxCell id="UML-AuctionObserver-A" parent="UML-AuctionObserver" style="text;strokeColor=#9673A6;fillColor=#FAF7FC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;" value="&amp;nbsp;" vertex="1">
           <mxGeometry height="26" width="270" y="34" as="geometry" />
@@ -866,16 +867,16 @@
           <mxGeometry height="22" width="119.06" x="3702.2" y="6300.6" as="geometry" />
         </mxCell>
         <mxCell id="TITLE-ClientLayer" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=18;fontColor=#7F6000;strokeColor=none;fillColor=none;" value="ClientLayer" vertex="1">
-          <mxGeometry height="22" width="102.06" x="1746.2" y="4508.6" as="geometry" />
+          <mxGeometry height="22" width="102.06" x="488.97" y="2397.4" as="geometry" />
         </mxCell>
         <mxCell id="TITLE-DatabaseLayer" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=18;fontColor=#7F6000;strokeColor=none;fillColor=none;" value="DatabaseLayer" vertex="1">
           <mxGeometry height="22" width="132.12" x="2076.2" y="7352.6" as="geometry" />
         </mxCell>
-        <mxCell id="TITLE-DomainSupportLayer" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=18;fontColor=#7F6000;strokeColor=none;fillColor=none;" value="DomainSupportLayer" vertex="1">
-          <mxGeometry height="22" width="187.06" x="3599.2" y="1728.6" as="geometry" />
+        <mxCell id="TITLE-DomainSupportLayer" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=18;fontColor=#7F6000;strokeColor=none;fillColor=none;" value="ExceptionsLayer" vertex="1">
+          <mxGeometry height="22" width="187.06" x="4457.67" y="1726.6999999999998" as="geometry" />
         </mxCell>
         <mxCell id="TITLE-EntityLayer" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#7F6000;strokeColor=none;fillColor=none;" value="EntityLayer" vertex="1">
-          <mxGeometry height="20" width="91.2" x="5364.2" y="4246.6" as="geometry" />
+          <mxGeometry height="20" width="91.2" x="5456.099999999999" y="4242.200000000001" as="geometry" />
         </mxCell>
         <mxCell id="TITLE-ItemLayer" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=18;fontColor=#7F6000;strokeColor=none;fillColor=none;" value="ItemLayer" vertex="1">
           <mxGeometry height="22" width="89.06" x="3744.0699999999997" y="70.2" as="geometry" />
@@ -884,13 +885,13 @@
           <mxGeometry height="22" width="146.09" x="2564.2" y="9010.6" as="geometry" />
         </mxCell>
         <mxCell id="TITLE-RequestLayer" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=18;fontColor=#7F6000;strokeColor=none;fillColor=none;" value="RequestLayer" vertex="1">
-          <mxGeometry height="22" width="123.09" x="1368.2" y="1996.6" as="geometry" />
+          <mxGeometry height="22" width="123.09" x="2300.05" y="1994.6999999999998" as="geometry" />
         </mxCell>
         <mxCell id="TITLE-ResultEventLayer" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=18;fontColor=#7F6000;strokeColor=none;fillColor=none;" value="ResultEventLayer" vertex="1">
-          <mxGeometry height="22" width="156.11" x="1324.2" y="5844.6" as="geometry" />
+          <mxGeometry height="22" width="156.11" x="2893.945" y="6299.1" as="geometry" />
         </mxCell>
         <mxCell id="TITLE-ServerNetworkLayer" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=18;fontColor=#7F6000;strokeColor=none;fillColor=none;" value="ServerNetworkLayer" vertex="1">
-          <mxGeometry height="22" width="179.12" x="948.2" y="6970.6" as="geometry" />
+          <mxGeometry height="22" width="179.12" x="411.6400000000001" y="2024" as="geometry" />
         </mxCell>
         <mxCell id="TITLE-ServiceLayer" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=18;fontColor=#7F6000;strokeColor=none;fillColor=none;" value="ServiceLayer" vertex="1">
           <mxGeometry height="22" width="116.11" x="1850.2" y="7834.6" as="geometry" />
@@ -960,11 +961,20 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-11" edge="1" parent="1" source="UEulaLGRYQKorlR54_Zz-56" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=block;endFill=0;endSize=16;strokeWidth=1.4;strokeColor=#4f6d8a;exitX=1.000000;exitY=0.797030;entryX=0.500000;entryY=0.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="UEulaLGRYQKorlR54_Zz-23" value="">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="EDGE-11" edge="1" parent="1" source="UEulaLGRYQKorlR54_Zz-58" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=block;endFill=0;endSize=16;strokeWidth=1.4;strokeColor=#4f6d8a;jettySize=0;jumpStyle=arc;jumpSize=8;exitX=1;exitY=0.318;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
+          <mxGeometry relative="1" x="-0.1879" as="geometry">
+            <Array as="points" />
+            <mxPoint x="3278" y="459.2" as="sourcePoint" />
+            <mxPoint x="3589.7" y="506" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-12" edge="1" parent="1" source="UEulaLGRYQKorlR54_Zz-59" style="rounded=0;orthogonalLoop=1;html=1;endArrow=block;endFill=0;endSize=16;strokeWidth=1.4;strokeColor=#4f6d8a;exitX=1;exitY=0.25;entryX=0.000000;entryY=0.229545;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;" target="UEulaLGRYQKorlR54_Zz-23" value="">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="EDGE-12" edge="1" parent="1" source="UEulaLGRYQKorlR54_Zz-59" style="rounded=0;orthogonalLoop=1;html=1;endArrow=block;endFill=0;endSize=16;strokeWidth=1.4;strokeColor=#4f6d8a;exitX=1;exitY=0.25;entryX=0;entryY=0;jettySize=0;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;entryDx=0;entryDy=0;" target="UEulaLGRYQKorlR54_Zz-24" value="">
+          <mxGeometry relative="1" x="0.0357" as="geometry">
+            <Array as="points">
+              <mxPoint x="3432" y="171.5" />
+              <mxPoint x="3432" y="438.2" />
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="EDGE-13" edge="1" parent="1" source="UEulaLGRYQKorlR54_Zz-77" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=block;endFill=0;endSize=16;strokeWidth=1.4;strokeColor=#4f6d8a;exitX=1.000000;exitY=0.153465;entryX=0.000000;entryY=0.718182;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="UEulaLGRYQKorlR54_Zz-23" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -1006,21 +1016,31 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-20" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-104" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;exitX=1.000000;exitY=0.141084;entryX=0.335714;entryY=1.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="PYY5DI8GIm9x6IXGRo7G-53" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="EDGE-20" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-104" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;exitX=1.000000;exitY=0.141084;entryX=0.335714;entryY=1.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="PYY5DI8GIm9x6IXGRo7G-53" value="">
+          <mxGeometry relative="1" x="0.1893" as="geometry">
             <Array as="points">
-              <mxPoint x="4800.2" y="6459.2" />
+              <mxPoint x="3685" y="6431.5" />
+              <mxPoint x="3685" y="6178" />
+              <mxPoint x="4729" y="6178" />
+              <mxPoint x="4729" y="1717" />
+              <mxPoint x="4800.2" y="1717" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-21" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-104" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;exitX=1.000000;exitY=0.259594;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="PYY5DI8GIm9x6IXGRo7G-107" value="">
+        <mxCell id="EDGE-21" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-104" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;exitX=1.000000;exitY=0.259594;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;libavoidRouting=1;" target="PYY5DI8GIm9x6IXGRo7G-107" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points" />
+            <Array as="points">
+              <mxPoint x="3692" y="6513" />
+              <mxPoint x="3692" y="6564" />
+            </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-22" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-104" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;exitX=1.000000;exitY=0.937923;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuctionObserver" value="">
+        <mxCell id="EDGE-22" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-104" style="rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;exitX=1.000000;exitY=0.937923;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;edgeStyle=orthogonalEdgeStyle;libavoidRouting=1;" target="UML-AuctionObserver" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points" />
+            <Array as="points">
+              <mxPoint x="3687" y="6981" />
+              <mxPoint x="3687" y="6977" />
+            </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="EDGE-23" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-107" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;exitX=1.000000;exitY=0.200000;entryX=0.000000;entryY=0.800000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="PYY5DI8GIm9x6IXGRo7G-29" value="">
@@ -1028,13 +1048,6 @@
             <Array as="points">
               <mxPoint x="3998.2" y="6509" />
               <mxPoint x="3998.2" y="1563.4" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="EDGE-24" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-60" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;exitX=1.000000;exitY=0.905894;entryX=0.032143;entryY=0.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="PYY5DI8GIm9x6IXGRo7G-53" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="4715.2" y="880.7" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -1059,79 +1072,98 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-28" edge="1" parent="1" source="UML-AuctionServer" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.333323;entryX=0.000000;entryY=0.333323;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-ClientHandler" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points" />
-          </mxGeometry>
+        <mxCell id="EDGE-28" edge="1" parent="1" source="UML-AuctionServer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.333323;entryX=0.000000;entryY=0.333323;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="UML-ClientHandler" value="">
+          <mxGeometry relative="1" x="0.0001" as="geometry" />
         </mxCell>
-        <mxCell id="EDGE-29" edge="1" parent="1" source="UML-AuctionServer" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.666677;entryX=0.115625;entryY=0.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="8oXQj7JfXaXjcZEZTK84-2" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="EDGE-29" edge="1" parent="1" source="UML-AuctionServer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.666677;entryX=0.115625;entryY=0.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="8oXQj7JfXaXjcZEZTK84-2" value="">
+          <mxGeometry relative="1" x="-0.0001" as="geometry">
             <Array as="points">
-              <mxPoint x="1067.2" y="7222.87" />
+              <mxPoint x="341" y="2253.7" />
+              <mxPoint x="341" y="2379" />
+              <mxPoint x="311" y="2379" />
+              <mxPoint x="311" y="7854" />
+              <mxPoint x="1067.2" y="7854" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-30" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.031250;exitY=1.000000;entryX=1.000000;entryY=0.106273;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="8oXQj7JfXaXjcZEZTK84-2" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="EDGE-30" edge="1" parent="1" source="UML-ClientHandler-O" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.631;exitY=1.007;entryX=1.000000;entryY=0.106273;exitPerimeter=0;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;" target="8oXQj7JfXaXjcZEZTK84-2" value="">
+          <mxGeometry relative="1" x="-0.0403" as="geometry">
             <Array as="points">
-              <mxPoint x="1699.2" y="7983.4" />
+              <mxPoint x="868.1" y="7300" />
+              <mxPoint x="1408" y="7300" />
+              <mxPoint x="1408" y="7983.4" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-31" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.968750;exitY=1.000000;entryX=0.000000;entryY=0.022727;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuthenticationService" value="">
+        <mxCell id="EDGE-31" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1;exitY=0.5;entryX=0.000000;entryY=0.022727;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuthenticationService" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1999.2" y="8737.2" />
+              <mxPoint x="2011" y="2199" />
+              <mxPoint x="2011" y="8737.2" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-32" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.119726;entryX=0.000000;entryY=0.666683;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuctionRequest" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="EDGE-32" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.119726;exitPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" value="">
+          <mxGeometry relative="1" x="0.0773" as="geometry">
             <Array as="points">
-              <mxPoint x="2056.2" y="7043.47" />
-              <mxPoint x="2056.2" y="2164.87" />
+              <mxPoint x="986.2" y="2079" />
+            </Array>
+            <mxPoint x="2101" y="2079" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="EDGE-33" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.598659;entryX=0.5;entryY=0;exitPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;entryDx=0;entryDy=0;" target="UML-AuctionResult" value="">
+          <mxGeometry relative="1" x="0.0283" as="geometry">
+            <Array as="points">
+              <mxPoint x="1518" y="2231.4" />
+              <mxPoint x="1518" y="7120" />
+              <mxPoint x="3400" y="7120" />
+              <mxPoint x="3400" y="6699" />
+              <mxPoint x="3224" y="6699" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-33" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.598659;entryX=0.500000;entryY=1.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuctionResult" value="">
+        <mxCell id="EDGE-34" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.75;exitY=1;entryX=1;entryY=0.5;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;" target="UML-ServerEvent" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2206.2" y="7200.56" />
+              <mxPoint x="906" y="4600" />
+              <mxPoint x="3400" y="4600" />
+              <mxPoint x="3400" y="6435" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-34" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.668750;exitY=0.000000;entryX=0.000000;entryY=0.688119;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-ServerEvent" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="EDGE-35" edge="1" parent="1" source="UML-ClientSocket-A" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1;exitY=0.25;entryX=0;entryY=0.333317;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;" target="UML-AuctionRequest" value="">
+          <mxGeometry relative="1" x="-0.0424" as="geometry">
             <Array as="points">
-              <mxPoint x="1903.2" y="6623.2" />
+              <mxPoint x="1050" y="2529.5" />
+              <mxPoint x="1050" y="2097.5" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-35" edge="1" parent="1" source="UML-ClientSocket" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.500000;exitY=0.000000;entryX=0.000000;entryY=0.333317;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuctionRequest" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="EDGE-36" edge="1" parent="1" source="UML-ClientSocket" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1;exitY=0.21;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuctionResult" value="">
+          <mxGeometry relative="1" x="0.0001" as="geometry">
             <Array as="points">
-              <mxPoint x="1849.2" y="2097.53" />
+              <mxPoint x="792" y="2700.7" />
+              <mxPoint x="792" y="6000" />
+              <mxPoint x="3102" y="6000" />
+              <mxPoint x="3102" y="6829.2" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-36" edge="1" parent="1" source="UML-ClientSocket" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.968571;exitY=1.000000;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuctionResult" value="">
+        <mxCell id="EDGE-37" edge="1" parent="1" source="UML-ClientSocket" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1;exitY=0.49;entryX=0.5;entryY=0;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-ServerEvent" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2013.2" y="6831.2" />
+              <mxPoint x="760" y="3058.7" />
+              <mxPoint x="760" y="6100" />
+              <mxPoint x="3229" y="6100" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-37" edge="1" parent="1" source="UML-ClientSocket" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.980000;exitY=1.000000;entryX=0.000000;entryY=0.188119;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-ServerEvent" value="">
+        <mxCell id="EDGE-38" edge="1" parent="1" source="UML-ClientSocket" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1;exitY=0.80;entryX=0;entryY=0.336207;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuctionDetailData" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2017.2" y="6522.2" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="EDGE-38" edge="1" parent="1" source="UML-ClientSocket" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.991429;exitY=1.000000;entryX=0.000000;entryY=0.336207;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuctionDetailData" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2021.2" y="6073.2" />
+              <mxPoint x="950" y="3456.1" />
+              <mxPoint x="950" y="5900" />
+              <mxPoint x="2555" y="5900" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -1142,10 +1174,13 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-40" edge="1" parent="1" source="8oXQj7JfXaXjcZEZTK84-2" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.053137;entryX=0.015625;entryY=1.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-ClientHandler" value="">
+        <mxCell id="EDGE-40" edge="1" parent="1" source="8oXQj7JfXaXjcZEZTK84-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.053137;entryX=0;entryY=0.503049;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-ClientHandler" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1694.2" y="7925.8" />
+              <mxPoint x="1680" y="7925.8" />
+              <mxPoint x="1680" y="2415" />
+              <mxPoint x="620" y="2415" />
+              <mxPoint x="620" y="2200" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -1215,10 +1250,11 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-51" edge="1" parent="1" source="UML-AuctionRealtimeObserver" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.500000;entryX=0.046875;entryY=1.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-ClientHandler" value="">
+        <mxCell id="EDGE-51" edge="1" parent="1" source="UML-AuctionRealtimeObserver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0;exitY=0.5;entryX=1;entryY=0.777439;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-ClientHandler" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1704.2" y="8547.2" />
+              <mxPoint x="1361" y="8547.2" />
+              <mxPoint x="1361" y="2290" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -1235,21 +1271,20 @@
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-54" edge="1" parent="1" source="UML-ServerEvent" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.500000;entryX=0.500000;entryY=1.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-ServerEventType" value="">
+        <mxCell id="EDGE-54" edge="1" parent="1" source="UML-ServerEvent" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.5;exitY=1;entryX=0.407407;entryY=0;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-ServerEventType" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="EDGE-55" edge="1" parent="1" source="UML-AuctionDetailData" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.5;exitY=0;entryX=0.5;entryY=0;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuctionStatus" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2583.2" y="6585.2" />
+              <mxPoint x="2685" y="6200" />
+              <mxPoint x="3840" y="6200" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-55" edge="1" parent="1" source="UML-AuctionDetailData" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.717241;entryX=0.500000;entryY=0.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuctionStatus" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="3840.2" y="6294.2" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="EDGE-56" edge="1" parent="1" source="UML-AuctionDetailData" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;exitX=1.000000;exitY=0.189655;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-BidInfo" value="">
+        <mxCell id="EDGE-56" edge="1" parent="1" source="UML-AuctionDetailData" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;exitX=1;exitY=0.189655;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-BidInfo" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points" />
           </mxGeometry>
@@ -1259,12 +1294,14 @@
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-58" edge="1" parent="1" source="UML-AuctionRepository" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.770925;entryX=0.346429;entryY=0.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-IdentityMap" value="">
+        <mxCell id="EDGE-58" edge="1" parent="1" source="UML-AuctionRepository" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.770925;entryX=0.346429;entryY=0.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;libavoidRouting=1;" target="UML-IdentityMap" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2416.2" y="9622.2" />
-              <mxPoint x="2416.2" y="10020.7" />
-              <mxPoint x="3209.2" y="10020.7" />
+              <mxPoint x="2787" y="9622" />
+              <mxPoint x="2787" y="10600" />
+              <mxPoint x="3084" y="10600" />
+              <mxPoint x="3084" y="10114" />
+              <mxPoint x="3209" y="10114" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -1302,11 +1339,15 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-67" edge="1" parent="1" source="UML-RepositoryRegistry" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.967742;exitY=0.000000;entryX=0.500000;entryY=0.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-IdentityMap" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="EDGE-67" edge="1" parent="1" source="UML-RepositoryRegistry" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.967742;exitY=0.000000;entryX=0.500000;entryY=0.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="UML-IdentityMap" value="">
+          <mxGeometry relative="1" x="-0.0207" as="geometry">
             <Array as="points">
-              <mxPoint x="2728.2" y="10033.7" />
-              <mxPoint x="3252.2" y="10033.7" />
+              <mxPoint x="2728.2" y="10141" />
+              <mxPoint x="2805" y="10141" />
+              <mxPoint x="2805" y="10593" />
+              <mxPoint x="3069" y="10593" />
+              <mxPoint x="3069" y="10098" />
+              <mxPoint x="3252.2" y="10098" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -1322,11 +1363,15 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-70" edge="1" parent="1" source="UML-ItemRepository" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.516250;exitPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" value="">
-          <mxGeometry relative="1" x="-0.0135" as="geometry">
+        <mxCell id="EDGE-70" edge="1" parent="1" source="UML-ItemRepository" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.516250;exitPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;entryX=0;entryY=1;entryDx=0;entryDy=0;" target="UEulaLGRYQKorlR54_Zz-25" value="">
+          <mxGeometry relative="1" x="-0.0483" as="geometry">
             <Array as="points">
-              <mxPoint x="2789.2" y="9359.53" />
-              <mxPoint x="2789.2" y="638" />
+              <mxPoint x="2755" y="9359.5" />
+              <mxPoint x="2755" y="9003" />
+              <mxPoint x="4000" y="9003" />
+              <mxPoint x="4000" y="4140" />
+              <mxPoint x="3333" y="4140" />
+              <mxPoint x="3333" y="624.2" />
             </Array>
             <mxPoint x="3589.7" y="616" as="targetPoint" />
           </mxGeometry>
@@ -1449,26 +1494,29 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-87" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-107" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.600000;entryX=0.500000;entryY=1.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AccountBannedException" value="">
+        <mxCell id="EDGE-87" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-107" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.600000;entryX=0.500000;entryY=1.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;libavoidRouting=1;" target="UML-AccountBannedException" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="4172.2" y="6582.6" />
+              <mxPoint x="4510" y="6583" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-88" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-107" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.400000;entryX=0.000000;entryY=0.666702;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-InvalidBidException" value="">
+        <mxCell id="EDGE-88" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-107" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.400000;entryX=0.000000;entryY=0.666702;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="UML-InvalidBidException" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="4005.2" y="6545.8" />
-              <mxPoint x="4005.2" y="1824.87" />
+              <mxPoint x="4015" y="6545.8" />
+              <mxPoint x="4015" y="1824.9" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-89" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-104" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.042133;entryX=0.026667;entryY=1.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuctionClosedException" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="EDGE-89" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-104" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.042133;exitPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" value="">
+          <mxGeometry relative="1" x="-0.0275" as="geometry">
             <Array as="points">
-              <mxPoint x="3698.2" y="6371.53" />
+              <mxPoint x="3685" y="6363.3" />
+              <mxPoint x="3685" y="4138" />
+              <mxPoint x="4169" y="4138" />
             </Array>
+            <mxPoint x="4169" y="1980" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="EDGE-90" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-104" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.600000;exitY=0.000000;entryX=0.000000;entryY=0.333298;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-InvalidBidException" value="">
@@ -1478,22 +1526,23 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-91" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-29" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.953125;exitY=1.000000;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-InsufficientBalanceException" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="EDGE-91" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.996;exitY=0.868;entryX=0.000000;entryY=0.500000;exitPerimeter=0;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;" target="UML-InsufficientBalanceException" value="">
+          <mxGeometry relative="1" x="0.0332" as="geometry">
             <Array as="points">
-              <mxPoint x="4317.2" y="1809.2" />
+              <mxPoint x="4389" y="1638.2" />
+              <mxPoint x="4675" y="1639" />
+              <mxPoint x="4675" y="1809.2" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-92" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.059878;entryX=0.009677;entryY=1.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-InvalidGetItemsException" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="EDGE-92" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.059878;exitPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" value="">
+          <mxGeometry relative="1" x="-0.0054" as="geometry">
             <Array as="points">
-              <mxPoint x="2054.2" y="7023.84" />
+              <mxPoint x="1056" y="2054.6" />
+              <mxPoint x="1056" y="1925" />
             </Array>
+            <mxPoint x="3641" y="1925" as="targetPoint" />
           </mxGeometry>
-        </mxCell>
-        <mxCell id="UML-SOURCE-NOTE" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;fontColor=#666666;strokeColor=none;fillColor=none;" value="Nguồn: BTL_N8-dev/auction_system/src/main/java | Biên dịch và đối chiếu 67 kiểu Java (65 file nguồn + 2 lớp lồng) | 242 trường/enum constants, 57 constructor khai báo, 387 phương thức | Kiểm tra kế thừa, triển khai interface và quan hệ kiểu thuộc tính" vertex="1">
-          <mxGeometry height="33" width="3803" x="300" y="6022" as="geometry" />
         </mxCell>
         <mxCell id="UML-ItemService" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="ItemService" vertex="1">
           <mxGeometry height="148" width="320" x="2046.2" y="8742.2" as="geometry" />
@@ -1539,10 +1588,12 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-NEW-4" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.886189;entryX=0.087500;entryY=0.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-ItemService" value="">
+        <mxCell id="EDGE-NEW-4" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.886189;entryX=0.087500;entryY=0.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="UML-ItemService" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2074.2" y="7294.87" />
+              <mxPoint x="2033" y="2325.669992" />
+              <mxPoint x="2033" y="8700" />
+              <mxPoint x="2074.2" y="8700" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -1573,11 +1624,13 @@
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-NEW-9" edge="1" parent="1" source="UML-DatabaseBootstrap" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.200000;exitY=1.000000;entryX=0.192857;entryY=0.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-IdentityMap" value="">
+        <mxCell id="EDGE-NEW-9" edge="1" parent="1" source="UML-DatabaseBootstrap" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.200000;exitY=1.000000;entryX=0.192857;entryY=0.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;libavoidRouting=1;" target="UML-IdentityMap" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="402.2" y="10027.2" />
-              <mxPoint x="3166.2" y="10027.2" />
+              <mxPoint x="402" y="8986" />
+              <mxPoint x="3398" y="8986" />
+              <mxPoint x="3398" y="9773" />
+              <mxPoint x="3166" y="9773" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -1610,9 +1663,12 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-NEW-14" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-104" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.084278;entryX=0.000000;entryY=0.666696;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AuctionStatus" value="">
+        <mxCell id="EDGE-NEW-14" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-104" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.084278;entryX=0.000000;entryY=0.666696;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;libavoidRouting=1;" target="UML-AuctionStatus" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points" />
+            <Array as="points">
+              <mxPoint x="3692" y="6392" />
+              <mxPoint x="3692" y="6409" />
+            </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="EDGE-NEW-15" edge="1" parent="1" source="PYY5DI8GIm9x6IXGRo7G-60" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.500000;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="LW21Omeu4pkHi0oR3CPG-41" value="">
@@ -1620,75 +1676,77 @@
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-NEW-18" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.299329;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AutoBidRequest" value="">
+        <mxCell id="EDGE-NEW-18" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.299329;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="UML-AutoBidRequest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2062.2" y="7102.38" />
-              <mxPoint x="2062.2" y="2986.2" />
+              <mxPoint x="1617" y="2133.2" />
+              <mxPoint x="1617" y="2986.2" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-NEW-19" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.359207;entryX=0.000000;entryY=0.633663;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-AutoBidSettingRequest" value="">
+        <mxCell id="EDGE-NEW-19" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.359207;entryX=0.000000;entryY=0.633663;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="UML-AutoBidSettingRequest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2064.2" y="7122.02" />
-              <mxPoint x="2064.2" y="3232.2" />
+              <mxPoint x="1595" y="2152.8" />
+              <mxPoint x="1595" y="3232.2" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-NEW-20" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.419055;entryX=0.000000;entryY=0.551095;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-CreateAuctionRequest" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="EDGE-NEW-20" edge="1" parent="1" source="LAYER-ServerNetworkLayer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;entryX=0.000000;entryY=0.551095;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="UML-CreateAuctionRequest" value="">
+          <mxGeometry relative="1" x="0.0189" as="geometry">
             <Array as="points">
-              <mxPoint x="2066.2" y="7141.65" />
-              <mxPoint x="2066.2" y="3483.2" />
+              <mxPoint x="275" y="3735" />
+              <mxPoint x="2050" y="3735" />
+              <mxPoint x="2050" y="3483.2" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-NEW-21" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.334375;exitY=0.000000;entryX=0.033333;entryY=1.000000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-CreateItemRequest" value="">
+        <mxCell id="EDGE-NEW-21" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=0.5;exitY=1;entryX=0;entryY=0.5;jettySize=0;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="UML-CreateItemRequest-O" value="">
+          <mxGeometry relative="1" x="0.0386" as="geometry" />
+        </mxCell>
+        <mxCell id="EDGE-NEW-22" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.478933;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="UML-LoginRequest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1796.2" y="5851.2" />
-              <mxPoint x="2094.2" y="5851.2" />
+              <mxPoint x="1562" y="2192.1" />
+              <mxPoint x="1562" y="4222.2" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-NEW-22" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.478933;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-LoginRequest" value="">
+        <mxCell id="EDGE-NEW-23" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.538811;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="UML-MoneyRequest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2068.2" y="7161.29" />
-              <mxPoint x="2068.2" y="4222.2" />
+              <mxPoint x="1540" y="2211.7" />
+              <mxPoint x="1540" y="4414.2" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-NEW-23" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.538811;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-MoneyRequest" value="">
+        <mxCell id="EDGE-NEW-24" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.179604;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="UML-PlaceBidRequest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2070.2" y="7180.93" />
-              <mxPoint x="2070.2" y="4414.2" />
+              <mxPoint x="1661" y="2093.9" />
+              <mxPoint x="1661" y="2350.2" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-NEW-24" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.179604;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-PlaceBidRequest" value="">
+        <mxCell id="EDGE-NEW-25" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.239482;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;jumpStyle=arc;jumpSize=8;" target="UML-RegisterRequest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2058.2" y="7063.11" />
-              <mxPoint x="2058.2" y="2350.2" />
+              <mxPoint x="1639" y="2113.6" />
+              <mxPoint x="1639" y="2668.2" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-NEW-25" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.15;strokeColor=#777777;exitX=1.000000;exitY=0.239482;entryX=0.000000;entryY=0.500000;exitPerimeter=1;entryPerimeter=1;jettySize=0;curved=0;jumpStyle=arc;jumpSize=8;" target="UML-RegisterRequest" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="EDGE-CHECK-1" edge="1" parent="1" source="UML-ClientHandler-O" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;jettySize=0;exitX=0.996;exitY=0.35;entryX=1;entryY=0.5;exitPerimeter=0;jumpStyle=arc;jumpSize=8;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="PYY5DI8GIm9x6IXGRo7G-24" value="">
+          <mxGeometry relative="1" x="0.1939" as="geometry">
             <Array as="points">
-              <mxPoint x="2060.2" y="7082.75" />
-              <mxPoint x="2060.2" y="2668.2" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="EDGE-CHECK-1" edge="1" parent="1" source="UML-ClientHandler" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;jettySize=0;exitX=1.000000;exitY=0.772348;entryX=0.000000;entryY=0.801606;exitPerimeter=1;entryPerimeter=1;curved=0;jumpStyle=arc;jumpSize=8;" target="PYY5DI8GIm9x6IXGRo7G-21" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="4997.2" y="7257.53" />
-              <mxPoint x="4997.2" y="1621.7" />
+              <mxPoint x="986.2" y="2275.9" />
+              <mxPoint x="986.2" y="2277" />
+              <mxPoint x="1505" y="2277" />
+              <mxPoint x="1505" y="1979" />
+              <mxPoint x="3165" y="1979" />
+              <mxPoint x="3165" y="2000" />
+              <mxPoint x="5363" y="2000" />
+              <mxPoint x="5363" y="1578.2" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -1699,11 +1757,11 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="EDGE-CHECK-3" edge="1" parent="1" source="UML-IdentityMap" style="edgeStyle=none;rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;jettySize=0;exitX=1.000000;exitY=0.400000;entryX=0.000000;entryY=0.400000;exitPerimeter=1;entryPerimeter=1;curved=0;jumpStyle=arc;jumpSize=8;" target="PYY5DI8GIm9x6IXGRo7G-29" value="">
+        <mxCell id="EDGE-CHECK-3" edge="1" parent="1" source="UML-IdentityMap" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=none;startArrow=none;strokeWidth=1.25;strokeColor=#555555;jettySize=0;exitX=1.000000;exitY=0.400000;entryX=0.000000;entryY=0.400000;exitPerimeter=1;entryPerimeter=1;jumpStyle=arc;jumpSize=8;" target="PYY5DI8GIm9x6IXGRo7G-29" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="3405.2" y="10275.8" />
-              <mxPoint x="3405.2" y="1273.8" />
+              <mxPoint x="3696" y="10275.8" />
+              <mxPoint x="3696" y="1273.8" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -1721,6 +1779,9 @@
               <mxPoint x="4893.2" y="10421.4" />
             </Array>
           </mxGeometry>
+        </mxCell>
+        <mxCell id="G-i_oCRE-WfFjTG7Si7U-6" edge="1" parent="1" source="UEulaLGRYQKorlR54_Zz-60" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;dashed=1;dashPattern=8 8;endArrow=open;endFill=0;" target="PYY5DI8GIm9x6IXGRo7G-71">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
