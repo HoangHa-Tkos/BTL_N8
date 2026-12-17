@@ -24,10 +24,7 @@
                     </VBox>
                     <Separator orientation="VERTICAL"/>
                     <VBox spacing="14" minWidth="0" HBox.hgrow="ALWAYS">
-                        <HBox spacing="12" alignment="CENTER_LEFT">
-                            <Label fx:id="name" styleClass="heading" wrapText="true" minWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                            <Button text="Chỉnh sửa hồ sơ" disable="true" styleClass="secondary" minWidth="-Infinity"/>
-                        </HBox>
+                        <Label fx:id="name" styleClass="heading" wrapText="true" minWidth="0" maxWidth="Infinity"/>
                         <Separator/>
                         <GridPane hgap="20" vgap="8">
                             <columnConstraints>

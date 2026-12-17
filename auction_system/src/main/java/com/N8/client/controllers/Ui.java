@@ -1,10 +1,11 @@
 package com.N8.client.controllers;
 
 import com.N8.domain.entity.auction.Auction;
-import com.N8.domain.entity.item.Item;
+import com.N8.domain.entity.item.*;
 import com.N8.domain.entity.user.User;
 import com.N8.domain.enums.AuctionStatus;
 import com.N8.domain.enums.ItemStatus;
+import com.N8.domain.enums.ItemType;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
@@ -168,6 +169,14 @@ final class Ui {
         return dialog.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.YES;
     }
 
+    static String defaultImage(ItemType type) {
+        return "/com/N8/views/images/" + switch (type) {
+            case ART -> "painting.jpg";
+            case VEHICLE -> "porsche911.jpg";
+            case ELECTRONICS -> "laptopasus.jpg";
+        };
+    }
+
     static void photo(StackPane frame, Item item) {
         Label unavailable = label("Chưa có ảnh", "muted");
         ImageView view = new ImageView();
@@ -175,14 +184,24 @@ final class Ui {
         view.fitHeightProperty().bind(frame.heightProperty());
         view.fitWidthProperty().bind(frame.widthProperty());
         frame.getChildren().setAll(view, unavailable);
-        loadPhoto(view, unavailable, item.getImageURL(), 980, 720);
+        loadPhoto(view, unavailable, item, 980, 720);
     }
 
-    static void loadPhoto(ImageView view, Label hint, String url, int width, int height) {
+    static void loadPhoto(ImageView view, Label hint, Item item, int width, int height) {
         view.setImage(null);
         hint.setVisible(true);
         hint.setText("Chưa có ảnh");
-        if (url == null || url.isBlank()) return;
+        String path = item.getImageURL();
+        if (path == null || path.isBlank()) {
+            path = switch (item) {
+                case Art art -> defaultImage(ItemType.ART);
+                case Vehicle vehicle -> defaultImage(ItemType.VEHICLE);
+                case Electronics electronics -> defaultImage(ItemType.ELECTRONICS);
+                default -> null;
+            };
+        }
+        if (path == null) return;
+        String url = path.startsWith("/com/N8/views/images/") ? path.substring(1) : path;
         hint.setText("Đang tải ảnh…");
         try {
             Image image = new Image(url, width, height, true, true, true);

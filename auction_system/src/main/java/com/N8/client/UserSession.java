@@ -1,28 +1,47 @@
 package com.N8.client;
 
-public class UserSession {
-    private static String currentUsername = "Bidder";
-    private static String currentRole = "Bidder";
-    private static long walletBalance = 0L;
+import com.N8.domain.contract.Payable;
+import com.N8.domain.entity.auction.Auction;
+import com.N8.domain.entity.auction.Bid;
+import com.N8.domain.entity.user.Bidder;
+import com.N8.domain.entity.user.Seller;
+import com.N8.domain.entity.user.User;
 
-    public static void setCurrentUsername(String username) {
-        if (username != null && !username.isBlank()) {
-            currentUsername = username;
-            currentRole = username.toLowerCase().contains("admin") ? "Admin" : "Bidder";
-        }
+public final class UserSession {
+    private static User current;
+    private static long balance;
+
+    private UserSession() {}
+
+    public static void setCurrentUser(User user) {
+        current = user;
+        balance = user instanceof Payable wallet ? wallet.getBalance() : 0;
     }
 
-    public static String getCurrentUsername() { return currentUsername; }
-    public static String getCurrentRole() { return currentRole; }
-    public static boolean isAdmin() { return "Admin".equalsIgnoreCase(currentRole); }
-    public static String getDisplayNameWithRole() { return currentUsername + " (" + currentRole + ")"; }
+    public static User getCurrentUser() { return current; }
+    public static long getWalletBalance() { return balance; }
+    public static long getLockedBalance() {
+        return current instanceof Bidder bidder ? bidder.getLockBalance() : 0;
+    }
+    public static long getAvailableBalance() { return balance - getLockedBalance(); }
 
-    public static long getWalletBalance() { return walletBalance; }
-    public static void deposit(long amount) { if (amount > 0) walletBalance += amount; }
-    public static boolean withdraw(long amount) {
-        if (amount > 0 && walletBalance >= amount) {
-            walletBalance -= amount;
-            return true;
+    public static void recordBalance(long total) {
+        balance = total;
+    }
+
+    public static boolean sync(User snapshot) {
+        if (current == null || snapshot == null || current.getClass() != snapshot.getClass()
+                || !current.getId().equals(snapshot.getId())) return false;
+        setCurrentUser(snapshot);
+        return true;
+    }
+
+    public static boolean sync(Auction auction) {
+        if (current instanceof Seller) return sync(auction.getSeller());
+        if (current instanceof Bidder) {
+            for (Bid bid : auction.getBids().reversed()) {
+                if (sync(bid.getBidder())) return true;
+            }
         }
         return false;
     }

@@ -41,26 +41,12 @@
                                 <ColumnConstraints percentWidth="33.334"/>
                             </columnConstraints>
                         </GridPane>
-                        <Separator/>
-                        <Button text="Quét mã QR" disable="true" styleClass="secondary" maxWidth="Infinity"/>
                         <Button text="Nạp tiền" onAction="#deposit" styleClass="primary" maxWidth="Infinity"/>
                     </VBox>
                     <VBox spacing="14" styleClass="panel" HBox.hgrow="ALWAYS" prefWidth="380" minWidth="310">
                         <Label text="Rút tiền" styleClass="heading"/>
-                        <HBox alignment="CENTER_LEFT">
-                            <Label text="Số tiền muốn rút (VNĐ)" styleClass="strong"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Button text="Rút tối đa" style="-fx-padding: 0;" onAction="#max" styleClass="link"/>
-                        </HBox>
+                        <Label text="Số tiền muốn rút (VNĐ)" styleClass="strong"/>
                         <TextField fx:id="withdrawAmount" promptText="Nhập số tiền"/>
-                        <Separator/>
-                        <Label text="Thông tin ngân hàng" styleClass="strong"/>
-                        <HBox spacing="10">
-                            <ComboBox disable="true" promptText="Ngân hàng nhận" maxWidth="Infinity" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"/>
-                            <TextField disable="true" promptText="Số tài khoản" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"/>
-                            <TextField fx:id="owner" disable="true" promptText="Tên chủ tài khoản" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"/>
-                        </HBox>
-                        <Region VBox.vgrow="ALWAYS"/>
                         <Button text="Rút tiền" styleClass="primary" onAction="#withdraw" maxWidth="Infinity"/>
                     </VBox>
                 </HBox>

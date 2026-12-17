@@ -1,4 +1,3 @@
-
 package com.N8.client.network;
 
 import com.N8.domain.entity.auction.Auction;
@@ -14,6 +13,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.concurrent.*;
@@ -38,7 +38,6 @@ public class ClientSocket {
     private Thread listenerThread;
     private volatile boolean connected = false;
 
-    // Luồng riêng để lấy thông tin phiên đấu giá
     private final ExecutorService auctionUpdateExecutor =
             Executors.newSingleThreadExecutor(r -> {
                 Thread thread = new Thread(
@@ -49,10 +48,7 @@ public class ClientSocket {
                 return thread;
             });
 
-    // Danh sách Listener nhận thông tin phiên đấu giá mới nhất
     private final CopyOnWriteArrayList<Consumer<Auction>> auctionUpdateListeners = new CopyOnWriteArrayList<>();
-
-
 
     public void connect() throws IOException {
         connect(DEFAULT_HOST, DEFAULT_PORT);
@@ -101,11 +97,13 @@ public class ClientSocket {
         }
     }
 
-
-    // Gửi Request và chờ Response
     public AuctionResult sendRequestAndWait(AuctionRequest request) throws IOException {
         validateRequest(request);
         synchronized (requestLock) {
+            // Responses have no request ID. Drain a late reply before sending the next request.
+            CompletableFuture<AuctionResult> previous = pendingResponse;
+            if (previous != null) awaitResponse(previous);
+
             boolean allowsAutoConnect = request.getType() == RequestType.LOGIN
                     || request.getType() == RequestType.REGISTER;
             CompletableFuture<AuctionResult> responseFuture = new CompletableFuture<>();
@@ -135,29 +133,28 @@ public class ClientSocket {
                 }
             }
 
-            try {
-                return responseFuture.get(RESPONSE_TIMEOUT, TimeUnit.SECONDS);
-            } catch (TimeoutException e) {
-                closeConnection();
-                throw new IOException("Server response timeout", e);
-            } catch (ExecutionException e) {
-                Throwable cause = e.getCause();
-                if (cause instanceof IOException io) {
-                    throw io;
-                }
-                throw new IOException("Connection closed", cause);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new IOException("Waiting for response was interrupted", e);
-            } finally {
-                if (pendingResponse == responseFuture) {
-                    pendingResponse = null;
-                }
-            }
+            return awaitResponse(responseFuture);
         }
     }
 
-    // Gửi Request không chờ Response
+    public boolean isAwaitingResponse() {
+        return pendingResponse != null;
+    }
+
+    private AuctionResult awaitResponse(CompletableFuture<AuctionResult> future) throws IOException {
+        try {
+            return future.get(RESPONSE_TIMEOUT, TimeUnit.SECONDS);
+        } catch (TimeoutException e) {
+            throw new SocketTimeoutException("Server response timeout");
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof IOException io) throw io;
+            throw new IOException("Connection closed", e.getCause());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Waiting for response was interrupted", e);
+        }
+    }
+
     public void sendRequest(AuctionRequest request) throws IOException {
         validateRequest(request);
         synchronized (connectionLock) {
@@ -202,7 +199,6 @@ public class ClientSocket {
             while (connected && !currentSocket.isClosed()) {
                 Object object = currentInput.readObject();
 
-                // Phân loại Event
                 if (object instanceof ServerEvent event) {
                     if (event.getType() == ServerEventType.SERVER_SHUTDOWN) {
                         shutdownReceived = true;
@@ -212,10 +208,8 @@ public class ClientSocket {
                         return;
                     }
 
-                    // Thông báo Event cho các Listener đã đăng ký
                     notifyEventListeners(event);
 
-                    // Phân loại và xử lý từng loại Event
                     switch (event.getType()) {
                         case AUCTION_UPDATED:
                             handleAuctionUpdated(event);
@@ -226,13 +220,12 @@ public class ClientSocket {
                         default:
                             break;
                     }
-                }
-
-                // Phân loại Response
-                else if (object instanceof AuctionResult result) {
-                    CompletableFuture<AuctionResult> future = pendingResponse;
-                    if (future != null) {
-                        future.complete(result);
+                } else if (object instanceof AuctionResult result) {
+                    synchronized (connectionLock) {
+                        if (socket != currentSocket) return;
+                        CompletableFuture<AuctionResult> future = pendingResponse;
+                        pendingResponse = null;
+                        if (future != null) future.complete(result);
                     }
                 }
             }
@@ -287,23 +280,19 @@ public class ClientSocket {
     }
 
     private void handleAuctionUpdated(ServerEvent event) {
-        // Chỉ xử lý sự kiện cập nhật phiên đấu giá khi có listener đăng ký
         if (event.getType() != ServerEventType.AUCTION_UPDATED || auctionUpdateListeners.isEmpty()) {
             return;
         }
-        // Kiểm tra dữ liệu nhận được có phải auctionId không
         if (!(event.getData() instanceof String)) {
             return;
         }
         String auctionId = (String) event.getData();
 
-        // Đưa việc lấy thông tin sang luồng riêng
         auctionUpdateExecutor.submit(() -> {
             if (!isConnected() || auctionUpdateListeners.isEmpty()) {
                 return;
             }
             try {
-                // Gửi yêu cầu lấy thông tin phiên đấu giá mới nhất
                 AuctionResult result = getAuctionDetail(auctionId);
 
                 if (result != null && result.isSuccess() && result.getData() instanceof Auction) {
@@ -329,14 +318,12 @@ public class ClientSocket {
         System.out.println("SERVER SHUTDOWN: " + message);
     }
 
-    // Đăng ký Listener nhận thông tin phiên đấu giá
     public void addAuctionUpdateListener(Consumer<Auction> listener) {
         if (listener != null) {
             auctionUpdateListeners.addIfAbsent(listener);
         }
     }
 
-    // Thông báo thông tin phiên đấu giá mới cho các Listener
     private void notifyAuctionUpdateListeners(Auction auction) {
         for (Consumer<Auction> listener : auctionUpdateListeners) {
             try {
@@ -347,12 +334,9 @@ public class ClientSocket {
         }
     }
 
-    // Hủy đăng ký Listener
     public void removeAuctionUpdateListener(Consumer<Auction> listener) {
         auctionUpdateListeners.remove(listener);
     }
-
-    // GỬI YÊU CẦU ...
 
     public AuctionResult sendLogin(String userName, String password) throws IOException {
         LoginRequest loginRequest = new LoginRequest(userName, password);
@@ -421,14 +405,12 @@ public class ClientSocket {
         return sendRequestAndWait(request);
     }
 
-    // Nạp tiền
     public AuctionResult sendDeposit(long amount) throws IOException {
         MoneyRequest moneyRequest = new MoneyRequest(amount);
         AuctionRequest request = new AuctionRequest(RequestType.DEPOSIT, moneyRequest);
         return sendRequestAndWait(request);
     }
 
-    // Rút tiền
     public AuctionResult withdraw(long amount) throws IOException {
         MoneyRequest moneyRequest = new MoneyRequest(amount);
         AuctionRequest request = new AuctionRequest(RequestType.WITHDRAW, moneyRequest);
@@ -464,7 +446,7 @@ public class ClientSocket {
         return sendRequestAndWait(request);
     }
 
-    public AuctionResult snedLeaveAuction(String auctionId) throws IOException {
+    public AuctionResult sendLeaveAuction(String auctionId) throws IOException {
         AuctionRequest request = new AuctionRequest(
                 RequestType.LEAVE_AUCTION,
                 auctionId

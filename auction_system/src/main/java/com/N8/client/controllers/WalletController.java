@@ -1,25 +1,38 @@
 package com.N8.client.controllers;
 
+import com.N8.client.UserSession;
 import com.N8.client.controllers.ClientSessionContext.Transfer;
+import com.N8.domain.entity.auction.Auction;
+import com.N8.domain.enums.AuctionStatus;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public class WalletController extends Screen {
     @FXML private Label available, locked, summary, availabilityNote;
     @FXML private VBox lockedPanel, depositForm;
-    @FXML private TextField depositAmount, withdrawAmount, owner;
+    @FXML private TextField depositAmount, withdrawAmount;
     @FXML private GridPane quickAmounts;
     @FXML private TableView<Transfer> transfers;
     @FXML private TableColumn<Transfer, LocalDateTime> time;
     @FXML private TableColumn<Transfer, String> type;
     @FXML private TableColumn<Transfer, Long> amount, balance;
+
+    private final Deque<String> watched = new ArrayDeque<>();
+    private final Timeline timer = new Timeline(new KeyFrame(Duration.seconds(8), event -> poll()));
+    private boolean pollInProgress;
+    private String pollError;
 
     @FXML private void initialize() {
         Ui.numeric(depositAmount);
@@ -43,30 +56,71 @@ public class WalletController extends Screen {
     @Override void enter(Object selection) {
         boolean bidder = ClientSessionContext.isBidder();
         summary.setText(bidder ? "Quản lý số dư, tiền tạm giữ và giao dịch nạp rút."
-                : "Theo dõi số dư từ các phiên đấu giá và rút tiền về ngân hàng.");
-        availabilityNote.setText(bidder ? "Có thể dùng để đặt giá hoặc rút về ngân hàng."
-                : "Số tiền có thể rút về ngân hàng.");
+                : "Theo dõi số dư từ các phiên đấu giá và rút tiền.");
+        availabilityNote.setText(bidder ? "Có thể dùng để đặt giá hoặc rút tiền."
+                : "Số tiền có thể rút tiền.");
         Ui.visible(lockedPanel, bidder);
         Ui.visible(depositForm, bidder);
-        Ui.visible(owner, ClientSessionContext.isSeller());
         for (long value : new long[]{500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000, 20_000_000}) {
             Button quick = Ui.button(Ui.money(value), "secondary", () -> depositAmount.setText(String.valueOf(value)));
             quick.setMaxWidth(Double.MAX_VALUE);
             int index = quickAmounts.getChildren().size();
             quickAmounts.add(quick, index % 3, index / 3);
         }
+        timer.setCycleCount(Timeline.INDEFINITE);
         render();
+        refresh();
+    }
+
+    private void refresh() {
+        timer.stop();
+        run(() -> list(socket.getAuctions(), Auction.class), auctions -> {
+            watched.clear();
+            for (Auction auction : auctions) {
+                if (UserSession.sync(auction) && unsettled(auction)) watched.add(auction.getId());
+            }
+            render();
+            if (!watched.isEmpty()) timer.playFromStart();
+        });
+    }
+
+    private boolean unsettled(Auction auction) {
+        AuctionStatus status = auction.getAucionStatus();
+        return status != AuctionStatus.PAID && status != AuctionStatus.CANCELED;
+    }
+
+    private void poll() {
+        if (watched.isEmpty() || pollInProgress || root.isDisabled() || socket.isAwaitingResponse()) return;
+        pollInProgress = true;
+        String id = watched.getFirst();
+        async(() -> data(socket.getAuctionDetail(id), Auction.class), auction -> {
+            pollInProgress = false;
+            if (pollError != null && pollError.equals(feedback.getText())) message("");
+            pollError = null;
+            if (UserSession.sync(auction)) renderBalance();
+            watched.removeFirst();
+            if (unsettled(auction)) watched.addLast(id);
+            if (watched.isEmpty()) timer.stop();
+        }, reason -> {
+            pollInProgress = false;
+            pollError = reason;
+            error(reason);
+        });
+    }
+
+    @Override void leave() {
+        timer.stop();
     }
 
     private void render() {
         transfers.getItems().setAll(ClientSessionContext.transfers());
         transfers.sort();
-        available.setText(Ui.money(ClientSessionContext.available()));
-        locked.setText(Ui.money(ClientSessionContext.locked()));
+        renderBalance();
     }
 
-    @FXML private void max() {
-        withdrawAmount.setText(String.valueOf(ClientSessionContext.available()));
+    private void renderBalance() {
+        available.setText(Ui.money(ClientSessionContext.available()));
+        locked.setText(Ui.money(ClientSessionContext.locked()));
     }
 
     @FXML private void deposit() {

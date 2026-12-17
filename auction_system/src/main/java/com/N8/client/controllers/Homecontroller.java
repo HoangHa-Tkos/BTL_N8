@@ -34,6 +34,7 @@ public class Homecontroller extends Screen {
     @FXML private void refresh() {
         Ui.visible(empty, false);
         run(() -> list(socket.getAuctions(), Auction.class), auctions -> {
+            ClientSessionContext.syncWallet(auctions);
             LocalDateTime now = LocalDateTime.now();
             running = auctions.stream().filter(a -> Ui.running(a, now)).toList();
             render();
