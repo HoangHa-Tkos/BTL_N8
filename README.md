@@ -93,7 +93,7 @@ mvn test
 ### Bước 2: Khởi động Server (bắt buộc chạy trước)
 Mở terminal tại thư mục `auction_system` và chạy:
 ```bash
-mvn exec:java -Dexec.mainClass=com.N8.server.network.AuctionServer
+mvn compile exec:java "-Dexec.mainClass=com.N8.server.network.AuctionServer"
 ```
 Khi khởi động thành công, Server sẽ tự động thực hiện:
 1. Tạo thư mục `data/` và tệp cơ sở dữ liệu SQLite `data/auction_system.db`.
