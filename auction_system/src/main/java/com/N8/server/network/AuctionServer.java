@@ -17,6 +17,7 @@ import java.util.logging.Logger;
 import com.N8.server.database.DatabaseBootstrap;
 import java.sql.SQLException;
 import com.N8.server.services.ItemService;
+import com.N8.server.utils.CreateAdmin;
 
 
 public class AuctionServer {
@@ -43,7 +44,8 @@ public class AuctionServer {
             LOGGER.log(Level.SEVERE, "Cannot initialize Database. Server will not start.", e);
             return;
         }
-
+        // Tạo tài khoản Admin mặc định nếu chưa có.
+        CreateAdmin.ensureDefaultAdmin();
         // Khởi tạo Service xử lý Item.
         ItemService itemService = new ItemService(
                 databaseBootstrap.getItemRepository()

@@ -154,20 +154,17 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
         this.lockBalance -= amount;
     }
 
-    // Xác nhận thanh toán, thanh toán thất bại sẽ hủy giao dịch gọi rejectPayment
     @Override
-    public synchronized void confirmPayment(Auction auction) { // xử lý thêm sửa trạng thái của item
+    public synchronized void confirmPayment(Auction auction) {
         Item item = auction.getItem();
         long finalPrice = item.getFinalPrice();
         Seller seller = item.getSeller();
         long itemDeposit = item.getItemDeposit();
 
         if (finalPrice <= 0) {
-            rejectPayment(auction);
             throw new IllegalArgumentException("So tien thanh toan phai lon hon 0.");
         }
         if (this.getBalanceNeedForPayment(item) < finalPrice) {
-            rejectPayment(auction);
             throw new InsufficientBalanceException("So du kha dung khong du de thanh toan.");
         }
         if (itemDeposit > 0) {
