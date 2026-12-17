@@ -21,6 +21,7 @@ abstract class Screen {
     @FXML protected Parent root;
     @FXML protected Label feedback;
     @FXML private SidebarController sidebarController;
+    private boolean loggingOut;
 
     void enter(Object selection) {}
     void leave() {}
@@ -56,6 +57,7 @@ abstract class Screen {
     }
 
     final void logout() {
+        loggingOut = true;
         run(() -> {
             try {
                 if (socket.isConnected()) socket.sendLogout();
@@ -109,11 +111,24 @@ abstract class Screen {
             } catch (Throwable t) {
                 if (t instanceof IOException) socket.closeConnection();
                 String reason = failureMessage(t);
+                boolean sessionLost = ClientSessionContext.user() != null
+                        && (!socket.isConnected() || isSessionExpired(t));
                 Platform.runLater(() -> {
-                    if (root.getScene() != null) failure.accept(reason);
+                    if (root.getScene() == null) return;
+                    if (sessionLost && !loggingOut) {
+                        ClientSessionContext.logout();
+                        socket.closeConnection();
+                        show("login", reason);
+                        return;
+                    }
+                    failure.accept(reason);
                 });
             }
         });
+    }
+
+    private static boolean isSessionExpired(Throwable t) {
+        return t instanceof ServerFeedback && "You must login first".equals(t.getMessage());
     }
 
     private static final class ServerFeedback extends IllegalStateException {

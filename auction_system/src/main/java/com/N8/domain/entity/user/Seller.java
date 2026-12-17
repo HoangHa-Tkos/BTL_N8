@@ -4,6 +4,8 @@ import com.N8.domain.contract.Payable;
 import com.N8.domain.entity.item.Item;
 import com.N8.domain.exceptions.InsufficientBalanceException;
 
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.time.LocalDate;
@@ -32,7 +34,7 @@ public class Seller extends User implements Payable {
     }
 
     // Thêm sản phẩm đã được khôi phục từ database.
-    public void restoreSellerItem(Item item) {
+    public synchronized void restoreSellerItem(Item item) {
         if (item == null) {
             throw new IllegalArgumentException("Item không được null.");
         }
@@ -68,20 +70,33 @@ public class Seller extends User implements Payable {
     }
 
     // Thêm Item
-    public void addSellerItem(Item item) {
+    public synchronized void addSellerItem(Item item) {
         if (item != null) {
             this.itemsSellerHave.put(item.getId(), item);
         }
     }
 
     // Xóa Item
-    public void removeItem(Item item) {
+    public synchronized void removeItem(Item item) {
         if (item != null) {
             this.itemsSellerHave.remove(item.getId());
         }
     }
 
-    public LinkedHashMap<String, Item> getItemSellerHave() {
+    public synchronized LinkedHashMap<String, Item> getItemSellerHave() {
         return new LinkedHashMap<>(itemsSellerHave);
+    }
+
+    private void writeObject(ObjectOutputStream out) throws IOException {
+        long balanceSnapshot;
+        LinkedHashMap<String, Item> itemsSnapshot;
+        synchronized (this) {
+            balanceSnapshot = this.balance;
+            itemsSnapshot = new LinkedHashMap<>(this.itemsSellerHave);
+        }
+        ObjectOutputStream.PutField fields = out.putFields();
+        fields.put("balance", balanceSnapshot);
+        fields.put("itemsSellerHave", itemsSnapshot);
+        out.writeFields();
     }
 }

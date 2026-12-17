@@ -25,7 +25,7 @@ import java.util.concurrent.ScheduledFuture;
 public class AuctionManager {
     private static final AuctionManager instance = new AuctionManager();
     private final Map<String, Auction> auctions = new ConcurrentHashMap<>();
-    private final Map<String, ClientHandler> onlineClients = new HashMap<>();
+    private final Map<String, ClientHandler> onlineClients = new ConcurrentHashMap<>();
     private final AuctionRealtimeObserver realtimeObserver = new AuctionRealtimeObserver();
     private final Map<String, Map<Bidder, Long>> autoBids = new ConcurrentHashMap<>(); // auctionId, bidder, maxAmount
 
@@ -447,14 +447,16 @@ public class AuctionManager {
             return;
         }
 
-        AuctionStatus oldStatus = auction.getAucionStatus();
-        auction.refreshStatus(LocalDateTime.now());
-        AuctionStatus newStatus = auction.getAucionStatus();
+        synchronized (auction) {
+            AuctionStatus oldStatus = auction.getAucionStatus();
+            auction.refreshStatus(LocalDateTime.now());
+            AuctionStatus newStatus = auction.getAucionStatus();
 
-        if (oldStatus == AuctionStatus.RUNNING && newStatus == AuctionStatus.FINISHED ) {
-            clearAuctionAutoBids(auction.getId());
-            // Lưu kết quả phiên đấu giá vào Database.
-            AuctionPersistenceService.getInstance().persistAuctionAfterRunningSafely(auction);
+            if (oldStatus == AuctionStatus.RUNNING && newStatus == AuctionStatus.FINISHED ) {
+                clearAuctionAutoBids(auction.getId());
+                // Lưu kết quả phiên đấu giá vào Database.
+                AuctionPersistenceService.getInstance().persistAuctionAfterRunningSafely(auction);
+            }
         }
     }
 
@@ -603,7 +605,15 @@ public class AuctionManager {
             throw new IllegalArgumentException("Auction hoặc ID của Auction không hợp lệ.");
         }
         // Chỉ thêm Auction nếu ID chưa tồn tại trong bộ nhớ.
-        auctions.putIfAbsent(auction.getId(), auction);
+        if (auctions.putIfAbsent(auction.getId(), auction) == null) {
+            auction.addObserver(realtimeObserver);
+            AuctionStatus status = auction.getAucionStatus();
+            if (status == AuctionStatus.OPEN) {
+                scheduleAuction(auction);
+            } else if (status == AuctionStatus.RUNNING) {
+                scheduleEndAuction(auction);
+            }
+        }
     }
 
     // Lấy đối tượng User đang đăng nhập theo username.

@@ -10,9 +10,12 @@ import com.N8.domain.enums.AuctionStatus;
 import com.N8.domain.enums.ItemStatus;
 import com.N8.domain.observer.AuctionObserver;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 // Hệ thống chưa được lập lịch chính xác để chuyển trạng thái, xây dụng trạng thái hiên vẫn chưa hoàn chỉnh
 public class Auction extends Entity {
@@ -23,9 +26,9 @@ public class Auction extends Entity {
     private final LocalDateTime startTime;     // Thời gian phiên đấu giá bắt đầu
     private LocalDateTime endTime;             // Thời gian phiên đấu giá kết thúc
     private AuctionStatus status;
-    private final List<Bid> bids = new ArrayList<>();
+    private final List<Bid> bids = new CopyOnWriteArrayList<>();
     private Bid highestBid;                    // Người đang trả giá cao nhất
-    private final List<AuctionObserver> observers = new ArrayList<>();
+    private transient List<AuctionObserver> observers = new ArrayList<>();
 
     private static final long LAST_SECONDS = 60;
     private static final long EXTENSION_SECONDS = 300;
@@ -194,12 +197,12 @@ public class Auction extends Entity {
         notifyObservers(bid);
     }
 
-    public void refreshStatus(LocalDateTime now) {
-        if (status == AuctionStatus.RUNNING && !now.isBefore(endTime)) {
-            finishAuction();
-        }
+    public synchronized void refreshStatus(LocalDateTime now) {
         if (status == AuctionStatus.OPEN && !now.isBefore(startTime)) {
             status = AuctionStatus.RUNNING;
+        }
+        if (status == AuctionStatus.RUNNING && !now.isBefore(endTime)) {
+            finishAuction();
         }
     }
 
@@ -223,6 +226,9 @@ public class Auction extends Entity {
 
     // Noti khi có Bid mới
     private void notifyObservers(Bid bid) {
+        if (observers == null) {
+            return;
+        }
         // Tạo bản sao để tránh hủy ngay khi đang thông báo
         List<AuctionObserver> observerSnapshot = new ArrayList<>(observers);
         for (AuctionObserver observer : observerSnapshot) {
@@ -235,6 +241,9 @@ public class Auction extends Entity {
         if (observer == null) {
             throw new IllegalArgumentException("Observer khong duoc null");
         }
+        if (observers == null) {
+            observers = new ArrayList<>();
+        }
 
         if (!observers.contains(observer)) {
             observers.add(observer);
@@ -243,7 +252,14 @@ public class Auction extends Entity {
 
     // Hủy đăng ký theo dõi
     public synchronized void removeObserver(AuctionObserver observer) {
-        observers.remove(observer);
+        if (observers != null) {
+            observers.remove(observer);
+        }
+    }
+
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+        this.observers = new ArrayList<>();
     }
 
     public synchronized List<Bid> getBids() {

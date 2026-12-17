@@ -8,6 +8,8 @@ import com.N8.domain.entity.item.Item;
 import com.N8.domain.enums.AuctionStatus;
 import com.N8.domain.enums.ItemStatus;
 
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.time.LocalDate;
@@ -67,7 +69,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     }
 
     // Thêm sản phẩm đã được khôi phục vào danh sách sở hữu.
-    public void restoreBidderItem(Item item) {
+    public synchronized void restoreBidderItem(Item item) {
         if (item == null) {
             throw new IllegalArgumentException("Item không được null.");
         }
@@ -76,7 +78,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     }
 
     // Thêm phiên đấu giá đã được khôi phục vào danh sách chờ thanh toán.
-    public void restorePendingPaymentItem(Auction auction) {
+    public synchronized void restorePendingPaymentItem(Auction auction) {
         if (auction == null) {
             throw new IllegalArgumentException("Auction không được null.");
         }
@@ -205,7 +207,7 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     
     // Thêm sản phẩm vào danh sách sở hữu của người dùng
     @Override
-    public void addBidderItem(Item item) {
+    public synchronized void addBidderItem(Item item) {
         if (item == null) {
             throw new IllegalArgumentException("San pham them vao danh sach so huu khong duoc de trong.");
         }
@@ -213,14 +215,14 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     }
 
     @Override
-    public void addPendingPaymentItem(Auction auction) {
+    public synchronized void addPendingPaymentItem(Auction auction) {
         if (auction == null) {
             throw new IllegalArgumentException("Aucion them vao danh sach so huu khong duoc de trong.");
         }
         this.itemsPendingPayment.put(auction.getId(), auction);
     }
 
-    public void removePendingPaymentItem(Auction auction) {
+    public synchronized void removePendingPaymentItem(Auction auction) {
         if (auction != null) {
             this.itemsPendingPayment.remove(auction.getId());
         }
@@ -251,10 +253,35 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
     public boolean getIsBidAuto() {
         return isBidAuto;
     }
-    public LinkedHashMap<String, Item> getItemBidderHave() {
+    public synchronized LinkedHashMap<String, Item> getItemBidderHave() {
         return new LinkedHashMap<>(itemsBidderHave);
     }
-    public LinkedHashMap<String, Auction> getItemsPendingPayment(){
-        return itemsPendingPayment;
+    public synchronized LinkedHashMap<String, Auction> getItemsPendingPayment(){
+        return new LinkedHashMap<>(itemsPendingPayment);
+    }
+
+    private void writeObject(ObjectOutputStream out) throws IOException {
+        long balanceSnapshot;
+        long lockBalanceSnapshot;
+        long maxBidLimitSnapshot;
+        boolean autoBidSnapshot;
+        LinkedHashMap<String, Auction> pendingSnapshot;
+        LinkedHashMap<String, Item> ownedSnapshot;
+        synchronized (this) {
+            balanceSnapshot = this.balance;
+            lockBalanceSnapshot = this.lockBalance;
+            maxBidLimitSnapshot = this.maxBidLimit;
+            autoBidSnapshot = this.isBidAuto;
+            pendingSnapshot = new LinkedHashMap<>(this.itemsPendingPayment);
+            ownedSnapshot = new LinkedHashMap<>(this.itemsBidderHave);
+        }
+        ObjectOutputStream.PutField fields = out.putFields();
+        fields.put("balance", balanceSnapshot);
+        fields.put("lockBalance", lockBalanceSnapshot);
+        fields.put("maxBidLimit", maxBidLimitSnapshot);
+        fields.put("isBidAuto", autoBidSnapshot);
+        fields.put("itemsPendingPayment", pendingSnapshot);
+        fields.put("itemsBidderHave", ownedSnapshot);
+        out.writeFields();
     }
 }

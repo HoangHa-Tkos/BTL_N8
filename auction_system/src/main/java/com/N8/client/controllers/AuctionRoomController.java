@@ -49,7 +49,7 @@ public class AuctionRoomController extends Screen {
     private final Timeline timer = new Timeline(new KeyFrame(Duration.seconds(1), event -> tick()));
     private final Consumer<ServerEvent> listener = this::onEvent;
     private Auction auction;
-    private boolean joined, loading, needsRefresh, expired;
+    private boolean joined, loading, needsRefresh, expired, left;
     private long lastReceipt;
 
     @Override void enter(Object selection) {
@@ -59,6 +59,7 @@ public class AuctionRoomController extends Screen {
         String id = auction.getId();
         socket.addEventListener(listener);
         run(() -> requireSuccess(socket.sendJoinAuction(id)), result -> {
+            if (left) return;
             joined = true;
             refresh();
         });
@@ -102,14 +103,27 @@ public class AuctionRoomController extends Screen {
     }
 
     private void onEvent(ServerEvent event) {
+        if (left) return;
         if (event.getType() == ServerEventType.AUCTION_UPDATED) {
             Platform.runLater(() -> {
-                if (joined && auction.getId().equals(event.getData())) refresh();
+                if (!left && joined && auction.getId().equals(event.getData())) refresh();
+            });
+        } else if (event.getType() == ServerEventType.SERVER_SHUTDOWN
+                || (event.getType() == ServerEventType.SERVER_ERROR && !socket.isConnected())) {
+            Platform.runLater(() -> {
+                if (left || root.getScene() == null) return;
+                String notice = event.getType() == ServerEventType.SERVER_SHUTDOWN
+                        ? "Máy chủ đã ngừng hoạt động. Vui lòng đăng nhập lại."
+                        : "Mất kết nối máy chủ. Vui lòng đăng nhập lại.";
+                ClientSessionContext.logout();
+                socket.closeConnection();
+                show("login", notice);
             });
         }
     }
 
     private void refresh() {
+        if (left) return;
         if (loading) {
             needsRefresh = true;
             return;
@@ -121,23 +135,27 @@ public class AuctionRoomController extends Screen {
             Auction updated = data(socket.getAuctionDetail(id), Auction.class);
             return new Snapshot(updated, list(socket.getBidHistory(id), Bid.class));
         }, snapshot -> {
+            if (left) return;
             auction = snapshot.auction();
             renderPrice(auction.getHighestBid());
             renderHistory(snapshot.bids());
             tick();
             Ui.visible(bidForm, canBid());
-            finishRefresh();
+            finishRefresh(true);
         }, reason -> {
+            if (left) return;
             error(reason);
-            finishRefresh();
+            finishRefresh(false);
         });
     }
 
-    private void finishRefresh() {
+    private void finishRefresh(boolean retryIfNeeded) {
         loading = false;
-        if (needsRefresh) {
+        if (!left && retryIfNeeded && needsRefresh) {
             needsRefresh = false;
             refresh();
+        } else {
+            needsRefresh = false;
         }
     }
 
@@ -272,6 +290,9 @@ public class AuctionRoomController extends Screen {
     @FXML private void back() { show("home"); }
 
     @Override void leave() {
+        left = true;
+        loading = false;
+        needsRefresh = false;
         timer.stop();
         socket.removeEventListener(listener);
         if (!joined) return;
@@ -283,7 +304,6 @@ public class AuctionRoomController extends Screen {
                     // The client and dev branches spell the leave helper differently.
                     requireSuccess(socket.sendRequestAndWait(new AuctionRequest(RequestType.LEAVE_AUCTION, id)));
                 } catch (java.io.IOException | IllegalStateException ex) {
-                    if (ex instanceof java.io.IOException) socket.closeConnection();
                     System.err.println("Không thể rời phiên: " + ex.getMessage());
                 }
             }

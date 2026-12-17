@@ -82,6 +82,10 @@ public class ClientHandler implements Runnable {
                 //Xử lý các loại yêu cầu từ Auction Request
                 switch (request.getType()){
                     case LOGIN: {
+                        if (!(request.getData() instanceof LoginRequest)) {
+                            sendResult(new AuctionResult(false, "Invalid login request", null));
+                            break;
+                        }
                         LoginRequest loginRequest = (LoginRequest) request.getData();
                         // kiểm tra tài khoản đã tồn tại chưa
                         AuctionResult auctionResult = authenticationService.login(loginRequest.getUserName(), loginRequest.getPassword());
@@ -89,20 +93,23 @@ public class ClientHandler implements Runnable {
                         if (auctionResult.isSuccess()) {
                             if (!(auctionResult.getData() instanceof User)) {
                                 auctionResult = new AuctionResult(false, "Invalid authentication result", null);
-                                break;
-                            }
-
-                            User loggedInUser = (User) auctionResult.getData();
-                            if (auctionManager.signIn(loggedInUser.getId(), this)) {
-                                currentUser = loggedInUser;
                             } else {
-                                auctionResult = new AuctionResult(false, "This account is already logged in", null);
+                                User loggedInUser = (User) auctionResult.getData();
+                                if (auctionManager.signIn(loggedInUser.getId(), this)) {
+                                    currentUser = loggedInUser;
+                                } else {
+                                    auctionResult = new AuctionResult(false, "This account is already logged in", null);
+                                }
                             }
                         }
                         sendResult(auctionResult);
                         break;
                     }
                     case REGISTER: {
+                        if (!(request.getData() instanceof RegisterRequest)) {
+                            sendResult(new AuctionResult(false, "Invalid register request", null));
+                            break;
+                        }
                         RegisterRequest registerRequest = (RegisterRequest) request.getData();
                         AuctionResult auctionResult = authenticationService.register(
                                 registerRequest.getUserName(),
@@ -335,6 +342,10 @@ public class ClientHandler implements Runnable {
                             sendResult(new AuctionResult(false, "You must login first", null));
                             break;
                         }
+                        if (!(request.getData() instanceof MoneyRequest)) {
+                            sendResult(new AuctionResult(false, "Invalid deposit request", null));
+                            break;
+                        }
                         try {
                             MoneyRequest moneyRequest = (MoneyRequest) request.getData();
                             if (moneyRequest == null) {
@@ -353,6 +364,10 @@ public class ClientHandler implements Runnable {
                     case WITHDRAW: {
                         if (currentUser == null) {
                             sendResult(new AuctionResult(false, "You must login first", null));
+                            break;
+                        }
+                        if (!(request.getData() instanceof MoneyRequest)) {
+                            sendResult(new AuctionResult(false, "Invalid withdrawal request", null));
                             break;
                         }
 
@@ -383,6 +398,10 @@ public class ClientHandler implements Runnable {
                     case GET_AUCTION_DETAIL:{
                         if (currentUser == null) {
                             sendResult(new AuctionResult(false, "You must login first", null));
+                            break;
+                        }
+                        if (!(request.getData() instanceof String)) {
+                            sendResult(new AuctionResult(false, "Invalid auction ID", null));
                             break;
                         }
 
@@ -586,8 +605,9 @@ public class ClientHandler implements Runnable {
 
                             if (auction.getAucionStatus() == AuctionStatus.PAID) {
                                 sendResult(new AuctionResult(true, "Payment successful", null));
+                            } else {
+                                sendResult(new AuctionResult(false, "Payment failed", null));
                             }
-                            sendResult(new AuctionResult(false, "Payment failed", null));
 
                         } catch (IllegalArgumentException | IllegalStateException e) {
                             sendResult(new AuctionResult(false, e.getMessage(), null));
@@ -746,6 +766,10 @@ public class ClientHandler implements Runnable {
                             sendResult(new AuctionResult(false, "Only Bidder can update auto bid setting", null));
                             break;
                         }
+                        if (!(request.getData() instanceof AutoBidSettingRequest)) {
+                            sendResult(new AuctionResult(false, "Invalid auto bid setting request", null));
+                            break;
+                        }
                         AutoBidSettingRequest data = (AutoBidSettingRequest) request.getData();
                         AuctionResult result = auctionManager.updateAutoBidSetting(
                                 (Bidder) currentUser,
@@ -770,7 +794,8 @@ public class ClientHandler implements Runnable {
         }catch (IOException | ClassNotFoundException e) {
             System.err.println("Client connection error: " + e.getMessage());
         }catch (RuntimeException e){
-            System.err.println("Unexpected error while handling client: " + socket.getInetAddress());
+            System.err.println("Unexpected error while handling client " + socket.getInetAddress() + ": " + e.getMessage());
+            e.printStackTrace();
         }
         finally{
             if (currentUser != null) {

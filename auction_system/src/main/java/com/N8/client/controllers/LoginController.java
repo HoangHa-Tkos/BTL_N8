@@ -32,6 +32,12 @@ public class LoginController extends Screen {
         displayForm(false);
     }
 
+    @Override void enter(Object selection) {
+        if (selection instanceof String notice && !notice.isBlank()) {
+            error(notice);
+        }
+    }
+
     @FXML private void toggleForm() {
         displayForm(!registering);
     }
