@@ -13,7 +13,6 @@
                     <fx:include source="brandlogo.fxml"/>
                     <Button text="←  Quay lại danh sách phiên đấu giá" styleClass="link" onAction="#back"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="Làm mới" styleClass="secondary" onAction="#refresh"/>
                 </HBox>
                 <GridPane hgap="22">
                     <columnConstraints>

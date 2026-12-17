@@ -144,7 +144,7 @@ public class AuctionRoomController extends Screen {
         }
     }
 
-    @FXML private void refresh() {
+    private void refresh() {
         if (left || loading || root.isDisabled()) return;
         if (socket.isAwaitingResponse()) {
             needsRefresh = true;
