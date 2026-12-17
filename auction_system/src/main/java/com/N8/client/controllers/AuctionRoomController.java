@@ -1,12 +1,12 @@
 package com.N8.client.controllers;
 
+import com.N8.client.UserSession;
 import com.N8.domain.entity.auction.Auction;
 import com.N8.domain.entity.auction.Bid;
 import com.N8.domain.entity.user.Bidder;
-import com.N8.domain.enums.RequestType;
+import com.N8.domain.enums.AuctionStatus;
 import com.N8.domain.enums.ServerEventType;
 import com.N8.domain.event.ServerEvent;
-import com.N8.domain.request.AuctionRequest;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
@@ -39,29 +39,50 @@ public class AuctionRoomController extends Screen {
     @FXML private NumberAxis timeAxis;
 
     private record Receipt(Bid bid, long milliseconds) {}
-    private record Snapshot(Auction auction, List<Bid> bids) {}
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss")
             .withZone(ZoneId.systemDefault());
     private static final DateTimeFormatter PRECISE_TIME = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
             .withZone(ZoneId.systemDefault());
     private final Map<String, Long> receipts = new HashMap<>();
     private final XYChart.Series<Number, Number> series = new XYChart.Series<>();
-    private final Timeline timer = new Timeline(new KeyFrame(Duration.seconds(1), event -> tick()));
-    private final Consumer<ServerEvent> listener = this::onEvent;
+    private boolean joined, loading, needsRefresh, expired;
+    private volatile boolean left;
+    private int secondsSinceRefresh;
     private Auction auction;
-    private boolean joined, loading, needsRefresh, expired, left;
+    private final Timeline timer = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
+        tick();
+        AuctionStatus status = auction.getAucionStatus();
+        if (joined && !loading && status != AuctionStatus.PAID && status != AuctionStatus.CANCELED
+                && ++secondsSinceRefresh >= 5) needsRefresh = true;
+        if (needsRefresh) refresh();
+    }));
+    private final Consumer<ServerEvent> listener = this::onEvent;
     private long lastReceipt;
+    private String refreshError;
 
     @Override void enter(Object selection) {
         displayAuction((Auction) selection);
         timer.setCycleCount(Timeline.INDEFINITE);
         timer.play();
-        String id = auction.getId();
         socket.addEventListener(listener);
-        run(() -> requireSuccess(socket.sendJoinAuction(id)), result -> {
+        join();
+    }
+
+    private void join() {
+        String id = auction.getId();
+        loading = true;
+        async(() -> requireSuccess(socket.sendJoinAuction(id)), result -> {
             if (left) return;
+            loading = false;
             joined = true;
+            tick();
             refresh();
+        }, reason -> {
+            if (left) return;
+            loading = false;
+            needsRefresh = socket.isAwaitingResponse();
+            refreshError = reason;
+            error(reason);
         });
     }
 
@@ -99,6 +120,7 @@ public class AuctionRoomController extends Screen {
             autoLimit.setPromptText(bidder.getIsBidAuto() ? "Mức tối đa (VNĐ)" : "Bật trong Tài khoản");
         }
         renderPrice(auction.getHighestBid());
+        renderHistory(auction.getBids());
         tick();
     }
 
@@ -106,7 +128,7 @@ public class AuctionRoomController extends Screen {
         if (left) return;
         if (event.getType() == ServerEventType.AUCTION_UPDATED) {
             Platform.runLater(() -> {
-                if (!left && joined && auction.getId().equals(event.getData())) refresh();
+                if (!left && joined && auction.getId().equals(event.getData())) needsRefresh = true;
             });
         } else if (event.getType() == ServerEventType.SERVER_SHUTDOWN
                 || (event.getType() == ServerEventType.SERVER_ERROR && !socket.isConnected())) {
@@ -122,56 +144,60 @@ public class AuctionRoomController extends Screen {
         }
     }
 
-    private void refresh() {
-        if (left) return;
-        if (loading) {
+    @FXML private void refresh() {
+        if (left || loading || root.isDisabled()) return;
+        if (socket.isAwaitingResponse()) {
             needsRefresh = true;
             return;
         }
-        if (!joined) return;
+        needsRefresh = false;
+        secondsSinceRefresh = 0;
+        if (!joined) {
+            join();
+            return;
+        }
         loading = true;
         String id = auction.getId();
-        async(() -> {
-            Auction updated = data(socket.getAuctionDetail(id), Auction.class);
-            return new Snapshot(updated, list(socket.getBidHistory(id), Bid.class));
-        }, snapshot -> {
+        async(() -> left ? null : data(socket.getAuctionDetail(id), Auction.class), updated -> {
             if (left) return;
-            auction = snapshot.auction();
+            loading = false;
+            if (refreshError != null && refreshError.equals(feedback.getText())) message("");
+            refreshError = null;
+            auction = updated;
             renderPrice(auction.getHighestBid());
-            renderHistory(snapshot.bids());
+            List<Bid> bids = auction.getBids();
+            if (bids.size() != history.getItems().size()) renderHistory(bids);
+            if (UserSession.sync(auction) && ClientSessionContext.isBidder()) renderBalance();
             tick();
-            Ui.visible(bidForm, canBid());
-            finishRefresh(true);
         }, reason -> {
             if (left) return;
+            loading = false;
+            needsRefresh = socket.isAwaitingResponse();
+            refreshError = reason;
             error(reason);
-            finishRefresh(false);
         });
     }
 
-    private void finishRefresh(boolean retryIfNeeded) {
-        loading = false;
-        if (!left && retryIfNeeded && needsRefresh) {
-            needsRefresh = false;
-            refresh();
-        } else {
-            needsRefresh = false;
-        }
+    private void tick() {
+        if (left) return;
+        clock.setText(Ui.remaining(auction.getEndTime()));
+        boolean running = Ui.running(auction, LocalDateTime.now());
+        if (!running && !expired && joined) needsRefresh = true;
+        expired = !running;
+        state.setText(running ? "Đang diễn ra" : "Đã kết thúc");
+        Ui.visible(bidForm, running && eligibleBidder());
+        bidForm.setDisable(!joined || !running);
     }
 
-    private void tick() {
-        clock.setText(Ui.remaining(auction.getEndTime()));
-        boolean wasExpired = expired;
-        expired = !Ui.running(auction, LocalDateTime.now());
-        state.setText(expired ? "Đã kết thúc" : "Đang diễn ra");
-        bidForm.setDisable(expired);
-        if (expired && !wasExpired && joined) refresh();
+    private boolean eligibleBidder() {
+        if (!(ClientSessionContext.user() instanceof Bidder bidder)) return false;
+        var owner = auction.getSeller();
+        return !bidder.getId().equals(owner.getId())
+                && (owner.getEmail() == null || !owner.getEmail().equalsIgnoreCase(bidder.getEmail()));
     }
 
     private boolean canBid() {
-        return joined && ClientSessionContext.isBidder()
-                && !ClientSessionContext.user().getId().equals(auction.getSeller().getId())
-                && Ui.running(auction, LocalDateTime.now());
+        return !left && joined && eligibleBidder() && Ui.running(auction, LocalDateTime.now());
     }
 
     private void renderBalance() {
@@ -204,14 +230,14 @@ public class AuctionRoomController extends Screen {
         String id = auction.getId();
         run(() -> data(socket.placeBid(id, value), Bid.class), bid -> {
             renderPrice(bid);
-            ClientSessionContext.readWallet(bid.getBidder());
+            UserSession.sync(bid.getBidder());
             renderBalance();
             amount.clear();
             bidMessage.setText("Đã đặt giá " + Ui.money(bid.getAmount()));
-            refresh();
+            needsRefresh = true;
         }, reason -> {
             error(reason);
-            refresh();
+            needsRefresh = true;
         });
     }
 
@@ -259,7 +285,6 @@ public class AuctionRoomController extends Screen {
     }
 
     private long recordTime(Bid bid) {
-        // Preserve client receipt times across refreshes and order bids received in one batch.
         return receipts.computeIfAbsent(bid.getId(), id -> {
             lastReceipt = Math.max(System.currentTimeMillis(), lastReceipt + 1);
             return lastReceipt;
@@ -290,19 +315,18 @@ public class AuctionRoomController extends Screen {
     @FXML private void back() { show("home"); }
 
     @Override void leave() {
+        if (left) return;
         left = true;
         loading = false;
         needsRefresh = false;
         timer.stop();
         socket.removeEventListener(listener);
-        if (!joined) return;
         joined = false;
         String id = auction.getId();
         ClientSessionContext.network.execute(() -> {
             if (socket.isConnected()) {
                 try {
-                    // The client and dev branches spell the leave helper differently.
-                    requireSuccess(socket.sendRequestAndWait(new AuctionRequest(RequestType.LEAVE_AUCTION, id)));
+                    requireSuccess(socket.sendLeaveAuction(id));
                 } catch (java.io.IOException | IllegalStateException ex) {
                     System.err.println("Không thể rời phiên: " + ex.getMessage());
                 }

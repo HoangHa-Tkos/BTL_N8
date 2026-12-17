@@ -12,6 +12,8 @@
                 <HBox alignment="CENTER_LEFT" spacing="14">
                     <fx:include source="brandlogo.fxml"/>
                     <Button text="←  Quay lại danh sách phiên đấu giá" styleClass="link" onAction="#back"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Làm mới" styleClass="secondary" onAction="#refresh"/>
                 </HBox>
                 <GridPane hgap="22">
                     <columnConstraints>
@@ -29,12 +31,13 @@
                         </HBox>
                         <VBox spacing="10" styleClass="panel">
                             <Label text="Thông tin sản phẩm" styleClass="heading"/>
+                            <Label fx:id="terms" styleClass="muted" wrapText="true"/>
                             <Label text="Tình trạng" styleClass="strong"/>
                             <Label fx:id="description" wrapText="true" styleClass="muted"/>
                         </VBox>
                     </VBox>
                     <VBox spacing="16" minWidth="0" GridPane.columnIndex="1">
-                        <VBox spacing="12" styleClass="panel">
+                        <VBox spacing="9" styleClass="panel">
                             <VBox spacing="5" styleClass="highlight">
                                 <Label text="Người đấu giá cao nhất" styleClass="strong"/>
                                 <Label fx:id="leader" wrapText="true" styleClass="price"/>
@@ -47,8 +50,7 @@
                             <Label fx:id="title" styleClass="title" wrapText="true"/>
                             <Label text="Giá hiện tại" styleClass="muted"/>
                             <Label fx:id="price" wrapText="true" styleClass="big-price"/>
-                            <Label fx:id="terms" styleClass="muted" wrapText="true"/>
-                            <VBox fx:id="bidForm" spacing="12" visible="false" managed="false">
+                            <VBox fx:id="bidForm" spacing="9">
                                 <Separator/>
                                 <Label fx:id="available" styleClass="muted" wrapText="true"/>
                                 <Label text="Mức giá đặt của bạn (VNĐ)" styleClass="strong"/>

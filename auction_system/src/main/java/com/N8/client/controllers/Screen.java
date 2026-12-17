@@ -109,13 +109,14 @@ abstract class Screen {
                     }
                 });
             } catch (Throwable t) {
-                if (t instanceof IOException) socket.closeConnection();
+                boolean timeout = t instanceof SocketTimeoutException;
+                if (t instanceof IOException && !timeout) socket.closeConnection();
                 String reason = failureMessage(t);
-                boolean sessionLost = ClientSessionContext.user() != null
-                        && (!socket.isConnected() || isSessionExpired(t));
                 Platform.runLater(() -> {
                     if (root.getScene() == null) return;
-                    if (sessionLost && !loggingOut) {
+                    if (timeout && ClientSessionContext.user() == null) socket.closeConnection();
+                    if (!timeout && !loggingOut && ClientSessionContext.user() != null
+                            && (!socket.isConnected() || isSessionExpired(t))) {
                         ClientSessionContext.logout();
                         socket.closeConnection();
                         show("login", reason);
@@ -141,12 +142,12 @@ abstract class Screen {
         if (t instanceof ServerFeedback && t.getMessage() != null && !t.getMessage().isBlank()) {
             return t.getMessage();
         }
+        if (t instanceof SocketTimeoutException) {
+            return "Máy chủ phản hồi quá chậm. Vui lòng kiểm tra kết quả trước khi thử lại.";
+        }
         t.printStackTrace();
         if (t instanceof ConnectException) {
             return "Không thể kết nối đến máy chủ. Vui lòng thử lại sau.";
-        }
-        if (t instanceof SocketTimeoutException || "Server response timeout".equals(t.getMessage())) {
-            return "Máy chủ phản hồi quá chậm. Vui lòng thử lại.";
         }
         if (t instanceof IOException) {
             return "Mất kết nối máy chủ. Vui lòng kiểm tra kết nối và thử lại.";

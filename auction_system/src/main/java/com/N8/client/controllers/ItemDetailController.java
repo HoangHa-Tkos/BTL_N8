@@ -69,7 +69,7 @@ public class ItemDetailController extends Screen {
     private void render(Item result) {
         item = result;
         listing = null;
-        Ui.loadPhoto(productImage, imageHint, item.getImageURL(), 1200, 680);
+        Ui.loadPhoto(productImage, imageHint, item, 1200, 680);
         name.setText(item.getName());
         seller.setText(Ui.displayName(item.getSeller()));
         status.setText(Ui.status(item.getStatus()));
@@ -154,7 +154,7 @@ public class ItemDetailController extends Screen {
     @FXML private void rejectPayment() { settle(false); }
 
     private void settle(boolean accept) {
-        if (canSettle()) PendingItemsController.settle(this, pendingOrder.getId(), item, accept, this::back);
+        if (canSettle()) PendingItemsController.settle(this, pendingOrder.getId(), accept, this::back);
     }
 
     @FXML private void back() { show(pendingOrder != null ? "pendingitems" : "myitems"); }
