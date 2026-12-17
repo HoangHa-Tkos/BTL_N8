@@ -10,7 +10,8 @@
     <version>1.0-SNAPSHOT</version>
 
     <properties>
-        <maven.compiler.release>21</maven.compiler.release>        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>22</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>24</javafx.version>
         <junit.version>5.10.2</junit.version>
     </properties>
@@ -65,18 +66,6 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
-
-                <executions>
-                    <execution>
-                        <id>client</id>
-                        <configuration>
-                            <includes>
-                                <include>com/N8/client/**/*.java</include>
-                                <include>com/N8/domain/**/*.java</include>
-                            </includes>
-                        </configuration>
-                    </execution>
-                </executions>
             </plugin>
 
             <!-- JUnit Test -->
@@ -86,11 +75,13 @@
                 <version>3.2.5</version>
             </plugin>
 
+            <!-- Execute Java classes -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
             </plugin>
+
         </plugins>
     </build>
 
