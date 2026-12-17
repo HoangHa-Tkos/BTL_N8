@@ -15,7 +15,6 @@ import com.N8.domain.factory.ElectronicsFactory;
 import com.N8.domain.factory.ItemFactory;
 import com.N8.domain.factory.VehicleFactory;
 import com.N8.domain.request.*;
-import com.N8.domain.result.AuctionDetailData;
 import com.N8.domain.result.AuctionResult;
 import com.N8.domain.result.UserInfo;
 import com.N8.server.services.AuctionManager;
@@ -394,8 +393,7 @@ public class ClientHandler implements Runnable {
                             sendResult(new AuctionResult(false, "Auction not found", null));
                             break;
                         }
-                        AuctionDetailData detail = new AuctionDetailData(auction);
-                        sendResult(new AuctionResult(true, "Get auction detail successful", detail));
+                        sendResult(new AuctionResult(true, "Get auction detail successful", auction));
 
                         break;
                     }

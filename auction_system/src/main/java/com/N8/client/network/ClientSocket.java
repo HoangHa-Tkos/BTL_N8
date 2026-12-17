@@ -1,11 +1,11 @@
 
 package com.N8.client.network;
 
+import com.N8.domain.entity.auction.Auction;
 import com.N8.domain.enums.RequestType;
 import com.N8.domain.enums.ServerEventType;
 import com.N8.domain.event.ServerEvent;
 import com.N8.domain.request.*;
-import com.N8.domain.result.AuctionDetailData;
 import com.N8.domain.result.AuctionResult;
 
 import java.io.EOFException;
@@ -45,7 +45,7 @@ public class ClientSocket {
             });
 
     // Danh sách Listener nhận thông tin phiên đấu giá mới nhất
-    private final CopyOnWriteArrayList<Consumer<AuctionDetailData>> auctionUpdateListeners = new CopyOnWriteArrayList<>();
+    private final CopyOnWriteArrayList<Consumer<Auction>> auctionUpdateListeners = new CopyOnWriteArrayList<>();
 
 
 
@@ -224,11 +224,10 @@ public class ClientSocket {
                 // Gửi yêu cầu lấy thông tin phiên đấu giá mới nhất
                 AuctionResult result = getAuctionDetail(auctionId);
 
-                if (result != null && result.isSuccess() && result.getData() instanceof AuctionDetailData) {
-                    AuctionDetailData detail = (AuctionDetailData) result.getData();
+                if (result != null && result.isSuccess() && result.getData() instanceof Auction) {
+                    Auction auction = (Auction) result.getData();
 
-                    // Thông báo dữ liệu mới cho các Listener
-                    notifyAuctionUpdateListeners(detail);
+                    notifyAuctionUpdateListeners(auction);
                 }
 
             } catch (IOException e) {
@@ -249,17 +248,17 @@ public class ClientSocket {
     }
 
     // Đăng ký Listener nhận thông tin phiên đấu giá
-    public void addAuctionUpdateListener(Consumer<AuctionDetailData> listener) {
+    public void addAuctionUpdateListener(Consumer<Auction> listener) {
         if (listener != null) {
             auctionUpdateListeners.addIfAbsent(listener);
         }
     }
 
     // Thông báo thông tin phiên đấu giá mới cho các Listener
-    private void notifyAuctionUpdateListeners(AuctionDetailData detail) {
-        for (Consumer<AuctionDetailData> listener : auctionUpdateListeners) {
+    private void notifyAuctionUpdateListeners(Auction auction) {
+        for (Consumer<Auction> listener : auctionUpdateListeners) {
             try {
-                listener.accept(detail);
+                listener.accept(auction);
             } catch (RuntimeException e) {
                 System.err.println("Auction update listener error: " + e.getMessage());
             }
@@ -267,7 +266,7 @@ public class ClientSocket {
     }
 
     // Hủy đăng ký Listener
-    public void removeAuctionUpdateListener(Consumer<AuctionDetailData> listener) {
+    public void removeAuctionUpdateListener(Consumer<Auction> listener) {
         auctionUpdateListeners.remove(listener);
     }
 
