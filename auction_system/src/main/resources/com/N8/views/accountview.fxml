@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.AccountController" fx:id="root" stylesheets="@theme.css" prefWidth="1200" prefHeight="780">
+    <left><fx:include fx:id="sidebar" source="sidebar.fxml"/></left>
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+            <VBox spacing="18" styleClass="page">
+                <HBox alignment="CENTER_LEFT" spacing="16">
+                    <VBox spacing="5" minWidth="0" HBox.hgrow="ALWAYS">
+                        <Label text="Tài khoản" styleClass="title"/>
+                        <Label text="Thông tin cá nhân và cài đặt tài khoản 8XBID." wrapText="true" styleClass="muted"/>
+                    </VBox>
+                    <VBox alignment="CENTER_RIGHT" styleClass="signature" minWidth="-Infinity">
+                        <fx:include source="brandlogo.fxml"/>
+                        <Label text="Uy tín hàng đầu" styleClass="muted"/>
+                    </VBox>
+                </HBox>
+                <Label fx:id="feedback" styleClass="feedback" wrapText="true" visible="false" managed="false"/>
+                <HBox spacing="24" alignment="TOP_CENTER" styleClass="panel">
+                    <VBox alignment="TOP_CENTER" spacing="12" prefWidth="180" minWidth="140">
+                        <Label fx:id="initials" styleClass="profile-avatar, avatar"/>
+                        <Label fx:id="role" styleClass="badge"/>
+                    </VBox>
+                    <Separator orientation="VERTICAL"/>
+                    <VBox spacing="14" minWidth="0" HBox.hgrow="ALWAYS">
+                        <HBox spacing="12" alignment="CENTER_LEFT">
+                            <Label fx:id="name" styleClass="heading" wrapText="true" minWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            <Button text="Chỉnh sửa hồ sơ" disable="true" styleClass="secondary" minWidth="-Infinity"/>
+                        </HBox>
+                        <Separator/>
+                        <GridPane hgap="20" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+                            <Label text="Email" styleClass="muted"/>
+                            <Label text="Số điện thoại" styleClass="muted" GridPane.columnIndex="1"/>
+                            <Label fx:id="email" wrapText="true" styleClass="strong" GridPane.rowIndex="1"/>
+                            <Label fx:id="phone" styleClass="strong" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <Label text="Ngày sinh" styleClass="muted" GridPane.rowIndex="2"/>
+                            <Label text="Vai trò" styleClass="muted" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                            <Label fx:id="dob" styleClass="strong" GridPane.rowIndex="3"/>
+                            <Label text="${role.text}" styleClass="strong" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                            <Label text="Địa chỉ" styleClass="muted" GridPane.rowIndex="4"/>
+                            <Label fx:id="address" styleClass="strong" wrapText="true" GridPane.rowIndex="5" GridPane.columnSpan="2"/>
+                        </GridPane>
+                    </VBox>
+                </HBox>
+                <VBox fx:id="autoPanel" spacing="14" styleClass="panel" visible="false" managed="false">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Đặt giá tự động" styleClass="heading"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <ToggleButton fx:id="enabled" styleClass="switch"/>
+                    </HBox>
+                    <Label text="Mức giá tối đa (VNĐ)" styleClass="strong"/>
+                    <TextField fx:id="limit" promptText="Nhập mức giá tối đa"/>
+                    <Button text="Lưu cài đặt" styleClass="primary" onAction="#save"/>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

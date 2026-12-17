@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.WalletController" fx:id="root" stylesheets="@theme.css" prefWidth="1200" prefHeight="780">
+    <left><fx:include fx:id="sidebar" source="sidebar.fxml"/></left>
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+            <VBox spacing="18" styleClass="page">
+                <HBox alignment="CENTER_LEFT" spacing="16">
+                    <VBox spacing="5" minWidth="0" HBox.hgrow="ALWAYS">
+                        <Label text="Ví tiền" styleClass="title"/>
+                        <Label fx:id="summary" wrapText="true" styleClass="muted"/>
+                    </VBox>
+                    <VBox alignment="CENTER_RIGHT" styleClass="signature" minWidth="-Infinity">
+                        <fx:include source="brandlogo.fxml"/>
+                        <Label text="Uy tín hàng đầu" styleClass="muted"/>
+                    </VBox>
+                </HBox>
+                <Label fx:id="feedback" styleClass="feedback" wrapText="true" visible="false" managed="false"/>
+                <HBox spacing="18">
+                    <VBox styleClass="panel" spacing="12" HBox.hgrow="ALWAYS" prefWidth="380" minWidth="0">
+                        <Label text="Số dư khả dụng" styleClass="strong"/>
+                        <Label fx:id="available" text="0 ₫" styleClass="big-price" wrapText="true"/>
+                        <Label fx:id="availabilityNote" styleClass="note" wrapText="true"/>
+                    </VBox>
+                    <VBox fx:id="lockedPanel" styleClass="panel" spacing="12" HBox.hgrow="ALWAYS" prefWidth="380" minWidth="0">
+                        <Label text="Tiền đang tạm giữ" styleClass="strong"/>
+                        <Label fx:id="locked" text="0 ₫" styleClass="big-price" wrapText="true"/>
+                        <Label text="Tiền tạm giữ cho các phiên bạn đang dẫn đầu." styleClass="note" wrapText="true"/>
+                    </VBox>
+                </HBox>
+                <HBox spacing="18">
+                    <VBox fx:id="depositForm" spacing="14" styleClass="panel" HBox.hgrow="ALWAYS" prefWidth="380" minWidth="310">
+                        <Label text="Nạp tiền vào ví" styleClass="heading"/>
+                        <Label text="Số tiền muốn nạp (VNĐ)" styleClass="strong"/>
+                        <TextField fx:id="depositAmount" promptText="Nhập số tiền"/>
+                        <GridPane fx:id="quickAmounts" hgap="8" vgap="8" styleClass="quick">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.333"/>
+                                <ColumnConstraints percentWidth="33.333"/>
+                                <ColumnConstraints percentWidth="33.334"/>
+                            </columnConstraints>
+                        </GridPane>
+                        <Separator/>
+                        <Button text="Quét mã QR" disable="true" styleClass="secondary" maxWidth="Infinity"/>
+                        <Button text="Nạp tiền" onAction="#deposit" styleClass="primary" maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox spacing="14" styleClass="panel" HBox.hgrow="ALWAYS" prefWidth="380" minWidth="310">
+                        <Label text="Rút tiền" styleClass="heading"/>
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Số tiền muốn rút (VNĐ)" styleClass="strong"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Button text="Rút tối đa" style="-fx-padding: 0;" onAction="#max" styleClass="link"/>
+                        </HBox>
+                        <TextField fx:id="withdrawAmount" promptText="Nhập số tiền"/>
+                        <Separator/>
+                        <Label text="Thông tin ngân hàng" styleClass="strong"/>
+                        <HBox spacing="10">
+                            <ComboBox disable="true" promptText="Ngân hàng nhận" maxWidth="Infinity" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"/>
+                            <TextField disable="true" promptText="Số tài khoản" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"/>
+                            <TextField fx:id="owner" disable="true" promptText="Tên chủ tài khoản" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"/>
+                        </HBox>
+                        <Region VBox.vgrow="ALWAYS"/>
+                        <Button text="Rút tiền" styleClass="primary" onAction="#withdraw" maxWidth="Infinity"/>
+                    </VBox>
+                </HBox>
+                <VBox spacing="14" styleClass="panel">
+                    <Label text="Lịch sử nạp và rút trong phiên đăng nhập" styleClass="heading"/>
+                    <TableView fx:id="transfers" prefHeight="202">
+                        <placeholder><Label text="Chưa có giao dịch nạp hoặc rút." styleClass="muted"/></placeholder>
+                        <columns>
+                            <TableColumn fx:id="time" text="Thời gian" prefWidth="230"/>
+                            <TableColumn fx:id="type" text="Giao dịch" prefWidth="180"/>
+                            <TableColumn fx:id="amount" text="Số tiền" styleClass="currency" prefWidth="220"/>
+                            <TableColumn fx:id="balance" text="Số dư" styleClass="currency" prefWidth="220"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>
