@@ -79,7 +79,7 @@ public abstract class User extends Entity {
     public String getEmail() {
         return this.email;
     }
-    public String getpassword() {
+    public String getPassword() {
         return this.password;
     }
     public String getPhoneNumber() {
