@@ -1,1 +1,0 @@
-auction, bid test

@@ -17,11 +17,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class BidderItemRepository {
-    private final BidderRepository bidderRepository;
     private final ItemRepository itemRepository;
 
-    public BidderItemRepository(BidderRepository bidderRepository, ItemRepository itemRepository) {
-        this.bidderRepository = bidderRepository;
+    public BidderItemRepository(ItemRepository itemRepository) {
+
+        if (itemRepository == null) {
+            throw new IllegalArgumentException(
+                    "ItemRepository không được null."
+            );
+        }
+
         this.itemRepository = itemRepository;
     }
 
@@ -70,6 +75,46 @@ public class BidderItemRepository {
             bidder.restoreBidderItem(item);
         }
     }
+
+    // Kiểm tra quan hệ sở hữu đã được lưu trong Database hay chưa.
+// Dùng để xác nhận kết quả của transaction thanh toán.
+    public boolean existsInDatabase(
+            String auctionId,
+            String bidderId,
+            String itemId
+    ) throws SQLException {
+
+        if (auctionId == null || auctionId.isBlank()
+                || bidderId == null || bidderId.isBlank()
+                || itemId == null || itemId.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Thông tin quan hệ sở hữu không hợp lệ."
+            );
+        }
+
+        String sql = """
+            SELECT 1
+            FROM bidder_items
+            WHERE auction_id = ?
+              AND bidder_id = ?
+              AND item_id = ?
+            LIMIT 1
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, auctionId);
+            statement.setString(2, bidderId);
+            statement.setString(3, itemId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
+            }
+        }
+    }
+
     // Lưu quan hệ sở hữu sản phẩm sau khi Bidder thanh toán thành công.
     // Dùng Connection bên ngoài để câu lệnh này nằm trong cùng transaction.
     public void save(
@@ -79,39 +124,56 @@ public class BidderItemRepository {
             Auction auction
     ) throws SQLException {
 
-        // Kiểm tra các đối tượng bắt buộc.
-        if (connection == null || bidder == null
-                || item == null || auction == null) {
+        // Kiểm tra các đối tượng và ID bắt buộc.
+        if (connection == null
+                || bidder == null
+                || item == null
+                || auction == null
+                || bidder.getId() == null
+                || bidder.getId().isBlank()
+                || item.getId() == null
+                || item.getId().isBlank()
+                || auction.getId() == null
+                || auction.getId().isBlank()
+                || auction.getItem() == null
+                || auction.getItem().getId() == null
+                || auction.getItem().getId().isBlank()) {
+
             throw new IllegalArgumentException(
                     "Connection, Bidder, Item hoặc Auction không hợp lệ."
             );
         }
 
-        // Kiểm tra sản phẩm thực sự thuộc phiên đấu giá này.
-        if (!auction.getItem().getId().equals(item.getId())) {
+        // Kiểm tra sản phẩm thuộc đúng Auction.
+        if (!item.getId().equals(auction.getItem().getId())) {
             throw new IllegalArgumentException(
                     "Item không thuộc Auction được cung cấp."
             );
         }
 
-        // Kiểm tra người thanh toán có phải người thắng đấu giá hay không.
+        // Kiểm tra người thắng.
         Bid highestBid = auction.getHighestBid();
 
         if (highestBid == null
-                || !highestBid.getBidder().getId().equals(bidder.getId())) {
+                || highestBid.getBidder() == null
+                || highestBid.getBidder().getId() == null
+                || !bidder.getId().equals(
+                highestBid.getBidder().getId()
+        )) {
+
             throw new IllegalArgumentException(
                     "Bidder không phải người thắng phiên đấu giá."
             );
         }
 
-        // Chỉ lưu quan hệ sở hữu khi thanh toán đã hoàn tất.
+        // Chỉ lưu quan hệ sở hữu khi thanh toán thành công.
         if (auction.getAucionStatus() != AuctionStatus.PAID
                 || item.getStatus() != ItemStatus.SOLD) {
+
             throw new IllegalArgumentException(
                     "Auction hoặc Item chưa ở trạng thái thanh toán thành công."
             );
         }
-
         String sql = """
             INSERT INTO bidder_items (
                 item_id,

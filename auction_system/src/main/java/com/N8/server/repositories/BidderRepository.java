@@ -42,26 +42,33 @@ public class BidderRepository {
         }
 
         try (Connection connection = DatabaseConnection.getConnection()) {
-            boolean oldAutoCommit = connection.getAutoCommit();
+
             connection.setAutoCommit(false);
 
             try {
-                // Lưu thông tin chung của tài khoản
-                UserRepository.insertCommonUser(connection, bidder, password, "BIDDER");
+                // Lưu thông tin chung của tài khoản.
+                UserRepository.insertCommonUser(
+                        connection,
+                        bidder,
+                        password,
+                        "BIDDER"
+                );
 
-                // Lưu thông tin riêng của Bidder
                 String sql = """
+                
                         INSERT INTO bidders (
-                            user_id,
-                            balance,
-                            lock_balance,
-                            max_bid_limit,
-                            is_bid_auto
-                        )
-                        VALUES (?, ?, ?, ?, ?)
-                        """;
+                    user_id,
+                    balance,
+                    lock_balance,
+                    max_bid_limit,
+                    is_bid_auto
+                )
+                VALUES (?, ?, ?, ?, ?)
+                """;
 
-                try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                try (PreparedStatement statement =
+                             connection.prepareStatement(sql)) {
+
                     statement.setString(1, bidder.getId());
                     statement.setLong(2, bidder.getBalance());
                     statement.setLong(3, bidder.getLockBalance());
@@ -71,17 +78,15 @@ public class BidderRepository {
                     statement.executeUpdate();
                 }
 
-                // Xác nhận lưu dữ liệu thành công
                 connection.commit();
 
             } catch (SQLException | RuntimeException e) {
-                // Hoàn tác toàn bộ dữ liệu nếu có lỗi
-                connection.rollback();
-                throw e;
 
-            } finally {
-                // Khôi phục chế độ tự động commit ban đầu
-                connection.setAutoCommit(oldAutoCommit);
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    e.addSuppressed(rollbackException);
+                } throw e;
             }
         }
 
@@ -94,7 +99,9 @@ public class BidderRepository {
     // Phù hợp khi chỉ cần cập nhật một Bidder độc lập.
     private boolean updateInternal(Bidder bidder) throws SQLException {
 
-        if (bidder == null || bidder.getId() == null) {
+        if (bidder == null
+                || bidder.getId() == null
+                || bidder.getId().isBlank()) {
             throw new IllegalArgumentException("Bidder không hợp lệ");
         }
 
@@ -136,7 +143,7 @@ public class BidderRepository {
             statement.setInt(4, bidder.getIsBidAuto() ? 1 : 0);
             statement.setString(5, bidder.getId());
 
-            return statement.executeUpdate() > 0;
+            return statement.executeUpdate() == 1;
         }
     }
 

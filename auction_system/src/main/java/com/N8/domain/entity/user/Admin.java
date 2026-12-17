@@ -1,11 +1,18 @@
 package com.N8.domain.entity.user;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 
 public class Admin extends User {
 
     public Admin(String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate) {
         super(userName, email, password, phoneNumber, address, birthDate);
+    }
+
+    // Constructor dùng khi khôi phục Admin từ database.
+    public Admin(String id, LocalDateTime createtime, String userName, String email, String password, String phoneNumber, String address, LocalDate birthDate, boolean isActive) {
+        super(id, createtime, userName, email, password, phoneNumber, address, birthDate, isActive);
     }
 
     // Kiểm tra người dùng
@@ -20,7 +27,7 @@ public class Admin extends User {
     // Khóa tài khoản dựa trên checkUser
     public void banUser(User user) {
         if (user == null) {
-            throw new IllegalArgumentException("Người dùng không tồn tại.");
+            throw new IllegalArgumentException("Nguoi dung khong ton tai.");
         }
 
         boolean canBeBanned = checkUser(user);
@@ -29,7 +36,7 @@ public class Admin extends User {
         if (canBeBanned) {
             user.isActive = false;
         } else {
-            throw new IllegalArgumentException("Không thể khóa tài khoản quản trị viên (Admin).");
+            throw new IllegalArgumentException("Khong the khoa tai khoan quan tri vien (Admin).");
         }
     }
 }

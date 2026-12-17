@@ -95,6 +95,10 @@ public class AuctionManager {
         auctions.put(auction.getId(), auction);
         auction.addObserver(realtimeObserver);
         scheduleAuction(auction);
+
+        // Lưu phiên đấu giá mới và cập nhật trạng thái Item trong Database.
+        AuctionPersistenceService.getInstance().saveNewAuctionSafely(auction);
+
         return auction;
     }
 
@@ -221,6 +225,9 @@ public class AuctionManager {
             if (maxBidLimit <= 0) {
                 return new AuctionResult(false, "MaxBidLimit phải lớn hơn 0", null);
             }
+            if (maxBidLimit < getTotalAutoBidAmount(bidder)) {
+                return new AuctionResult(false, "MaxBidLimit is lower than registered auto bid amount", null);
+            }
             bidder.enableAutoBid(maxBidLimit);
         } else {
             bidder.disableAutoBid();
@@ -233,6 +240,8 @@ public class AuctionManager {
                 }
             }
         }
+        AuctionPersistenceService.getInstance().updateBidderSafely(bidder);
+
         return new AuctionResult(true, enabled ? "Đã bật tự động đấu giá" : "Đã tắt tự động đấu giá", null);
     }
     private void runAutoBidding(Auction auction) {
@@ -304,7 +313,7 @@ public class AuctionManager {
     }
 
 
-     //Xóa toàn bộ đăng ký Auto Bid của một phiên đấu giá, gọi khi phiên đấu giá kết thúc hoặc bị hủy.
+    //Xóa toàn bộ đăng ký Auto Bid của một phiên đấu giá, gọi khi phiên đấu giá kết thúc hoặc bị hủy.
     public synchronized void clearAuctionAutoBids(String auctionId) {
         if (auctionId != null) {
             autoBids.remove(auctionId);
@@ -322,6 +331,11 @@ public class AuctionManager {
         }
 
         synchronized (auction) {
+            // Không cho phép người đang dẫn đầu tự đặt giá tiếp
+            Bid currentHighest = auction.getHighestBid();
+            if (currentHighest != null && currentHighest.getBidder().getId().equals(bidder.getId())) {
+                throw new IllegalStateException("Current highest bidder cannot place another bid");
+            }
             LocalDateTime oldEndTime = auction.getEndTime();
             bid = new Bid(bidder, amount);
             auction.addBid(bid);
@@ -329,6 +343,9 @@ public class AuctionManager {
             if (!oldEndTime.equals(newEndTime)) {
                 scheduleEndAuction(auction);
             }
+
+            // Lưu Bid và cập nhật trạng thái tài chính sau khi đặt giá thành công.
+            AuctionPersistenceService.getInstance().saveSuccessfulBidSafely(auction, bid);
         }
         runAutoBidding(auction);
         return bid;
@@ -344,7 +361,7 @@ public class AuctionManager {
         }
 
         synchronized (auction) {
-            if (auction.getStatus() != AuctionStatus.FINISHED) {
+            if (auction.getAucionStatus() != AuctionStatus.FINISHED) {
                 throw new IllegalStateException("Auction is not waiting for payment confirmation");
             }
             if (auction.getHighestBid().getBidder() == null || !auction.getHighestBid().getBidder().getId().equals(bidder.getId())) {
@@ -355,7 +372,9 @@ public class AuctionManager {
             }
 
             bidder.confirmPayment(auction);
-            // xử lý dtb
+
+            // Lưu kết quả thanh toán vào Database.
+            AuctionPersistenceService.getInstance().saveSuccessfulPaymentSafely(bidder, auction);
         }
     }
     public void rejectAuctionResult(String auctionId, Bidder bidder) {
@@ -379,7 +398,9 @@ public class AuctionManager {
             }
 
             bidder.rejectPayment(auction);
-            // xử l dtb
+
+            // Lưu kết quả từ chối thanh toán vào Database.
+            AuctionPersistenceService.getInstance().saveRejectedPaymentSafely(bidder, auction);
         }
     }
 
@@ -426,15 +447,14 @@ public class AuctionManager {
             return;
         }
 
-        AuctionStatus oldStatus = auction.getStatus();
+        AuctionStatus oldStatus = auction.getAucionStatus();
         auction.refreshStatus(LocalDateTime.now());
-        AuctionStatus newStatus = auction.getStatus();
+        AuctionStatus newStatus = auction.getAucionStatus();
 
-        if (oldStatus == AuctionStatus.RUNNING && (newStatus != AuctionStatus.RUNNING || newStatus != AuctionStatus.OPEN) ) {
+        if (oldStatus == AuctionStatus.RUNNING && newStatus == AuctionStatus.FINISHED ) {
             clearAuctionAutoBids(auction.getId());
-            // Xử lý nghiệp vụ khi trạng thái thay đổi.
-            // Ví dụ: thông báo cho người theo dõi.
-            // Khi kết thúc: xử lý kết quả và lưu database.
+            // Lưu kết quả phiên đấu giá vào Database.
+            AuctionPersistenceService.getInstance().persistAuctionAfterRunningSafely(auction);
         }
     }
 
@@ -475,8 +495,18 @@ public class AuctionManager {
 
             if (user instanceof Bidder) {
                 ((Bidder) user).deposit(amount);
+
+                // Cập nhật số dư và thông tin tài chính của Bidder.
+                AuctionPersistenceService.getInstance()
+                        .updateBidderSafely((Bidder) user);
+
             } else if (user instanceof Seller) {
                 ((Seller) user).deposit(amount);
+
+                // Cập nhật số dư của Seller.
+                AuctionPersistenceService.getInstance()
+                        .updateSellerSafely((Seller) user);
+
             } else {
                 throw new IllegalStateException("This account cannot deposit money");
             }
@@ -502,13 +532,14 @@ public class AuctionManager {
                     throw new IllegalStateException("Available balance is insufficient");
                 }
                 bidder.withdraw(amount);
-
+                AuctionPersistenceService.getInstance().updateBidderSafely(bidder);
             } else if (user instanceof Seller) {
                 Seller seller = (Seller) user;
                 if (seller.getBalance() < amount) {
                     throw new IllegalStateException("Balance is insufficient");
                 }
                 seller.withdraw(amount);
+                AuctionPersistenceService.getInstance().updateSellerSafely(seller);
 
             } else {
                 throw new IllegalStateException("This account cannot withdraw money");
@@ -576,8 +607,8 @@ public class AuctionManager {
     }
 
     // Lấy đối tượng User đang đăng nhập theo username.
-    public User getUser(String username) {
-        ClientHandler clientHandler = onlineClients.get(username);
+    public User getUser(String userId) {
+        ClientHandler clientHandler = onlineClients.get(userId);
         if (clientHandler == null) {
             return null;
         }
@@ -585,5 +616,3 @@ public class AuctionManager {
     }
 
 }
-
-

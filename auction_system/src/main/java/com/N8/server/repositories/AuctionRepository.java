@@ -24,29 +24,73 @@ public class AuctionRepository {
         this.itemRepository = itemRepository;
     }
 
-    // Lưu thông tin phiên đấu giá
+
+
+    /**
+     * Lưu Auction bằng Connection riêng.
+     *
+     * Phương thức này giữ lại để tương thích với các đoạn code cũ.
+     * Việc ghi dữ liệu được thực hiện thông qua phiên bản nhận Connection.
+     */
     public void save(Auction auction) throws SQLException {
-        if (auction == null || auction.getItem() == null || auction.getSeller() == null) {
-            throw new IllegalArgumentException("Auction không hợp lệ.");
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            save(connection, auction);
+        }
+
+        // Chỉ đưa Auction vào IdentityMap sau khi lưu thành công.
+        cacheAfterCommit(auction);
+    }
+
+
+    /**
+     * Lưu Auction bằng Connection được truyền từ bên ngoài.
+     *
+     * Phương thức không tự commit hoặc rollback.
+     * Transaction do AuctionPersistenceService quản lý.
+     *
+     * @param connection Connection đang thực hiện transaction
+     * @param auction Auction cần lưu
+     */
+    public void save(
+            Connection connection,
+            Auction auction
+    ) throws SQLException {
+
+        if (connection == null) {
+            throw new IllegalArgumentException(
+                    "Kết nối Database không được để trống."
+            );
+        }
+
+        if (auction == null
+                || auction.getItem() == null
+                || auction.getSeller() == null
+                || auction.getId() == null
+                || auction.getAucionStatus() == null) {
+
+            throw new IllegalArgumentException(
+                    "Thông tin phiên đấu giá không hợp lệ."
+            );
         }
 
         String sql = """
-                INSERT INTO auctions (
-                    id,
-                    item_id,
-                    seller_id,
-                    bid_increment,
-                    current_price,
-                    start_time,
-                    end_time,
-                    status,
-                    create_time
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """;
+            INSERT INTO auctions (
+                id,
+                item_id,
+                seller_id,
+                bid_increment,
+                current_price,
+                start_time,
+                end_time,
+                status,
+                create_time
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """;
 
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
 
             statement.setString(1, auction.getId());
             statement.setString(2, auction.getItem().getId());
@@ -55,15 +99,37 @@ public class AuctionRepository {
             statement.setLong(5, auction.getCurrentPrice());
             statement.setString(6, auction.getStartTime().toString());
             statement.setString(7, auction.getEndTime().toString());
-            statement.setString(8, auction.getStatus().name());
+
+            // Lấy trạng thái trực tiếp, không gọi getStatus()
+            // vì getStatus() có thể tự làm mới trạng thái Auction.
+            statement.setString(
+                    8,
+                    auction.getAucionStatus().name()
+            );
+
             statement.setString(9, auction.getCreatetime().toString());
 
             statement.executeUpdate();
         }
-
-        // Đưa Auction vào IdentityMap sau khi lưu thành công
-        identityMap.cacheAuction(auction);
     }
+
+
+    /**
+     * Đưa Auction vào IdentityMap sau khi transaction đã commit.
+     *
+     * Không gọi phương thức này trước khi transaction thành công.
+     */
+    public Auction cacheAfterCommit(Auction auction) {
+
+        if (auction == null) {
+            throw new IllegalArgumentException(
+                    "Phiên đấu giá không được để trống."
+            );
+        }
+
+        return identityMap.cacheAuction(auction);
+    }
+
 
     // Tìm phiên đấu giá theo ID và khôi phục các thông tin chính
     public Auction findById(String auctionId) throws SQLException {
@@ -123,6 +189,86 @@ public class AuctionRepository {
 
                 // Lưu đối tượng vừa khôi phục vào IdentityMap
                 return identityMap.cacheAuction(auction);
+            }
+        }
+    }
+
+    // Đọc trạng thái Auction trực tiếp từ Database.
+// Không sử dụng IdentityMap vì cần xác minh dữ liệu thực tế
+// sau một lần lưu có kết quả commit không xác định.
+    public AuctionStatus findStatusInDatabase(String auctionId)
+            throws SQLException {
+
+        if (auctionId == null || auctionId.isBlank()) {
+            throw new IllegalArgumentException("Auction ID không hợp lệ.");
+        }
+
+        String sql = """
+            SELECT status
+            FROM auctions
+            WHERE id = ?
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, auctionId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                if (!resultSet.next()) {
+                    return null;
+                }
+
+                try {
+                    return AuctionStatus.valueOf(
+                            resultSet.getString("status")
+                    );
+                } catch (IllegalArgumentException e) {
+                    throw new SQLException(
+                            "Trạng thái Auction trong Database không hợp lệ: "
+                                    + auctionId,
+                            e
+                    );
+                }
+            }
+        }
+    }
+    // Kiểm tra Auction đã được lưu cùng Item và Seller tương ứng chưa.
+// Không sử dụng IdentityMap, đọc trực tiếp Database.
+    public boolean existsInDatabase(
+            String auctionId,
+            String itemId,
+            String sellerId
+    ) throws SQLException {
+
+        if (auctionId == null || auctionId.isBlank()
+                || itemId == null || itemId.isBlank()
+                || sellerId == null || sellerId.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Thông tin Auction không hợp lệ."
+            );
+        }
+
+        String sql = """
+            SELECT 1
+            FROM auctions
+            WHERE id = ?
+              AND item_id = ?
+              AND seller_id = ?
+            LIMIT 1
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, auctionId);
+            statement.setString(2, itemId);
+            statement.setString(3, sellerId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
             }
         }
     }
@@ -225,6 +371,125 @@ public class AuctionRepository {
             statement.setString(4, auction.getId());
 
             return statement.executeUpdate() > 0;
+        }
+    }
+
+
+    /**
+     * Cập nhật kết quả cuối cùng của Auction.
+     *
+     * Chỉ cho phép chuyển từ OPEN hoặc RUNNING
+     * sang FINISHED hoặc CANCELED.
+     *
+     * Phương thức không tự commit hoặc rollback.
+     *
+     * @param connection Connection thuộc transaction hiện tại
+     * @param auction Auction chứa trạng thái cuối cùng
+     * @return true nếu cập nhật được đúng một bản ghi
+     */
+    public boolean updateAfterRunning(
+            Connection connection,
+            Auction auction
+    ) throws SQLException {
+
+        if (connection == null) {
+            throw new IllegalArgumentException(
+                    "Kết nối Database không được để trống."
+            );
+        }
+
+        if (auction == null || auction.getId() == null
+                || auction.getId().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Thông tin phiên đấu giá không hợp lệ."
+            );
+        }
+
+        AuctionStatus finalStatus = auction.getAucionStatus();
+
+        if (finalStatus != AuctionStatus.FINISHED
+                && finalStatus != AuctionStatus.CANCELED) {
+            throw new IllegalStateException(
+                    "Phiên đấu giá chưa ở trạng thái kết thúc."
+            );
+        }
+
+        String sql = """
+            UPDATE auctions
+            SET current_price = ?,
+                end_time = ?,
+                status = ?
+            WHERE id = ?
+              AND status IN ('OPEN', 'RUNNING')
+            """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, auction.getCurrentPrice());
+            statement.setString(2, auction.getEndTime().toString());
+            statement.setString(3, finalStatus.name());
+            statement.setString(4, auction.getId());
+
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    /**
+     * Cập nhật trạng thái Auction sau khi xử lý thanh toán.
+     *
+     * Chỉ cho phép chuyển từ FINISHED sang PAID hoặc CANCELED.
+     *
+     * Phương thức không tự commit hoặc rollback.
+     *
+     * @param connection Connection thuộc transaction hiện tại
+     * @param auction Auction chứa trạng thái mới
+     * @return true nếu cập nhật thành công đúng một bản ghi
+     */
+    public boolean updateAfterPayment(
+            Connection connection,
+            Auction auction
+    ) throws SQLException {
+
+        if (connection == null) {
+            throw new IllegalArgumentException(
+                    "Kết nối Database không được để trống."
+            );
+        }
+
+        if (auction == null
+                || auction.getId() == null
+                || auction.getId().isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Thông tin phiên đấu giá không hợp lệ."
+            );
+        }
+
+        AuctionStatus finalStatus = auction.getAucionStatus();
+
+        if (finalStatus != AuctionStatus.PAID
+                && finalStatus != AuctionStatus.CANCELED) {
+
+            throw new IllegalStateException(
+                    "Trạng thái thanh toán của Auction không hợp lệ."
+            );
+        }
+
+        String sql = """
+            UPDATE auctions
+            SET status = ?
+            WHERE id = ?
+              AND status = 'FINISHED'
+            """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setString(1, finalStatus.name());
+            statement.setString(2, auction.getId());
+
+            return statement.executeUpdate() == 1;
         }
     }
 }

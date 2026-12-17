@@ -15,14 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class BidRepository {
-
-    private final BidderRepository bidderRepository;
-
-    public BidRepository(BidderRepository bidderRepository) {
-        this.bidderRepository = bidderRepository;
-    }
-
-
     // Lưu một lượt trả giá bằng Connection riêng.
     // Phù hợp khi chỉ cần lưu một Bid độc lập.
     public void save(String auctionId, Bid bid) throws SQLException {
@@ -46,8 +38,19 @@ public class BidRepository {
             throw new IllegalArgumentException("Connection không được null");
         }
 
-        if (auctionId == null || auctionId.isBlank() || bid == null || bid.getBidder() == null || bid.getBidder().getId() == null) {
-            throw new IllegalArgumentException("Bid hoặc Auction ID không hợp lệ");
+        if (auctionId == null
+                || auctionId.isBlank()
+                || bid == null
+                || bid.getId() == null
+                || bid.getId().isBlank()
+                || bid.getBidder() == null
+                || bid.getBidder().getId() == null
+                || bid.getBidder().getId().isBlank()
+                || bid.getCreatetime() == null) {
+
+            throw new IllegalArgumentException(
+                    "Thông tin Bid hoặc Auction ID không hợp lệ."
+            );
         }
 
         String sql = """
@@ -75,9 +78,69 @@ public class BidRepository {
         }
     }
 
+    // Kiểm tra Bid đã được lưu chưa.
+    // Nếu ID tồn tại nhưng dữ liệu khác thì báo lỗi.
+    public boolean existsExact(
+            Connection connection,
+            String auctionId,
+            Bid bid
+    ) throws SQLException {
+
+        if (connection == null || auctionId == null || auctionId.isBlank()
+                || bid == null || bid.getId() == null || bid.getId().isBlank()
+                || bid.getBidder() == null
+                || bid.getBidder().getId() == null
+                || bid.getCreatetime() == null) {
+
+            throw new IllegalArgumentException(
+                    "Thông tin kiểm tra Bid không hợp lệ."
+            );
+        }
+
+        String sql = """
+            SELECT auction_id, bidder_id, amount, create_time
+            FROM bids
+            WHERE id = ?
+            """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, bid.getId());
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                if (!resultSet.next()) {
+                    return false;
+                }
+
+                boolean matches =
+                        auctionId.equals(resultSet.getString("auction_id"))
+                                && bid.getBidder().getId().equals(
+                                resultSet.getString("bidder_id"))
+                                && bid.getAmount() == resultSet.getLong("amount")
+                                && bid.getCreatetime().toString().equals(
+                                resultSet.getString("create_time"));
+
+                if (!matches) {
+                    throw new SQLException(
+                            "ID Bid đã tồn tại nhưng dữ liệu không khớp: "
+                                    + bid.getId()
+                    );
+                }
+
+                return true;
+            }
+        }
+    }
 
     // Đọc toàn bộ lượt trả giá của một phiên đấu giá
     public List<Bid> findByAuctionId(String auctionId) throws SQLException {
+        if (auctionId == null || auctionId.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Auction ID không hợp lệ."
+            );
+        }
+
         List<Bid> bids = new ArrayList<>();
 
         String sql = """
@@ -121,8 +184,13 @@ public class BidRepository {
 
     // Khôi phục lịch sử trả giá vào đối tượng Auction đã được tạo
     public void restoreBids(Auction auction) throws SQLException {
-        if (auction == null) {
-            throw new IllegalArgumentException("Auction không được null.");
+        if (auction == null
+                || auction.getId() == null
+                || auction.getId().isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Auction hoặc ID của Auction không hợp lệ."
+            );
         }
 
         List<Bid> bids = findByAuctionId(auction.getId());
