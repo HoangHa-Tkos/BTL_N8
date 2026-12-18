@@ -41,3 +41,13 @@ jobs:
 
       - name: Build and verify with Maven
         run: mvn -B -ntp clean verify
+
+      - name: Check Google Java Style
+        run: mvn -B -ntp spotless:check
+
+      - name: Upload JaCoCo report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: auction_system/target/site/jacoco/
