@@ -1,5 +1,6 @@
 package com.N8.domain.entity.server.repositories;
 
+import com.N8.server.repositories.RepositoryRegistryTestSupport;
 import com.N8.server.repositories.BidderRepository;
 import com.N8.server.repositories.IdentityMap;
 import com.N8.domain.entity.user.Bidder;
@@ -45,12 +46,16 @@ class BidderRepositoryTest {
     // Khởi tạo Database riêng trước mỗi test.
     @BeforeEach
     void setUp() throws Exception {
-        System.setProperty("auction.db.dir", tempDir.toString());
 
-        DatabaseInitializer.initialize();
+       // Reset RepositoryRegistry trước mỗi test.
+       RepositoryRegistryTestSupport.reset();
 
-        identityMap = new IdentityMap();
-        bidderRepository = new BidderRepository(identityMap);
+       System.setProperty("auction.db.dir", tempDir.toString());
+
+       DatabaseInitializer.initialize();
+
+       identityMap = new IdentityMap();
+       bidderRepository = new BidderRepository(identityMap);
     }
 
     // Kiểm tra constructor khởi tạo thành công với IdentityMap hợp lệ.
@@ -347,13 +352,16 @@ class BidderRepositoryTest {
     // Kiểm tra findById trả về Bidder khi ID tồn tại.
     @Test
     void findById_shouldReturnBidderWhenIdExists()
-            throws SQLException {
+            throws Exception {
 
         Bidder bidder = createBidder();
 
         bidder.deposit(400_000);
 
         BidderRepository.save(bidder, "hashedPassword");
+
+        // Reset RepositoryRegistry trước khi tạo Repository mới.
+        RepositoryRegistryTestSupport.reset();
 
         identityMap = new IdentityMap();
         bidderRepository = new BidderRepository(identityMap);
@@ -408,12 +416,13 @@ class BidderRepositoryTest {
     // Kiểm tra findByEmail trả về Bidder khi email tồn tại.
     @Test
     void findByEmail_shouldReturnBidderWhenEmailExists()
-            throws SQLException {
+            throws Exception {
 
         Bidder bidder = createBidder();
 
         BidderRepository.save(bidder, "hashedPassword");
-
+        
+        RepositoryRegistryTestSupport.reset();
         identityMap = new IdentityMap();
         bidderRepository = new BidderRepository(identityMap);
 
@@ -448,7 +457,7 @@ class BidderRepositoryTest {
     // Kiểm tra findAll trả về đầy đủ các Bidder đã lưu.
     @Test
     void findAll_shouldReturnAllBidders()
-            throws SQLException {
+            throws Exception {
 
         Bidder firstBidder = createBidder();
 
@@ -463,7 +472,8 @@ class BidderRepositoryTest {
 
         BidderRepository.save(firstBidder, "hash1");
         BidderRepository.save(secondBidder, "hash2");
-
+        
+        RepositoryRegistryTestSupport.reset();
         identityMap = new IdentityMap();
         bidderRepository = new BidderRepository(identityMap);
 

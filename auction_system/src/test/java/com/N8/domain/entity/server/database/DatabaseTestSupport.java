@@ -1,5 +1,6 @@
 package com.N8.domain.entity.server.database;
 
+import com.N8.server.repositories.RepositoryRegistryTestSupport;
 import com.N8.server.database.DatabaseBootstrap;
 import com.N8.server.database.DatabaseConnection;
 import com.N8.server.services.AuctionManager;
@@ -51,13 +52,21 @@ final class DatabaseTestSupport {
 
     // Đưa DatabaseBootstrap, RepositoryRegistry, AuctionPersistenceService và AuctionManager về trạng thái ban đầu
     static void resetStaticState() throws ReflectiveOperationException {
-        setStatic(DatabaseBootstrap.class, "instance", null);
-        setStatic(DatabaseBootstrap.class, "initializationAttempted", false);
-        setStatic(AuctionPersistenceService.class, "instance", null);
 
-        clearAuctionManager();
+       // Reset DatabaseBootstrap.
+       setStatic(DatabaseBootstrap.class, "instance", null);
+       setStatic(DatabaseBootstrap.class, "initializationAttempted", false);
+
+       // Reset AuctionPersistenceService.
+       setStatic(AuctionPersistenceService.class, "instance", null);
+
+       // Reset RepositoryRegistry.
+       RepositoryRegistryTestSupport.reset();
+
+       // Xóa dữ liệu AuctionManager.
+       clearAuctionManager();
     }
-
+    
     // Xóa các phiên đã đăng ký trong AuctionManager (singleton dùng chung giữa các test)
     @SuppressWarnings("unchecked")
     static void clearAuctionManager() throws ReflectiveOperationException {

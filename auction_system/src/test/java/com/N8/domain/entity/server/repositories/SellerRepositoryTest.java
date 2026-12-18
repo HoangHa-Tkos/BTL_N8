@@ -1,5 +1,6 @@
 package com.N8.domain.entity.server.repositories;
 
+import com.N8.server.repositories.RepositoryRegistryTestSupport;
 import com.N8.server.repositories.IdentityMap;
 import com.N8.server.repositories.UserRepository;
 import com.N8.server.repositories.SellerRepository;
@@ -45,7 +46,8 @@ class SellerRepositoryTest {
     // Khởi tạo Database trước mỗi test.
     @BeforeEach
     void setUp() throws Exception {
-
+        
+        RepositoryRegistryTestSupport.reset();
         System.setProperty("auction.db.dir", tempDir.toString());
         DatabaseInitializer.initialize();
 
@@ -300,13 +302,14 @@ class SellerRepositoryTest {
 
     // Kiểm tra findById khôi phục Seller từ Database.
     @Test
-    void findById_shouldReturnSellerWhenIdExists() throws SQLException {
+    void findById_shouldReturnSellerWhenIdExists() throws Exception {
         Seller seller = createSeller();
 
         seller.deposit(200_000);
         SellerRepository.save(seller, "hashedPassword");
 
         // Tạo IdentityMap mới để buộc Repository truy vấn Database.
+        RepositoryRegistryTestSupport.reset();
         identityMap = new IdentityMap();
         sellerRepository = new SellerRepository(identityMap);
 
