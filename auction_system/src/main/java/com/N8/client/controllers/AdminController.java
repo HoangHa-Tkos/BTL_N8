@@ -45,7 +45,7 @@ public class AdminController extends Screen {
                 super.updateItem(user, empty);
                 setGraphic(null);
                 if (empty || user == null) return;
-                Button button = Ui.button(user.isActive() ? "Khóa tài khoản" : "Mở khóa", "danger", () -> ban(user));
+                Button button = Ui.button(user.isActive() ? "Khóa tài khoản" : "Đã khóa", "danger", () -> ban(user));
                 button.setMinWidth(Region.USE_PREF_SIZE);
                 button.setDisable(!user.isActive() || "ADMIN".equalsIgnoreCase(user.getRole()));
                 setGraphic(button);
@@ -121,10 +121,6 @@ public class AdminController extends Screen {
             title.setPrefWidth(0);
             title.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(title, Priority.ALWAYS);
-            Button cancel = new Button("Hủy phiên");
-            cancel.getStyleClass().add("danger");
-            cancel.setMinWidth(Region.USE_PREF_SIZE);
-            cancel.setDisable(true);
             Label state = Ui.label(switch (auction.getAucionStatus()) {
                 case OPEN -> "Chưa bắt đầu";
                 case RUNNING -> "Đang diễn ra";
@@ -136,7 +132,7 @@ public class AdminController extends Screen {
             Label price = Ui.label(Ui.money(auction.getCurrentPrice()), "price");
             price.setMaxWidth(240);
             price.setMinWidth(Region.USE_PREF_SIZE);
-            HBox row = new HBox(16, title, state, price, cancel);
+            HBox row = new HBox(16, title, state, price);
             row.setAlignment(Pos.CENTER_LEFT);
             row.getStyleClass().add("panel");
             rooms.getChildren().add(row);
