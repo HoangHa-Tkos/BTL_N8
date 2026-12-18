@@ -156,23 +156,13 @@ public class ItemRepository {
     }
 
     /**
-     * Xóa một Item khỏi Database.
+     * Xóa mềm Item khỏi danh sách sản phẩm đang hoạt động.
      *
-     * Chỉ cho phép xóa Item đang ở trạng thái AVAILABLE.
-     *
-     * Các bước:
-     * 1. Kiểm tra Item tồn tại và trạng thái hợp lệ.
-     * 2. Xác định bảng chi tiết theo item_type.
-     * 3. Xóa thông tin chi tiết của Item.
-     * 4. Xóa Item trong bảng items.
-     * 5. Commit transaction.
-     * 6. Xóa Item khỏi IdentityMap.
-     *
-     * Nếu thao tác thất bại, toàn bộ transaction được rollback.
+     * Chỉ cho phép xóa Item đang AVAILABLE và chưa bị xóa.
+     * Giữ nguyên bản ghi Item, thông tin chi tiết và lịch sử Auction/Bid.
      *
      * @param itemId ID của Item cần xóa
-     * @return true nếu xóa thành công, false nếu không tìm thấy
-     *         hoặc Item không ở trạng thái AVAILABLE
+     * @return true nếu xóa thành công
      * @throws SQLException nếu thao tác Database thất bại
      */
     public boolean delete(String itemId) throws SQLException {
@@ -181,113 +171,23 @@ public class ItemRepository {
             throw new IllegalArgumentException("Item ID không hợp lệ.");
         }
 
-        try (Connection connection = DatabaseConnection.getConnection()) {
+        String sql = """
+        UPDATE items
+        SET is_deleted = 1
+        WHERE id = ?
+          AND status = ?
+          AND is_deleted = 0
+        """;
 
-            connection.setAutoCommit(false);
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            try {
+            statement.setString(1, itemId);
+            statement.setString(2, ItemStatus.AVAILABLE.name());
 
-                // Bước 1: Kiểm tra Item tồn tại và lấy loại sản phẩm.
-                String itemType;
-
-                String selectSql = """
-                    SELECT item_type, status
-                    FROM items
-                    WHERE id = ?
-                    """;
-
-                try (PreparedStatement statement = connection.prepareStatement(selectSql)) {
-
-                    statement.setString(1, itemId);
-
-                    try (ResultSet resultSet = statement.executeQuery()) {
-
-                        // Không tìm thấy Item.
-                        if (!resultSet.next()) {
-                            connection.rollback();
-                            return false;
-                        }
-
-                        // Chỉ được xóa Item chưa tham gia đấu giá.
-                        String status = resultSet.getString("status");
-
-                        if (!ItemStatus.AVAILABLE.name().equals(status)) {
-                            connection.rollback();
-                            return false;
-                        }
-
-                        itemType = resultSet.getString("item_type");
-                    }
-                }
-
-                // Bước 2: Xác định bảng chứa thông tin chi tiết.
-                String detailTable = switch (itemType) {
-                    case "ART" -> "art_details";
-                    case "ELECTRONICS" -> "electronics_details";
-                    case "VEHICLE" -> "vehicle_details";
-
-                    default -> throw new SQLException("Loại Item không hợp lệ: " + itemType);
-                };
-
-                // Bước 3: Xóa thông tin chi tiết trước.
-                String deleteDetailSql = "DELETE FROM " + detailTable + " WHERE item_id = ?";
-
-                try (PreparedStatement statement = connection.prepareStatement(deleteDetailSql)) {
-
-                    statement.setString(1, itemId);
-
-                    int detailRows = statement.executeUpdate();
-
-                    // Mỗi Item phải có đúng một bản ghi chi tiết tương ứng.
-                    if (detailRows != 1) {
-                        throw new SQLException("Không tìm thấy đúng một bản ghi chi tiết " + "cho Item: " + itemId);
-                    }
-                }
-
-                // Bước 4: Xóa Item khỏi bảng chính.
-                // Kiểm tra lại trạng thái để tránh xóa Item đã thay đổi
-                // trạng thái trong quá trình xử lý.
-                String deleteItemSql = """
-                    DELETE FROM items
-                    WHERE id = ?
-                      AND status = ?
-                    """;
-
-                try (PreparedStatement statement = connection.prepareStatement(deleteItemSql)) {
-
-                    statement.setString(1, itemId);
-                    statement.setString(2, ItemStatus.AVAILABLE.name());
-
-                    int deletedRows = statement.executeUpdate();
-
-                    if (deletedRows != 1) {
-                        throw new SQLException("Không thể xóa Item hoặc trạng thái Item " + "đã thay đổi: " + itemId);
-                    }
-                }
-
-                // Bước 5: Xác nhận transaction.
-                connection.commit();
-
-            } catch (SQLException | RuntimeException e) {
-
-                // Nếu bất kỳ thao tác nào thất bại,
-                // khôi phục toàn bộ dữ liệu đã thay đổi.
-                try {
-                    connection.rollback();
-                } catch (SQLException rollbackException) {
-                    e.addSuppressed(rollbackException);
-                }
-
-                throw e;
-            }
+            return statement.executeUpdate() == 1;
         }
-
-        // Bước 6: Chỉ xóa khỏi IdentityMap sau khi Database commit thành công.
-        identityMap.removeItem(itemId);
-
-        return true;
     }
-
 
     // Cập nhật trạng thái và giá cuối cùng của Item.
     // Phù hợp khi chỉ cần cập nhật một sản phẩm độc lập.
@@ -336,6 +236,7 @@ public class ItemRepository {
                 SET final_price = ?,
                     status = ?
                 WHERE id = ?
+                    AND is_deleted = 0
                 """;
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -393,11 +294,12 @@ public class ItemRepository {
         }
 
         String sql = """
-            UPDATE items
-            SET final_price = ?,
-                status = ?
-            WHERE id = ?
-              AND status = ?
+                UPDATE items
+                SET final_price = ?,
+                    status = ?
+                WHERE id = ?
+                    AND status = ?
+                    AND is_deleted = 0
             """;
 
         try (PreparedStatement statement =
@@ -575,6 +477,7 @@ public class ItemRepository {
         String sql = """
                 SELECT id
                 FROM items
+                WHERE is_deleted = 0
                 ORDER BY id
                 """;
 

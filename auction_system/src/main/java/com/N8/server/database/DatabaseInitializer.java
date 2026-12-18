@@ -2,6 +2,7 @@
 package com.N8.server.database;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -106,6 +107,8 @@ public class DatabaseInitializer {
                                         'PENDING_PAYMENT',
                                         'SOLD'
                                     )),
+                                is_deleted INTEGER NOT NULL DEFAULT 0
+                                    CHECK (is_deleted IN (0, 1)),
                                 create_time TEXT NOT NULL,
 
                                 UNIQUE (id, seller_id),
@@ -281,6 +284,9 @@ public class DatabaseInitializer {
                     }
                 }
 
+                // Bổ sung cột is_deleted nếu database được tạo từ phiên bản cũ.
+                ensureItemDeletedColumn(connection);
+
                 // Nếu tất cả câu lệnh thành công thì lưu thay đổi.
                 connection.commit();
 
@@ -297,4 +303,45 @@ public class DatabaseInitializer {
             }
         }
     }
+
+
+    /**
+     * Bổ sung cột is_deleted cho database đã được tạo từ phiên bản cũ.
+     * Nếu cột đã tồn tại thì không thực hiện migration lần nữa.
+     *
+     * @param connection kết nối database hiện tại
+     * @throws SQLException nếu không thể kiểm tra hoặc bổ sung cột
+     */
+    private static void ensureItemDeletedColumn(Connection connection)
+            throws SQLException {
+
+        boolean columnExists = false;
+
+        // Kiểm tra cấu trúc hiện tại của bảng items.
+        try (Statement statement = connection.createStatement();
+             ResultSet resultSet =
+                     statement.executeQuery("PRAGMA table_info(items)")) {
+
+            while (resultSet.next()) {
+                String columnName = resultSet.getString("name");
+
+                if ("is_deleted".equalsIgnoreCase(columnName)) {
+                    columnExists = true;
+                    break;
+                }
+            }
+        }
+
+        // Chỉ bổ sung cột khi database chưa có.
+        if (!columnExists) {
+            try (Statement statement = connection.createStatement()) {
+                statement.execute("""
+                ALTER TABLE items
+                ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0
+                    CHECK (is_deleted IN (0, 1))
+                """);
+            }
+        }
+    }
+
 }
