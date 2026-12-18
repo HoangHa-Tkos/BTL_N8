@@ -195,18 +195,34 @@ class BidderTest {
         assertDoesNotThrow(() -> bidder.removePendingPaymentItem(null));
     }
 
-    // Xác nhận thanh toán thành công (confirmPayment) -> cập nhật số dư, item SOLD, auction PAID, seller nhận tiền
+    // Chuẩn bị trạng thái "người thắng đang chờ thanh toán": phiên FINISHED, item PENDING_PAYMENT
+    private void startPayment(long finalPrice) {
+        item.setFinalPrice(finalPrice);
+        item.setStatus(ItemStatus.PENDING_PAYMENT);
+        auction.setAucionStatus(AuctionStatus.FINISHED);
+        bidder.addPendingPaymentItem(auction);
+        seller.addSellerItem(item);
+    }
+
+    // Kiểm tra thanh toán thất bại KHÔNG làm đổi bất kỳ trạng thái nào
+    private void assertNothingChanged(long balance, long lockBalance) {
+        assertEquals(balance, bidder.getBalance());
+        assertEquals(lockBalance, bidder.getLockBalance());
+        assertEquals(0, seller.getBalance());
+        assertEquals(ItemStatus.PENDING_PAYMENT, item.getStatus());
+        assertEquals(AuctionStatus.FINISHED, auction.getAucionStatus());
+        assertTrue(bidder.getItemsPendingPayment().containsKey(auction.getId()));
+        assertFalse(bidder.getItemBidderHave().containsKey(item.getId()));
+        assertTrue(seller.getItemSellerHave().containsKey(item.getId()));
+    }
+
+    // Thanh toán thành công (confirmPayment) -> trừ tiền, mở khóa cọc, item SOLD, phiên PAID, seller nhận tiền
     @Test
     void testConfirmPayment_Success() {
         long finalPrice = 1_500_000;
-        long depositAmount = item.getItemDeposit(); // 200,000
-
         bidder.deposit(2_000_000);
-        bidder.lockFunds(depositAmount);
-        bidder.addPendingPaymentItem(auction);
-        item.setFinalPrice(finalPrice);
-        // Seller phải đang giữ item thì assert "đã bị xóa" ở cuối mới có ý nghĩa
-        seller.addSellerItem(item);
+        bidder.lockFunds(item.getItemDeposit());
+        startPayment(finalPrice);
 
         bidder.confirmPayment(auction);
 
@@ -215,39 +231,94 @@ class BidderTest {
         assertEquals(ItemStatus.SOLD, item.getStatus());
         assertEquals(AuctionStatus.PAID, auction.getAucionStatus());
         assertTrue(bidder.getItemBidderHave().containsKey(item.getId()));
+        assertFalse(bidder.getItemsPendingPayment().containsKey(auction.getId()));
         assertEquals(finalPrice, seller.getBalance());
         assertFalse(seller.getItemSellerHave().containsKey(item.getId()));
     }
 
-    // Xác nhận thanh toán thất bại do không đủ tiền -> gọi rejectPayment và quăng IllegalStateException
+    // Thanh toán thiếu tiền -> CHỈ ném lỗi, không gọi rejectPayment: tiền, cọc, item, phiên đều giữ nguyên
     @Test
-    void testConfirmPayment_InsufficientBalance_RejectsAndThrows() {
-        long depositAmount = item.getItemDeposit(); // 200,000
+    void testConfirmPayment_InsufficientBalance_OnlyThrows() {
         bidder.deposit(500_000);
-        bidder.lockFunds(depositAmount);
-        bidder.addPendingPaymentItem(auction);
-        item.setFinalPrice(2_000_000); // vượt quá balanceNeedForPayment
+        bidder.lockFunds(item.getItemDeposit());
+        startPayment(2_000_000); // vượt quá số tiền có thể trả (500,000)
 
         InsufficientBalanceException ex = assertThrows(
                 InsufficientBalanceException.class,
                 () -> bidder.confirmPayment(auction)
         );
+
         assertEquals("So du kha dung khong du de thanh toan.", ex.getMessage());
-        assertEquals(AuctionStatus.CANCELED, auction.getAucionStatus());
-        assertEquals(ItemStatus.AVAILABLE, item.getStatus());
-        // Bidder mất cọc, seller nhận cọc
-        assertEquals(0, bidder.getLockBalance());
-        assertEquals(300_000, bidder.getBalance());
-        assertEquals(depositAmount, seller.getBalance());
+        assertNothingChanged(500_000, 200_000);
     }
 
-    // Từ chối thanh toán trực tiếp (rejectPayment) -> mở khóa tiền cọc, hủy phiên, trả item về AVAILABLE
+    // Test biên: giá cuối hơn số tiền có thể trả đúng 1 đồng -> ném lỗi, không đổi trạng thái
+    @Test
+    void testConfirmPayment_OneOverBalanceNeed_OnlyThrows() {
+        bidder.deposit(2_000_000);
+        bidder.lockFunds(item.getItemDeposit());
+        startPayment(2_000_001);
+
+        assertThrows(InsufficientBalanceException.class, () -> bidder.confirmPayment(auction));
+
+        assertNothingChanged(2_000_000, 200_000);
+    }
+
+    // Test biên: giá cuối đúng bằng số tiền có thể trả (số dư khả dụng + cọc) -> thanh toán được, còn 0
+    @Test
+    void testConfirmPayment_ExactBalanceNeed_Success() {
+        bidder.deposit(2_000_000);
+        bidder.lockFunds(item.getItemDeposit());
+        startPayment(2_000_000);
+
+        bidder.confirmPayment(auction);
+
+        assertEquals(0, bidder.getBalance());
+        assertEquals(0, bidder.getLockBalance());
+        assertEquals(2_000_000, seller.getBalance());
+        assertEquals(AuctionStatus.PAID, auction.getAucionStatus());
+    }
+
+    // Thanh toán thất bại vì thiếu tiền, nạp thêm rồi thanh toán lại -> thành công (phiên không bị hủy)
+    @Test
+    void testConfirmPayment_RetryAfterTopUp_Success() {
+        bidder.deposit(500_000);
+        bidder.lockFunds(item.getItemDeposit());
+        startPayment(1_000_000);
+        assertThrows(InsufficientBalanceException.class, () -> bidder.confirmPayment(auction));
+
+        bidder.deposit(500_000);
+        bidder.confirmPayment(auction);
+
+        assertEquals(0, bidder.getBalance());
+        assertEquals(ItemStatus.SOLD, item.getStatus());
+        assertEquals(AuctionStatus.PAID, auction.getAucionStatus());
+        assertEquals(1_000_000, seller.getBalance());
+    }
+
+    // Item không yêu cầu cọc (cọc = 0) -> thanh toán không bị lỗi khi mở khóa cọc
+    @Test
+    void testConfirmPayment_ZeroDeposit_Success() {
+        item = new Electronics(seller, "Mouse", "Gaming Mouse", 1_000_000, 0, "Asus", "ROG");
+        LocalDateTime now = LocalDateTime.now();
+        auction = new Auction(seller, item, 50_000, now.plusMinutes(1), now.plusHours(1));
+        bidder.deposit(1_000_000);
+        startPayment(1_000_000);
+
+        bidder.confirmPayment(auction);
+
+        assertEquals(0, bidder.getBalance());
+        assertEquals(1_000_000, seller.getBalance());
+        assertEquals(AuctionStatus.PAID, auction.getAucionStatus());
+    }
+
+    // Từ chối thanh toán trực tiếp (rejectPayment) -> mất cọc cho seller, hủy phiên, item về AVAILABLE
     @Test
     void testRejectPayment_Success() {
         long depositAmount = item.getItemDeposit(); // 200,000
         bidder.deposit(500_000);
         bidder.lockFunds(depositAmount);
-        bidder.addPendingPaymentItem(auction);
+        startPayment(1_000_000);
 
         bidder.rejectPayment(auction);
 
@@ -255,7 +326,25 @@ class BidderTest {
         assertEquals(300_000, bidder.getBalance());
         assertEquals(ItemStatus.AVAILABLE, item.getStatus());
         assertEquals(AuctionStatus.CANCELED, auction.getAucionStatus());
+        assertFalse(bidder.getItemsPendingPayment().containsKey(auction.getId()));
         assertEquals(depositAmount, seller.getBalance());
+    }
+
+    // Từ chối thanh toán khi cọc = 0 -> không chuyển tiền, không lỗi, vẫn hủy phiên
+    @Test
+    void testRejectPayment_ZeroDeposit_Success() {
+        item = new Electronics(seller, "Mouse", "Gaming Mouse", 1_000_000, 0, "Asus", "ROG");
+        LocalDateTime now = LocalDateTime.now();
+        auction = new Auction(seller, item, 50_000, now.plusMinutes(1), now.plusHours(1));
+        bidder.deposit(500_000);
+        startPayment(1_000_000);
+
+        bidder.rejectPayment(auction);
+
+        assertEquals(500_000, bidder.getBalance());
+        assertEquals(0, seller.getBalance());
+        assertEquals(ItemStatus.AVAILABLE, item.getStatus());
+        assertEquals(AuctionStatus.CANCELED, auction.getAucionStatus());
     }
 
     // Test biên: đặt giới hạn tự động bằng 0 -> hợp lệ
@@ -288,31 +377,5 @@ class BidderTest {
 
         assertEquals(500_000, bidder.getLockBalance());
         assertEquals(0, bidder.getAvailableBalance());
-    }
-
-    // Test biên: giá cuối đúng bằng (số dư khả dụng + tiền cọc) -> thanh toán được
-    @Test
-    void testConfirmPayment_ExactBalanceNeed_Success() {
-        bidder.deposit(2_000_000);
-        bidder.lockFunds(item.getItemDeposit());
-        item.setFinalPrice(2_000_000);
-
-        bidder.confirmPayment(auction);
-
-        assertEquals(0, bidder.getBalance());
-        assertEquals(0, bidder.getLockBalance());
-        assertEquals(2_000_000, seller.getBalance());
-        assertEquals(AuctionStatus.PAID, auction.getAucionStatus());
-    }
-
-    // Test biên: giá cuối hơn (số dư khả dụng + tiền cọc) 1 đồng -> bị từ chối
-    @Test
-    void testConfirmPayment_OneOverBalanceNeed_Rejects() {
-        bidder.deposit(2_000_000);
-        bidder.lockFunds(item.getItemDeposit());
-        item.setFinalPrice(2_000_001);
-
-        assertThrows(InsufficientBalanceException.class, () -> bidder.confirmPayment(auction));
-        assertEquals(AuctionStatus.CANCELED, auction.getAucionStatus());
     }
 }
