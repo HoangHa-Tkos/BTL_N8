@@ -1,5 +1,6 @@
 package com.N8.domain.entity.server.repositories;
 
+import com.N8.server.repositories.RepositoryRegistryTestSupport;
 import com.N8.domain.entity.auction.Auction;
 import com.N8.domain.entity.item.Item;
 import com.N8.domain.entity.user.Seller;
@@ -57,6 +58,8 @@ class AuctionRepositoryTest {
         // Mỗi test sử dụng một database SQLite riêng.
         System.setProperty("auction.db.dir", tempDir.toString());
         DatabaseInitializer.initialize();
+        
+        RepositoryRegistryTestSupport.reset();
         identityMap = new IdentityMap();
         sellerRepository = new SellerRepository(identityMap);
         itemRepository = new ItemRepository(

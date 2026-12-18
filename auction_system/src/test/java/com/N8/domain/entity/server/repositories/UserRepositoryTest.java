@@ -1,5 +1,6 @@
 package com.N8.domain.entity.server.repositories;
 
+import com.N8.server.repositories.RepositoryRegistryTestSupport;
 import com.N8.server.repositories.IdentityMap;
 import com.N8.server.repositories.UserRepository;
 import com.N8.server.repositories.SellerRepository;
@@ -33,14 +34,15 @@ class UserRepositoryTest {
 
         System.setProperty("auction.db.dir", tempDir.toString());
         DatabaseInitializer.initialize();
-
+        
+        RepositoryRegistryTestSupport.reset();
         identityMap = new IdentityMap();
         new SellerRepository(identityMap);
 
         seller = new Seller(
                 "seller_test",
                 "seller@test.com",
-                "password",
+                "Password123",
                 "0123456789",
                 "Hanoi",
                 LocalDate.of(1990, 1, 1)
@@ -193,7 +195,7 @@ class UserRepositoryTest {
         Admin admin = new Admin(
                 "admin_test",
                 "admin@test.com",
-                "password",
+                "Password123",
                 "0111111111",
                 "Hanoi",
                 LocalDate.of(1985, 1, 1)
@@ -227,7 +229,7 @@ class UserRepositoryTest {
         Admin admin = new Admin(
                 "admin_invalid",
                 "admin_invalid@test.com",
-                "password",
+                "Password123",
                 "0111111112",
                 "Hanoi",
                 LocalDate.of(1985, 1, 1)
@@ -249,7 +251,7 @@ class UserRepositoryTest {
         Admin admin = new Admin(
                 "admin_test",
                 "admin@test.com",
-                "password",
+                "Password123",
                 "0111111111",
                 "Hanoi",
                 LocalDate.of(1985, 1, 1)
@@ -357,7 +359,7 @@ class UserRepositoryTest {
         Admin admin = new Admin(
                 "admin_test",
                 "admin@test.com",
-                "password",
+                "Password123",
                 "0111111111",
                 "Hanoi",
                 LocalDate.of(1985, 1, 1)

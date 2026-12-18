@@ -67,7 +67,7 @@ class ItemServiceTest {
         seller = new Seller(
                 "seller1",
                 "seller1@gmail.com",
-                "123456",
+                "Password123",
                 "0123456789",
                 "Hanoi",
                 LocalDate.of(1990, 1, 1)
@@ -76,7 +76,7 @@ class ItemServiceTest {
         anotherSeller = new Seller(
                 "seller2",
                 "seller2@gmail.com",
-                "123456",
+                "Password123",
                 "0987654321",
                 "Hanoi",
                 LocalDate.of(1992, 2, 2)

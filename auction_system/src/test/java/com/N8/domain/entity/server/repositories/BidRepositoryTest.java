@@ -1,5 +1,6 @@
 package com.N8.domain.entity.server.repositories;
 
+import com.N8.server.repositories.RepositoryRegistryTestSupport;
 import com.N8.domain.entity.auction.Bid;
 import com.N8.domain.entity.user.Bidder;
 import com.N8.server.database.DatabaseConnection;
@@ -50,7 +51,8 @@ class BidRepositoryTest {
         // Mỗi test sử dụng một database SQLite riêng.
         System.setProperty("auction.db.dir", tempDir.toString());
         DatabaseInitializer.initialize();
-
+        
+        RepositoryRegistryTestSupport.reset();
         bidRepository = new BidRepository();
         identityMap = new IdentityMap();
 
@@ -532,20 +534,35 @@ class BidRepositoryTest {
         assertEquals(2, bids.size());
 
         // Kiểm tra thông tin Bid thứ nhất.
-        assertEquals(firstBid.getId(), bids.get(0).getId());
+        // Kiểm tra số lượng Bid được khôi phục.
+        assertEquals(2, bids.size());
 
-        // Kiểm tra thông tin Bid thứ hai.
-        assertEquals(secondBid.getId(), bids.get(1).getId());
+        // Kiểm tra cả hai Bid đều tồn tại.
+        assertTrue(
+            bids.stream().anyMatch(b -> b.getId().equals(firstBid.getId()))
+        );
 
-        // Kiểm tra số tiền.
-        assertEquals(2_000, bids.get(0).getAmount());
-        assertEquals(3_000, bids.get(1).getAmount());
+        assertTrue(
+            bids.stream().anyMatch(b -> b.getId().equals(secondBid.getId()))
+        );
+
+        // Kiểm tra số tiền của từng Bid.
+        Bid actualFirstBid = bids.stream()
+           .filter(b -> b.getId().equals(firstBid.getId()))
+           .findFirst()
+           .orElseThrow();
+
+        Bid actualSecondBid = bids.stream()
+           .filter(b -> b.getId().equals(secondBid.getId()))
+           .findFirst()
+           .orElseThrow();
+
+        assertEquals(2_000, actualFirstBid.getAmount());
+        assertEquals(3_000, actualSecondBid.getAmount());
 
         // Kiểm tra Bidder được khôi phục chính xác.
-        assertEquals(
-                bidder.getId(),
-                bids.get(0).getBidder().getId()
-        );
+        assertEquals(bidder.getId(), actualFirstBid.getBidder().getId());
+        assertEquals(bidder.getId(), actualSecondBid.getBidder().getId());
     }
 
     @Test

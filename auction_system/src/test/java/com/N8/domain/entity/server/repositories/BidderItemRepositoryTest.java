@@ -1,5 +1,6 @@
 package com.N8.domain.entity.server.repositories;
 
+import com.N8.server.repositories.RepositoryRegistryTestSupport;
 import com.N8.server.repositories.BidderItemRepository;
 import com.N8.server.repositories.BidderRepository;
 import com.N8.server.repositories.IdentityMap;
@@ -45,11 +46,12 @@ class BidderItemRepositoryTest {
 
     // Khởi tạo Database riêng và dữ liệu cơ bản trước mỗi test.
     @BeforeEach
-    void setUp() throws SQLException {
+    void setUp() throws Exception {
         System.setProperty("auction.db.dir", tempDir.toString());
 
         DatabaseInitializer.initialize();
-
+        
+        RepositoryRegistryTestSupport.reset();
         identityMap = new IdentityMap();
 
         // Đăng ký các Repository cần thiết.
@@ -69,7 +71,7 @@ class BidderItemRepositoryTest {
         seller = new Seller(
                 "seller_test",
                 "seller@test.com",
-                "password",
+                "Password123",
                 "0123456789",
                 "Hanoi",
                 LocalDate.of(1990, 1, 1)
@@ -81,7 +83,7 @@ class BidderItemRepositoryTest {
         bidder = new Bidder(
                 "bidder_test",
                 "bidder@test.com",
-                "password",
+                "Password123",
                 "0987654321",
                 "Hanoi",
                 LocalDate.of(2000, 1, 1)
@@ -345,7 +347,7 @@ class BidderItemRepositoryTest {
                 seller,
                 "Another Artwork",
                 "Another description",
-                2_000_000,
+                1_000_000,
                 100_000,
                 "Another Artist",
                 "Canvas"
@@ -424,7 +426,7 @@ class BidderItemRepositoryTest {
         Bidder anotherBidder = new Bidder(
                 "another_bidder",
                 "another@test.com",
-                "password",
+                "Password123",
                 "0111111111",
                 "Hanoi",
                 LocalDate.of(2001, 1, 1)

@@ -24,7 +24,7 @@ class IdentityMapTest {
     @Test
     void cacheBidder_validBidder_returnsSameObject() {
         Bidder bidder = new Bidder(
-                "bidder01", "b1@mail.com", "password",
+                "bidder01", "b1@mail.com", "Password123",
                 "0912345678", "Hanoi", LocalDate.of(2000, 1, 1)
         );
         Bidder result = identityMap.cacheBidder(bidder);
@@ -37,11 +37,11 @@ class IdentityMapTest {
     @Test
     void cacheBidder_duplicateId_returnsExistingObject() {
         Bidder first = new Bidder(
-                "bidder01", "b1@mail.com", "password",
+                "bidder01", "b1@mail.com", "Password123",
                 "0912345678", "Hanoi", LocalDate.of(2000, 1, 1)
         );
         Bidder second = new Bidder(
-                "bidder02", "b2@mail.com", "password",
+                "bidder02", "b2@mail.com", "Password123",
                 "0912345679", "Hanoi", LocalDate.of(2000, 1, 1)
         );
         Bidder cached = identityMap.cacheBidder(first);
@@ -55,7 +55,7 @@ class IdentityMapTest {
     private Bidder createBidderWithId(String id) {
         return new Bidder(
                 id, java.time.LocalDateTime.now(),
-                "bidder", "test@mail.com", "password",
+                "bidder", "test@mail.com", "Password123",
                 "0912345678", "Hanoi",
                 LocalDate.of(2000, 1, 1), true,
                 1000, 0, 0, false
@@ -81,7 +81,7 @@ class IdentityMapTest {
     @Test
     void cacheSeller_validSeller_returnsSameObject() {
         Seller seller = new Seller(
-                "seller01", "s1@mail.com", "password",
+                "seller01", "s1@mail.com", "Password123",
                 "0912345678", "Hanoi", LocalDate.of(2000, 1, 1)
         );
         Seller result = identityMap.cacheSeller(seller);
@@ -94,13 +94,13 @@ class IdentityMapTest {
     @Test
     void cacheSeller_duplicateId_returnsExistingObject() {
         Seller first = new Seller(
-                "seller01", "s1@mail.com", "password",
+                "seller01", "s1@mail.com", "Password123",
                 "0912345678", "Hanoi", LocalDate.of(2000, 1, 1)
         );
 
         Seller second = new Seller(
                 first.getId(), java.time.LocalDateTime.now(),
-                "seller02", "s2@mail.com", "password",
+                "seller02", "s2@mail.com", "Password123",
                 "0912345679", "Hanoi",
                 LocalDate.of(2000, 1, 1), true, 1000
         );
@@ -122,7 +122,7 @@ class IdentityMapTest {
     @Test
     void cacheItem_validItem_returnsSameObject() {
         Seller seller = new Seller(
-                "seller01", "s1@mail.com", "password",
+                "seller01", "s1@mail.com", "Password123",
                 "0912345678", "Hanoi", LocalDate.of(2000, 1, 1)
         );
 
@@ -149,7 +149,7 @@ class IdentityMapTest {
     @Test
     void removeItem_existingItem_returnsRemovedItem() {
         Seller seller = new Seller(
-                "seller01", "s1@mail.com", "password",
+                "seller01", "s1@mail.com", "Password123",
                 "0912345678", "Hanoi", LocalDate.of(2000, 1, 1)
         );
 

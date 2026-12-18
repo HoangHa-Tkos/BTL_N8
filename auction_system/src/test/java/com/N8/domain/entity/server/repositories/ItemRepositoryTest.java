@@ -1,5 +1,6 @@
 package com.N8.domain.entity.server.repositories;
 
+import com.N8.server.repositories.RepositoryRegistryTestSupport;
 import com.N8.server.repositories.IdentityMap;
 import com.N8.server.repositories.ItemRepository;
 import com.N8.server.repositories.SellerRepository;
@@ -13,10 +14,13 @@ import com.N8.server.database.DatabaseConnection;
 import com.N8.server.database.DatabaseInitializer;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Path;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -40,11 +44,12 @@ class ItemRepositoryTest {
     private Seller seller;
 
     // Khởi tạo Database, IdentityMap và SellerRepository dùng chung.
-    @BeforeAll
+    @BeforeEach
     void setUp() throws Exception {
         System.setProperty("auction.db.dir", tempDir.toString());
 
         DatabaseInitializer.initialize();
+        RepositoryRegistryTestSupport.reset();
 
         identityMap = new IdentityMap();
 

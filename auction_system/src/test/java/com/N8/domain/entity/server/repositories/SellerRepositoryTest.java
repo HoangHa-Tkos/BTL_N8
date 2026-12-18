@@ -36,7 +36,7 @@ class SellerRepositoryTest {
         return new Seller(
                 "seller_test",
                 "seller@test.com",
-                "password",
+                "Password123",
                 "0123456789",
                 "Hanoi",
                 LocalDate.of(1990, 1, 1)
@@ -47,10 +47,11 @@ class SellerRepositoryTest {
     @BeforeEach
     void setUp() throws Exception {
         
-        RepositoryRegistryTestSupport.reset();
+        
         System.setProperty("auction.db.dir", tempDir.toString());
         DatabaseInitializer.initialize();
 
+        RepositoryRegistryTestSupport.reset();
         identityMap = new IdentityMap();
         sellerRepository = new SellerRepository(identityMap);
     }
@@ -145,12 +146,12 @@ class SellerRepositoryTest {
     void save_shouldRollbackWhenEmailAlreadyExists() throws SQLException {
         Seller firstSeller = createSeller();
 
-        SellerRepository.save(firstSeller, "hash1");
+        SellerRepository.save(firstSeller, "Hash1");
 
         Seller duplicate = new Seller(
                 "seller_second",
                 "seller@test.com",
-                "password",
+                "Password123",
                 "0111111111",
                 "Hanoi",
                 LocalDate.of(1991, 1, 1)
@@ -158,7 +159,7 @@ class SellerRepositoryTest {
 
         assertThrows(
                 SQLException.class,
-                () -> SellerRepository.save(duplicate, "hash2")
+                () -> SellerRepository.save(duplicate, "Hash2")
         );
 
         assertFalse(
@@ -381,7 +382,7 @@ class SellerRepositoryTest {
         Seller second = new Seller(
                 "seller_second",
                 "seller_second@test.com",
-                "password",
+                "Password123",
                 "0111111111",
                 "Hanoi",
                 LocalDate.of(1991, 1, 1)
