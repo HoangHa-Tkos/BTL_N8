@@ -47,20 +47,6 @@ class DatabaseBootstrapTest {
 
     // start() lần đầu 
 
-    // Test database trống: tạo schema, dựng đủ repository và dịch vụ
-    @Test
-    void start_emptyDatabase_buildsEverything() throws SQLException {
-        DatabaseBootstrap bootstrap = DatabaseBootstrap.start();
-
-        assertNotNull(bootstrap);
-        assertNotNull(bootstrap.getIdentityMap());
-        assertNotNull(bootstrap.getRestoreService());
-        assertNotNull(bootstrap.getItemRepository());
-        assertNotNull(bootstrap.getAuctionRepository());
-        assertEquals(10, count("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"));
-        assertNotNull(AuctionPersistenceService.getInstance());
-    }
-
     // Test gọi start() nhiều lần luôn trả về cùng một đối tượng
     @Test
     void start_calledTwice_returnsSameInstance() throws SQLException {

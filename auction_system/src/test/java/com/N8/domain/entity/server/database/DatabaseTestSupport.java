@@ -55,11 +55,6 @@ final class DatabaseTestSupport {
         setStatic(DatabaseBootstrap.class, "initializationAttempted", false);
         setStatic(AuctionPersistenceService.class, "instance", null);
 
-        Class<?> registry = Class.forName("com.N8.server.repositories.RepositoryRegistry");
-        setStatic(registry, "sharedIdentityMap", null);
-        setStatic(registry, "bidderRepository", null);
-        setStatic(registry, "sellerRepository", null);
-
         clearAuctionManager();
     }
 
