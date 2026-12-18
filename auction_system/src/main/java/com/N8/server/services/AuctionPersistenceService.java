@@ -550,10 +550,11 @@ public class AuctionPersistenceService {
 
         } else {
 
-            // Theo Auction.finishAuction() hiện tại,
-            // phiên bị CANCELED khi không có người tham gia trả giá.
+            // Theo Auction.finishAuction() hiện tại, khi hết giờ không có bid,
+            // Item đã được chuyển về AVAILABLE trước khi lưu Database.
             if (highestBid != null
-                    || item.getStatus() != ItemStatus.IN_AUCTION) {
+                    || (item.getStatus() != ItemStatus.AVAILABLE
+                    && item.getStatus() != ItemStatus.IN_AUCTION)) {
 
                 throw new IllegalStateException(
                         "Trạng thái sản phẩm của phiên đấu giá không hợp lệ."
@@ -938,6 +939,7 @@ public class AuctionPersistenceService {
             saveNewAuction(auction);
         } catch (SQLException e) {
             logPersistenceError("lưu Auction mới", e);
+            throw new IllegalStateException("Không thể lưu phiên đấu giá mới vào cơ sở dữ liệu.", e);
         }
     }
 
@@ -954,6 +956,9 @@ public class AuctionPersistenceService {
             persistAuctionAfterRunning(auction);
         } catch (SQLException e) {
             logPersistenceError("lưu kết quả Auction", e);
+        } catch (RuntimeException e) {
+            System.err.println("Lỗi khi lưu kết quả Auction: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 

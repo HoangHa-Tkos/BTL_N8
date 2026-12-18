@@ -91,15 +91,31 @@ public class AuctionManager {
 
     public Auction createAuction(Seller seller, Item item, long bidIncrement,
                                  LocalDateTime startTime, LocalDateTime endTime){
-        Auction auction = new Auction(seller, item, bidIncrement, startTime, endTime);
-        auctions.put(auction.getId(), auction);
-        auction.addObserver(realtimeObserver);
-        scheduleAuction(auction);
+        if (seller == null || item == null) {
+            throw new IllegalArgumentException("Seller va Item khong duoc null");
+        }
 
-        // Lưu phiên đấu giá mới và cập nhật trạng thái Item trong Database.
-        AuctionPersistenceService.getInstance().saveNewAuctionSafely(auction);
+        synchronized (item) {
+            Auction auction = new Auction(seller, item, bidIncrement, startTime, endTime);
 
-        return auction;
+            // Lưu phiên đấu giá mới và cập nhật trạng thái Item trong Database trước
+            // khi đưa vào bộ nhớ quản lý và lập lịch để tránh tạo phiên lỗi.
+            boolean saved = false;
+            try {
+                AuctionPersistenceService.getInstance().saveNewAuctionSafely(auction);
+                saved = true;
+            } finally {
+                if (!saved) {
+                    item.setStatus(ItemStatus.AVAILABLE);
+                }
+            }
+
+            auctions.put(auction.getId(), auction);
+            auction.addObserver(realtimeObserver);
+            scheduleAuction(auction);
+
+            return auction;
+        }
     }
 
     public void subscribeAuction(String auctionId, ClientHandler client) {
@@ -452,7 +468,7 @@ public class AuctionManager {
             auction.refreshStatus(LocalDateTime.now());
             AuctionStatus newStatus = auction.getAucionStatus();
 
-            if (oldStatus == AuctionStatus.RUNNING && newStatus == AuctionStatus.FINISHED ) {
+            if (oldStatus == AuctionStatus.RUNNING && (newStatus == AuctionStatus.FINISHED || newStatus == AuctionStatus.CANCELED )) {
                 clearAuctionAutoBids(auction.getId());
                 // Lưu kết quả phiên đấu giá vào Database.
                 AuctionPersistenceService.getInstance().persistAuctionAfterRunningSafely(auction);
