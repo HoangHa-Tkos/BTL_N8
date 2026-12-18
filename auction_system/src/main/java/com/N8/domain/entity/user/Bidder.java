@@ -165,6 +165,8 @@ public class Bidder extends User implements PayableWithAvailableBalance, Biddabl
             throw new IllegalArgumentException("So tien thanh toan phai lon hon 0.");
         }
         if (this.getBalanceNeedForPayment(item) < finalPrice) {
+            // Không đủ tiền thì tự động từ chối thanh toán.
+            rejectPayment(auction);
             throw new InsufficientBalanceException("So du kha dung khong du de thanh toan.");
         }
         if (itemDeposit > 0) {

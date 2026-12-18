@@ -22,6 +22,7 @@ import com.N8.server.services.AuthenticationService;
 import com.N8.server.services.ItemService;
 import java.sql.SQLException;
 import com.N8.domain.exceptions.InvalidGetItemsException;
+import com.N8.server.repositories.UserRepository;
 
 import java.io.EOFException;
 import java.io.IOException;
@@ -668,7 +669,8 @@ public class ClientHandler implements Runnable {
 
                         break;
                     }
-                    case BAN_USER:{
+
+                    case BAN_USER: {
                         if (!(currentUser instanceof Admin)) {
                             sendResult(new AuctionResult(false, "Only Admin can ban users", null));
                             break;
@@ -680,8 +682,6 @@ public class ClientHandler implements Runnable {
                         }
 
                         String userId = (String) request.getData();
-
-                        // Tìm tài khoản trong hệ thống
                         User targetUser = authenticationService.getUserById(userId);
 
                         if (targetUser == null) {
@@ -689,16 +689,50 @@ public class ClientHandler implements Runnable {
                             break;
                         }
 
+                        // Không cho phép khóa tài khoản Admin.
+                        if (targetUser.getClass().equals(Admin.class)) {
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Không thể khóa tài khoản quản trị viên (Admin).",
+                                    null
+                            ));
+                            break;
+                        }
+
                         try {
+                            // Ghi trạng thái khóa xuống Database trước.
+                            if (!UserRepository.updateActive(userId, false)) {
+                                sendResult(new AuctionResult(
+                                        false,
+                                        "Không tìm thấy tài khoản trong Database.",
+                                        null
+                                ));
+                                break;
+                            }
+
+                            // Cập nhật trạng thái đối tượng trong RAM.
                             Admin admin = (Admin) currentUser;
                             admin.banUser(targetUser);
-                            // Ngắt kết nối nếu tài khoản đang online
+
+                            // Ngắt kết nối nếu người dùng đang online.
                             auctionManager.disconnectUser(userId);
 
-                            sendResult(new AuctionResult(true, "Ban user successful", userId));
+                            sendResult(new AuctionResult(
+                                    true,
+                                    "Ban user successful",
+                                    userId
+                            ));
 
                         } catch (IllegalArgumentException e) {
                             sendResult(new AuctionResult(false, e.getMessage(), null));
+
+                        } catch (SQLException e) {
+                            e.printStackTrace();
+                            sendResult(new AuctionResult(
+                                    false,
+                                    "Không thể cập nhật trạng thái khóa tài khoản trong Database.",
+                                    null
+                            ));
                         }
                         break;
                     }
