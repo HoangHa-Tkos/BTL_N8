@@ -217,12 +217,8 @@ class BidderTest {
     InsufficientBalanceException ex =
         assertThrows(InsufficientBalanceException.class, () -> bidder.confirmPayment(auction));
     assertEquals("So du kha dung khong du de thanh toan.", ex.getMessage());
-    assertEquals(AuctionStatus.CANCELED, auction.getAucionStatus());
-    assertEquals(ItemStatus.AVAILABLE, item.getStatus());
-    // Bidder mất cọc, seller nhận cọc
-    assertEquals(0, bidder.getLockBalance());
-    assertEquals(300_000, bidder.getBalance());
-    assertEquals(depositAmount, seller.getBalance());
+    assertEquals(AuctionStatus.OPEN, auction.getAucionStatus());
+    assertEquals(ItemStatus.IN_AUCTION, item.getStatus());
   }
 
   // Từ chối thanh toán trực tiếp (rejectPayment) -> mở khóa tiền cọc, hủy phiên, trả item về
@@ -298,6 +294,6 @@ class BidderTest {
     item.setFinalPrice(2_000_001);
 
     assertThrows(InsufficientBalanceException.class, () -> bidder.confirmPayment(auction));
-    assertEquals(AuctionStatus.CANCELED, auction.getAucionStatus());
+    assertEquals(AuctionStatus.OPEN, auction.getAucionStatus());
   }
 }

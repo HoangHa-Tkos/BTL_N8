@@ -16,8 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-// Hệ thống chưa được lập lịch chính xác để chuyển trạng thái, xây dụng trạng thái hiên vẫn chưa
-// hoàn chỉnh
+
 public class Auction extends Entity {
   private final Item item;
   private final Seller seller;
