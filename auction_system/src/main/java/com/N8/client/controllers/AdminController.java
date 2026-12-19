@@ -163,7 +163,7 @@ public class AdminController extends Screen {
             rooms.getChildren().add(row);
         }
         if (result.isEmpty()) rooms.getChildren().add(Ui.label("Chưa có phiên đấu giá.", "muted"));
+        if (result.isEmpty()) rooms.getChildren().add(Ui.label("Chưa có phiên đấu giá.", "muted"));
     }
-    if (result.isEmpty()) rooms.getChildren().add(Ui.label("Chưa có phiên đấu giá.", "muted"));
   }
-}
+
