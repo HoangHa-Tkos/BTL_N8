@@ -1,0 +1,122 @@
+@import "../css/theme.css";
+
+.page { -fx-padding: 24px; }
+.notice { -fx-padding: 12px 24px; }
+.panel { -fx-padding: 20px; }
+.title { -fx-font-size: 26px; }
+.heading { -fx-font-size: 18px; }
+.text-field, .combo-box-base {
+    -fx-min-height: 42px;
+    -fx-pref-height: 42px;
+    -fx-max-height: 42px;
+}
+.date-picker .text-field { -fx-min-height: 36px; -fx-padding: 0 6px; }
+.date-picker .arrow-button, .combo-box .arrow-button {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+.text-area .scroll-pane, .text-area .scroll-pane > .viewport { -fx-background-color: transparent; }
+.primary { -fx-min-height: 42px; }
+.primary:focused, .secondary:focused, .danger:focused, .nav:focused, .link:focused {
+    -fx-effect: dropshadow(gaussian, #93c5fd, 5, 0.55, 0, 0);
+}
+
+.login-page { -fx-padding: 20px; }
+.login-card { -fx-border-width: 0; }
+.intro {
+    -fx-background-color: #1D4ED8;
+    -fx-padding: 40px 36px;
+}
+.wordmark { -fx-font-size: 32px; }
+.tagline { -fx-font-size: 18px; -fx-font-weight: 600; }
+.intro .intro-copy { -fx-font-size: 13px; -fx-line-spacing: 3px; -fx-text-fill: #DBEAFE; }
+.auth {
+    -fx-padding: 48px 56px;
+    -fx-background-color: white;
+    -fx-background-radius: 0 14px 14px 0;
+}
+.auth .primary { -fx-min-height: 44px; -fx-pref-height: 44px; -fx-max-height: 44px; }
+.auth .radio-button { -fx-cursor: hand; }
+
+.sidebar .brand-header { -fx-padding: 0 12px; }
+.brand-header .brand { -fx-font-size: 23px; -fx-padding: 0; }
+.sidebar .role { -fx-padding: 0 12px 16px; }
+.sidebar .nav { -fx-font-size: 13px; }
+.sidebar .strong { -fx-font-size: 12px; -fx-padding: 0 8px; }
+.search-bar .text-field { -fx-padding: 9px 42px 9px 14px; }
+.auth-input .text-field { -fx-padding: 9px 8px 9px 38px; -fx-font-size: 13px; }
+.auth-input SVGPath, .search-bar SVGPath {
+    -fx-fill: transparent;
+    -fx-stroke: #64748b;
+    -fx-stroke-width: 1.8px;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+.search-bar SVGPath { -fx-translate-x: -14px; }
+.auth-input SVGPath { -fx-translate-x: 12px; -fx-stroke-width: 1.5px; }
+
+.product-card {
+    -fx-background-color: white;
+    -fx-border-color: #dfe5ee;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-cursor: hand;
+}
+.product-card .photo { -fx-background-radius: 13px 13px 0 0; }
+.product-card:hover { -fx-border-color: #93c5fd; }
+.card-title {
+    -fx-font-size: 16px;
+    -fx-text-fill: #111827;
+    -fx-padding: 0;
+    -fx-alignment: center-left;
+}
+.card-title:hover { -fx-text-fill: #1D4ED8; }
+.card-info .muted, .card-info .clock { -fx-font-size: 13px; }
+.card-actions { -fx-padding: 0 16px 16px; }
+.card-actions .primary, .card-actions .secondary, .card-actions .danger {
+    -fx-min-height: 38px;
+    -fx-font-size: 13px;
+    -fx-padding: 8px;
+}
+.badge {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 5px 10px;
+    -fx-text-fill: #1e40af;
+    -fx-background-color: #dbeafe;
+    -fx-background-radius: 16px;
+}
+.profile-avatar.avatar {
+    -fx-min-height: 92px;
+    -fx-min-width: 92px;
+    -fx-background-radius: 46px;
+    -fx-font-size: 32px;
+}
+.quick .secondary { -fx-font-size: 12px; -fx-padding: 9px 3px; -fx-wrap-text: true; }
+.table-view { -fx-font-size: 13px; }
+.table-cell { -fx-wrap-text: true; }
+.table-view .column-header.currency .label, .table-cell.currency { -fx-alignment: center-right; }
+.table-cell .danger { -fx-font-size: 13px; -fx-padding: 8px 10px; }
+.bid-history .table-cell, .bid-history .column-header .label { -fx-padding: 4px; -fx-font-size: 12px; }
+.table-cell .label { -fx-text-fill: #111827; -fx-font-size: 13px; }
+
+.signature {
+    -fx-padding: 6px 12px;
+    -fx-background-color: white;
+    -fx-background-radius: 10px;
+    -fx-border-color: #dfe5ee;
+    -fx-border-radius: 10px;
+}
+.signature .brand { -fx-font-size: 17px; }
+.signature .muted { -fx-font-size: 11px; }
+.note { -fx-font-size: 13px; -fx-text-fill: #566379; }
+#available, #locked { -fx-font-size: 24px; }
+#locked { -fx-text-fill: #111827; }
+#quickAmounts .secondary { -fx-font-size: 11px; -fx-padding: 9px 3px; }
+
+.detail-header {
+    -fx-padding: 12px 24px;
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #dfe5ee transparent;
+}
+.detail-fields .label { -fx-wrap-text: true; -fx-min-width: 0; -fx-text-alignment: right; }

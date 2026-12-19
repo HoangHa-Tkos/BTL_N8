@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.Homecontroller" fx:id="root" stylesheets="@theme.css" prefWidth="1200" prefHeight="780">
+    <left><fx:include fx:id="sidebar" source="sidebar.fxml"/></left>
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+            <VBox spacing="18" styleClass="page">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <StackPane HBox.hgrow="ALWAYS" alignment="CENTER_RIGHT" styleClass="search-bar">
+                        <TextField fx:id="search" promptText="Tìm kiếm sản phẩm đấu giá…"/>
+                        <SVGPath mouseTransparent="true" content="M 14 14 A 7 7 0 1 1 14 4 A 7 7 0 0 1 14 14 L 20 20"/>
+                    </StackPane>
+                    <Button text="Làm mới" onAction="#refresh" styleClass="secondary"/>
+                </HBox>
+                <Label fx:id="feedback" styleClass="feedback" wrapText="true" visible="false" managed="false"/>
+                <GridPane fx:id="grid" hgap="20" vgap="20"/>
+                <Label fx:id="empty" maxWidth="Infinity" alignment="CENTER" text="Không tìm thấy phiên đấu giá phù hợp." styleClass="muted"/>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

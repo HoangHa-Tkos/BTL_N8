@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.N8.client.controllers.LoginController" fx:id="root" stylesheets="@theme.css" prefWidth="1200" prefHeight="780" fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER">
+    <fx:define><ToggleGroup fx:id="roles"/></fx:define>
+    <StackPane styleClass="login-page">
+        <GridPane maxWidth="1000" maxHeight="-Infinity" styleClass="login-card">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="42"/>
+                <ColumnConstraints percentWidth="58"/>
+            </columnConstraints>
+            <VBox alignment="CENTER" spacing="14" styleClass="intro">
+                <ImageView id="brandLogo" fitWidth="88" fitHeight="88" preserveRatio="true"
+                           smooth="true" accessibleText="Logo Trường Đại học Công nghệ">
+                    <image><Image url="@images/LogoUET.png" requestedWidth="176" requestedHeight="176" preserveRatio="true" smooth="true"/></image>
+                </ImageView>
+                <Label text="8XBID" styleClass="wordmark"/>
+                <Label text="Uy tín hàng đầu" styleClass="tagline"/>
+                <Label text="Nền tảng đấu giá trực tuyến minh bạch, an toàn và bảo mật cho mọi phiên giao dịch."
+                       alignment="CENTER" textAlignment="CENTER" maxWidth="280" wrapText="true" styleClass="intro-copy"/>
+            </VBox>
+            <VBox fx:id="form" styleClass="auth" GridPane.columnIndex="1">
+                <Label fx:id="heading" styleClass="title"/>
+                <Label fx:id="subtitle" styleClass="muted" wrapText="true"/>
+                <HBox spacing="14">
+                    <VBox spacing="6" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS">
+                        <Label text="Tên đăng nhập" styleClass="strong"/>
+                        <StackPane alignment="CENTER_LEFT" styleClass="auth-input">
+                            <TextField fx:id="username" promptText="Nhập tên đăng nhập"/>
+                            <SVGPath mouseTransparent="true" content="M8 6 A4 4 0 1 0 16 6 A4 4 0 1 0 8 6 M5 20 V18 Q5 13 12 13 Q19 13 19 18 V20 Z"/>
+                        </StackPane>
+                    </VBox>
+                    <VBox fx:id="emailBox" spacing="6" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS">
+                        <Label text="Email" styleClass="strong"/>
+                        <StackPane alignment="CENTER_LEFT" styleClass="auth-input">
+                            <TextField fx:id="email" promptText="ten@example.com"/>
+                            <SVGPath mouseTransparent="true" content="M3 5 H20 V18 H3 Z M3 5 L11.5 12 L20 5"/>
+                        </StackPane>
+                    </VBox>
+                </HBox>
+                <VBox fx:id="personal" spacing="6">
+                    <HBox spacing="14">
+                        <VBox spacing="6" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS">
+                            <Label text="Số điện thoại" styleClass="strong"/>
+                            <StackPane alignment="CENTER_LEFT" styleClass="auth-input">
+                                <TextField fx:id="phone" promptText="0xxxxxxxxx"/>
+                                <SVGPath mouseTransparent="true" content="M6 2 H16 Q18 2 18 4 V18 Q18 20 16 20 H6 Q4 20 4 18 V4 Q4 2 6 2 Z M10 17 H12"/>
+                            </StackPane>
+                        </VBox>
+                        <VBox spacing="6" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS">
+                            <Label text="Ngày sinh" styleClass="strong"/>
+                            <DatePicker fx:id="dob" editable="true" promptText="dd/MM/yyyy" maxWidth="Infinity"/>
+                        </VBox>
+                    </HBox>
+                    <Label text="Địa chỉ" styleClass="strong"/>
+                    <StackPane alignment="CENTER_LEFT" styleClass="auth-input">
+                        <TextField fx:id="address" promptText="Số nhà, đường, phường/xã, tỉnh/thành phố"/>
+                        <SVGPath mouseTransparent="true" content="M12 21 Q5 14 5 9 A7 7 0 1 1 19 9 Q19 14 12 21 Z M9.5 9 A2.5 2.5 0 1 0 14.5 9 A2.5 2.5 0 1 0 9.5 9"/>
+                    </StackPane>
+                </VBox>
+                <HBox spacing="14">
+                    <VBox spacing="6" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS">
+                        <Label text="Mật khẩu" styleClass="strong"/>
+                        <StackPane alignment="CENTER_LEFT" styleClass="auth-input">
+                            <PasswordField fx:id="password"/>
+                            <SVGPath mouseTransparent="true" content="M4 8 H18 V20 H4 Z M7 8 V5 A4 4 0 0 1 15 5 V8 M11 13 V15"/>
+                        </StackPane>
+                    </VBox>
+                    <VBox fx:id="confirmBox" spacing="6" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS">
+                        <Label text="Nhập lại mật khẩu" styleClass="strong"/>
+                        <StackPane alignment="CENTER_LEFT" styleClass="auth-input">
+                            <PasswordField fx:id="confirmPassword" promptText="Xác nhận mật khẩu"/>
+                            <SVGPath mouseTransparent="true" content="M4 8 H18 V20 H4 Z M7 8 V5 A4 4 0 0 1 15 5 V8 M11 13 V15"/>
+                        </StackPane>
+                    </VBox>
+                </HBox>
+                <VBox fx:id="registration" spacing="6">
+                    <Label text="Vai trò" styleClass="strong"/>
+                    <HBox spacing="20">
+                        <RadioButton fx:id="bidder" text="Người đấu giá" toggleGroup="$roles" selected="true"/>
+                        <RadioButton fx:id="seller" text="Người bán" toggleGroup="$roles"/>
+                    </HBox>
+                </VBox>
+                <Label fx:id="feedback" styleClass="feedback" wrapText="true" maxWidth="Infinity"
+                       minHeight="-Infinity" visible="false" managed="false"/>
+                <Button fx:id="submit" styleClass="primary" maxWidth="Infinity" defaultButton="true" onAction="#submitForm"/>
+                <Separator/>
+                <HBox alignment="CENTER" spacing="6">
+                    <Label fx:id="hint" styleClass="muted"/>
+                    <Button fx:id="toggle" styleClass="link" onAction="#toggleForm"/>
+                </HBox>
+            </VBox>
+        </GridPane>
+    </StackPane>
+</ScrollPane>
