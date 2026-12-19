@@ -4,21 +4,21 @@ import java.io.Serializable;
 
 public class AutoBidRequest implements Serializable {
 
-    private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-    private final String auctionId;
-    private final long maxAmount;
+  private final String auctionId;
+  private final long maxAmount;
 
-    public AutoBidRequest(String auctionId, long maxAmount) {
-        this.auctionId = auctionId;
-        this.maxAmount = maxAmount;
-    }
+  public AutoBidRequest(String auctionId, long maxAmount) {
+    this.auctionId = auctionId;
+    this.maxAmount = maxAmount;
+  }
 
-    public String getAuctionId() {
-        return auctionId;
-    }
+  public String getAuctionId() {
+    return auctionId;
+  }
 
-    public long getMaxAmount() {
-        return maxAmount;
-    }
+  public long getMaxAmount() {
+    return maxAmount;
+  }
 }

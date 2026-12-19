@@ -1,18 +1,17 @@
 package com.N8.domain.entity.user;
 
-import com.N8.domain.exceptions.InsufficientBalanceException;
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.N8.domain.entity.auction.Auction;
 import com.N8.domain.entity.item.Electronics;
 import com.N8.domain.entity.item.Item;
 import com.N8.domain.enums.AuctionStatus;
 import com.N8.domain.enums.ItemStatus;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
+import com.N8.domain.exceptions.InsufficientBalanceException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class BidderTest {
     private Bidder bidder;
