@@ -4,21 +4,21 @@ import java.io.Serializable;
 
 public class PlaceBidRequest implements Serializable {
 
-    private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-    private final String auctionId;
-    private final long amount;
+  private final String auctionId;
+  private final long amount;
 
-    public PlaceBidRequest(String auctionId, long amount) {
-        this.auctionId = auctionId;
-        this.amount = amount;
-    }
+  public PlaceBidRequest(String auctionId, long amount) {
+    this.auctionId = auctionId;
+    this.amount = amount;
+  }
 
-    public String getAuctionId() {
-        return auctionId;
-    }
+  public String getAuctionId() {
+    return auctionId;
+  }
 
-    public long getAmount() {
-        return amount;
-    }
+  public long getAmount() {
+    return amount;
+  }
 }

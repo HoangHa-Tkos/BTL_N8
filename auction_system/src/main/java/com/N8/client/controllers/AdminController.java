@@ -2,6 +2,8 @@ package com.N8.client.controllers;
 
 import com.N8.domain.entity.auction.Auction;
 import com.N8.domain.result.UserInfo;
+import java.util.List;
+import java.util.Locale;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
@@ -9,39 +11,42 @@ import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-import java.util.List;
-import java.util.Locale;
-
 public class AdminController extends Screen {
-    @FXML private Button all, online, auctions;
-    @FXML private TextField search;
-    @FXML private TableView<UserInfo> users;
-    @FXML private TableColumn<UserInfo, String> username, role, email, status;
-    @FXML private TableColumn<UserInfo, UserInfo> action;
-    @FXML private VBox accounts, rooms;
-    private List<UserInfo> entries = List.of();
-    private boolean onlineOnly;
+  @FXML private Button all, online, auctions;
+  @FXML private TextField search;
+  @FXML private TableView<UserInfo> users;
+  @FXML private TableColumn<UserInfo, String> username, role, email, status;
+  @FXML private TableColumn<UserInfo, UserInfo> action;
+  @FXML private VBox accounts, rooms;
+  private List<UserInfo> entries = List.of();
+  private boolean onlineOnly;
 
-    @Override void enter(Object selection) {
-        if (!ClientSessionContext.isAdmin()) {
-            show("home");
-            return;
-        }
-        allUsers();
+  @Override
+  void enter(Object selection) {
+    if (!ClientSessionContext.isAdmin()) {
+      show("home");
+      return;
     }
+    allUsers();
+  }
 
-    @FXML private void initialize() {
-        select(all);
-        users.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-        username.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().getUserName()));
-        role.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().getRole()));
-        email.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().getEmail()));
-        email.setCellFactory(column -> wrappingCell());
-        username.setCellFactory(column -> wrappingCell());
-        status.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().isActive() ? "Hoạt động" : "Đã khóa"));
-        action.setCellValueFactory(row -> new ReadOnlyObjectWrapper<>(row.getValue()));
-        action.setCellFactory(column -> new TableCell<>() {
-            @Override protected void updateItem(UserInfo user, boolean empty) {
+  @FXML
+  private void initialize() {
+    select(all);
+    users.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+    username.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().getUserName()));
+    role.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().getRole()));
+    email.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().getEmail()));
+    email.setCellFactory(column -> wrappingCell());
+    username.setCellFactory(column -> wrappingCell());
+    status.setCellValueFactory(
+        row -> new ReadOnlyStringWrapper(row.getValue().isActive() ? "Hoạt động" : "Đã khóa"));
+    action.setCellValueFactory(row -> new ReadOnlyObjectWrapper<>(row.getValue()));
+    action.setCellFactory(
+        column ->
+            new TableCell<>() {
+              @Override
+              protected void updateItem(UserInfo user, boolean empty) {
                 super.updateItem(user, empty);
                 setGraphic(null);
                 if (empty || user == null) return;
@@ -49,69 +54,89 @@ public class AdminController extends Screen {
                 button.setMinWidth(Region.USE_PREF_SIZE);
                 button.setDisable(!user.isActive() || "ADMIN".equalsIgnoreCase(user.getRole()));
                 setGraphic(button);
-            }
+              }
+            });
+    search.textProperty().addListener((observable, old, value) -> filter());
+  }
+
+  private TableCell<UserInfo, String> wrappingCell() {
+    return new TableCell<>() {
+      private final Label value = wrappingLabel();
+
+      private Label wrappingLabel() {
+        Label label = new Label();
+        label.setWrapText(true);
+        label.prefWidthProperty().bind(widthProperty().subtract(20));
+        label.setMinHeight(Region.USE_PREF_SIZE);
+        return label;
+      }
+
+      @Override
+      protected void updateItem(String text, boolean empty) {
+        super.updateItem(text, empty);
+        value.setText(text);
+        setGraphic(empty ? null : value);
+      }
+    };
+  }
+
+  @FXML
+  private void allUsers() {
+    loadUsers(false);
+  }
+
+  @FXML
+  private void onlineUsers() {
+    loadUsers(true);
+  }
+
+  private void select(Button current) {
+    for (Button button : List.of(all, online, auctions)) {
+      button.getStyleClass().setAll(button == current ? "primary" : "secondary");
+    }
+    Ui.visible(search.getParent(), current != auctions);
+    Ui.visible(accounts, current != auctions);
+    Ui.visible(rooms, current == auctions);
+  }
+
+  private void loadUsers(boolean onlyOnline) {
+    run(
+        () -> list(onlyOnline ? socket.getOnlineUsers() : socket.getUsers(), UserInfo.class),
+        result -> {
+          onlineOnly = onlyOnline;
+          select(onlyOnline ? online : all);
+          entries = result;
+          filter();
         });
-        search.textProperty().addListener((observable, old, value) -> filter());
-    }
+  }
 
-    private TableCell<UserInfo, String> wrappingCell() {
-        return new TableCell<>() {
-            private final Label value = wrappingLabel();
+  private void filter() {
+    String query = search.getText().strip().toLowerCase(Locale.ROOT);
+    users
+        .getItems()
+        .setAll(
+            entries.stream()
+                .filter(
+                    user ->
+                        (user.getUserName() + " " + user.getEmail() + " " + user.getRole())
+                            .toLowerCase(Locale.ROOT)
+                            .contains(query))
+                .toList());
+    users.sort();
+  }
 
-            private Label wrappingLabel() {
-                Label label = new Label();
-                label.setWrapText(true);
-                label.prefWidthProperty().bind(widthProperty().subtract(20));
-                label.setMinHeight(Region.USE_PREF_SIZE);
-                return label;
-            }
+  private void ban(UserInfo user) {
+    if (!ClientSessionContext.isAdmin()
+        || !user.isActive()
+        || "ADMIN".equalsIgnoreCase(user.getRole())) return;
+    if (!Ui.confirm("Khóa tài khoản “" + user.getUserName() + "”?")) return;
+    run(() -> requireSuccess(socket.sendBanUser(user.getId())), () -> loadUsers(onlineOnly));
+  }
 
-            @Override protected void updateItem(String text, boolean empty) {
-                super.updateItem(text, empty);
-                value.setText(text);
-                setGraphic(empty ? null : value);
-            }
-        };
-    }
-
-    @FXML private void allUsers() { loadUsers(false); }
-    @FXML private void onlineUsers() { loadUsers(true); }
-
-    private void select(Button current) {
-        for (Button button : List.of(all, online, auctions)) {
-            button.getStyleClass().setAll(button == current ? "primary" : "secondary");
-        }
-        Ui.visible(search.getParent(), current != auctions);
-        Ui.visible(accounts, current != auctions);
-        Ui.visible(rooms, current == auctions);
-    }
-
-    private void loadUsers(boolean onlyOnline) {
-        run(() -> list(onlyOnline ? socket.getOnlineUsers() : socket.getUsers(), UserInfo.class), result -> {
-            onlineOnly = onlyOnline;
-            select(onlyOnline ? online : all);
-            entries = result;
-            filter();
-        });
-    }
-
-    private void filter() {
-        String query = search.getText().strip().toLowerCase(Locale.ROOT);
-        users.getItems().setAll(entries.stream().filter(user ->
-                (user.getUserName() + " " + user.getEmail() + " " + user.getRole())
-                        .toLowerCase(Locale.ROOT).contains(query)).toList());
-        users.sort();
-    }
-
-    private void ban(UserInfo user) {
-        if (!ClientSessionContext.isAdmin() || !user.isActive() || "ADMIN".equalsIgnoreCase(user.getRole())) return;
-        if (!Ui.confirm("Khóa tài khoản “" + user.getUserName() + "”?")) return;
-        run(() -> requireSuccess(socket.sendBanUser(user.getId())), () -> loadUsers(onlineOnly));
-    }
-
-    @FXML private void listAuctions() {
-        run(() -> list(socket.getAuctions(), Auction.class), this::renderAuctions);
-    }
+  @FXML
+  private void listAuctions() {
+    run(() -> list(socket.getAuctions(), Auction.class), this::renderAuctions);
+  }
 
     private void renderAuctions(List<Auction> result) {
         select(auctions);
@@ -139,4 +164,6 @@ public class AdminController extends Screen {
         }
         if (result.isEmpty()) rooms.getChildren().add(Ui.label("Chưa có phiên đấu giá.", "muted"));
     }
+    if (result.isEmpty()) rooms.getChildren().add(Ui.label("Chưa có phiên đấu giá.", "muted"));
+  }
 }
