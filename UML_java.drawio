@@ -1,6 +1,6 @@
-<mxfile host="drawio-plugin" modified="2026-12-17T07:23:12.705Z" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36" version="22.1.22" etag="sgjfaI6eFK7-9Zlsqe_p" type="embed">
+<mxfile host="Electron">
   <diagram name="Trang-1" id="ini2vXw6q8-UWnlqgxAP">
-    <mxGraphModel dx="1887" dy="1071" grid="1" gridSize="11" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="4411" pageHeight="8305" math="0" shadow="0">
+    <mxGraphModel dx="1588" dy="901" grid="1" gridSize="11" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="4411" pageHeight="8305" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -1842,6 +1842,12 @@
         </mxCell>
         <mxCell id="CTL-WebpPreview" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=0;startSize=34;horizontal=1;horizontalStack=0;childLayout=stackLayout;stackSpacing=0;stackBorder=0;resizeParent=1;resizeParentMax=0;resizeLast=0;recursiveResize=1;container=1;collapsible=0;marginTop=0;marginRight=0;marginBottom=0;marginLeft=0;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FAF7FC;swimlaneFillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1;" value="WebpPreview" vertex="1">
           <mxGeometry height="34" width="190" x="2536" y="5834" as="geometry" />
+        </mxCell>
+        <mxCell id="6lXK1uOU0zbagmsvu4_i-1" edge="1" parent="1" source="UEulaLGRYQKorlR54_Zz-58" style="rounded=0;orthogonalLoop=1;html=1;endArrow=block;endFill=0;endSize=16;strokeWidth=1.4;strokeColor=#4f6d8a;exitX=1;exitY=0.089;jettySize=auto;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;curved=0;exitPerimeter=0;" value="">
+          <mxGeometry relative="1" x="0.0357" as="geometry">
+            <mxPoint x="1364" y="1474" as="sourcePoint" />
+            <mxPoint x="1991" y="1366.1" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
