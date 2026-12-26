@@ -1,4 +1,4 @@
-# 8XBID - Hệ Thống Đấu Giá Trực Tuyến (`BTL_N8`)
+# 8XBID - Hệ Thống Đấu Giá Trực Tuyến (`BTL_N8`) (42.5/50)
 
 ## 1. Mô tả ngắn gọn bài toán và phạm vi hệ thống
 
